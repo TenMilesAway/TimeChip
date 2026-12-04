@@ -30,7 +30,7 @@ public class GlobalDefine
     public const string DialogueView = "Assets/Art/Dialogue/Prefabs/DialoguePanel.prefab";                 // Super++
 
     public const string CommonTipView = "Assets/Art/Common/Prefab/CommonTipView.prefab";                   // System, 999
-    public const string CommonRewardPanel = "Assets/Art/Common/Prefab/CommonRewardPanel.prefab";           // System
+    public const string CommonRewardPanel = "Assets/Art/Common/Prefab/CommonRewardPanel.prefab";           // System, 998
     public const string CommonOverPanel = "Assets/Art/Common/Prefab/CommonOverPanel.prefab";               // System
     public const string CommonMessageView = "Assets/Art/Common/Prefab/CommonMessageView.prefab";           // System, 10
     public const string SettingView = "Assets/Art/Setting/Prefab/SettingView.prefab";                      // System
@@ -65,4 +65,5 @@ public class GlobalDefine
     public const string GameSpringFestivalItem = "Assets/Art/LittleGame/Prefab/GameSpringFestivalItem.prefab";
     public const string CommonOptionalItem = "Assets/Art/Common/Prefab/CommonOptionalItem.prefab";
     public const string CommonRewardPoolItem = "Assets/Art/Common/Prefab/CommonRewardPoolItem.prefab";
+    public const string FishSellItem = "Assets/Art/Community/Prefab/FishSellItem.prefab";
 }

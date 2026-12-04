@@ -55,6 +55,7 @@ public class FishView : UIBasePanel
     [SerializeField] private Button _btnPageHook;       // 河边商店: 鱼钩页签
     [SerializeField] private Button _btnPageBait;       // 河边商店: 鱼饵页签
     [SerializeField] private Button _btnInventory;      // 钓鱼背包
+    [SerializeField] private Button _btnSell;           // 收购面板
     [SerializeField] private Animator _animatorFishRod; // 鱼竿动画
 
     [Header("GO")]
@@ -86,6 +87,10 @@ public class FishView : UIBasePanel
     [SerializeField] private Button _btnShowCollect;      // 展示图鉴界面
     [SerializeField] private GameObject _goCollect;       // 图鉴界面
     [SerializeField] private FishCollectItem[] _collectItems; // 图鉴当前页条目，共 6 个
+
+    [Header("收购")]
+    [SerializeField] private GameObject _goSellView;      // 收购面板
+    [SerializeField] private FishSellView _fishSellView;
 
     private const string AnimationEmpty = "Empty";   // 空闲动画
     private const string AnimationStart = "Start";   // 开始钓鱼动画
@@ -174,6 +179,7 @@ public class FishView : UIBasePanel
         _btnPageHook.onClick.AddListener(OnClickHookPage);
         _btnPageBait.onClick.AddListener(OnClickBaitPage);
         _btnInventory.onClick.AddListener(OnClickInventory);
+        _btnSell.onClick.AddListener(OnClickSell);
         _btnShowCollect.onClick.AddListener(OnClickShowCollect);
         _btnCloseCollect.onClick.AddListener(OnClickCloseCollect);
         _btnCollectLeft.onClick.AddListener(OnClickCollectPreviousPage);
@@ -190,6 +196,7 @@ public class FishView : UIBasePanel
         _goStore.SetActive(false);
         _goChangePanel.SetActive(false);
         _goCollect.SetActive(false);
+        _goSellView.SetActive(false);
         _collectPage = 1;
     }
 
@@ -257,6 +264,11 @@ public class FishView : UIBasePanel
         if (_btnInventory != null)
         {
             _btnInventory.onClick.RemoveListener(OnClickInventory);
+        }
+
+        if (_btnSell != null)
+        {
+            _btnSell.onClick.RemoveListener(OnClickSell);
         }
 
         if (_btnShowCollect != null)
@@ -650,6 +662,13 @@ public class FishView : UIBasePanel
     {
         GameManager.Audio.Play(AudioDefine.SFXClick);
         UIManager.GetInstance().OpenPanel(GlobalDefine.FishInventoryView);
+    }
+
+    private void OnClickSell()
+    {
+        UiButtonAudio.PlayClick();
+        _goSellView.SetActive(true);
+        _fishSellView.Open(() => _goSellView.SetActive(false));
     }
 
     private void OnClickFishStore()
@@ -1529,6 +1548,9 @@ public class FishView : UIBasePanel
             _btnPageHook != null &&
             _btnPageBait != null &&
             _btnInventory != null &&
+            _btnSell != null &&
+            _goSellView != null &&
+            _fishSellView != null &&
             _txtCollect != null &&
             _sliderProgress != null &&
             _txtCollectCurrentPage != null &&

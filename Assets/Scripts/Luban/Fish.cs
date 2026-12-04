@@ -48,6 +48,7 @@ public sealed partial class Fish : Luban.BeanBase
         SilverSizeCm = (int)_obj.GetValue("silverSizeCm");
         GoldSizeCm = (int)_obj.GetValue("goldSizeCm");
         PerfectSizeCm = (int)_obj.GetValue("perfectSizeCm");
+        Price = (int)_obj.GetValue("price");
     }
 
     public static Fish DeserializeFish(JToken _buf)
@@ -155,6 +156,10 @@ public sealed partial class Fish : Luban.BeanBase
     /// 完美尺寸（厘米）
     /// </summary>
     public readonly int PerfectSizeCm;
+    /// <summary>
+    /// 收购原价（模拟币）
+    /// </summary>
+    public readonly int Price;
 
 
     public const int __ID__ = 2189944;
@@ -192,6 +197,7 @@ public sealed partial class Fish : Luban.BeanBase
         + "silverSizeCm:" + SilverSizeCm + ","
         + "goldSizeCm:" + GoldSizeCm + ","
         + "perfectSizeCm:" + PerfectSizeCm + ","
+        + "price:" + Price + ","
         + "}";
     }
 }
