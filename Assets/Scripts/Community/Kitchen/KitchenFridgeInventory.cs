@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>厨房冰箱：背包类型 3 食材、4 菜品。</summary>
+/// <summary>厨房冰箱：背包类型 3 食材、4 菜品，以及类别 6 的鱼。</summary>
 public static class KitchenFridgeInventory
 {
     public const int IngredientInventoryType = 3;
     public const int DishInventoryType = 4;
+    public const int FishItemCategory = 6;
     public const int SlotsPerPage = 10;
 
     public static bool IsKitchenFridgeItem(cfg.Item itemConfig)
@@ -21,28 +22,33 @@ public static class KitchenFridgeInventory
 
     public static void CollectOwnedItems(List<KitchenFridgeEntry> result)
     {
-        CollectOwnedItems(result, includeIngredients: true, includeDishes: true);
+        CollectOwnedItems(
+            result,
+            includeIngredients: true,
+            includeDishes: true,
+            includeFish: true);
     }
 
-    /// <summary>砧板储物：仅背包类型 3 食材，不含类型 4 菜品。</summary>
+    /// <summary>砧板储物：厨房食材，以及类别 6 的鱼。</summary>
     public static void CollectOwnedCuttingBoardItems(List<KitchenFridgeEntry> result)
     {
-        CollectOwnedItems(result, includeIngredients: true, includeDishes: false);
+        CollectOwnedItems(result, includeIngredients: true, includeDishes: false, includeFish: true);
     }
 
-    /// <summary>灶台面板下方储物：仅背包类型 3（厨房食材）。</summary>
+    /// <summary>灶台面板下方储物：厨房食材，以及类别 6 的鱼。</summary>
     public static void CollectOwnedHearthPanelItems(List<KitchenFridgeEntry> result)
     {
-        CollectOwnedItems(result, includeIngredients: true, includeDishes: false);
+        CollectOwnedItems(result, includeIngredients: true, includeDishes: false, includeFish: true);
     }
 
     public static void CollectOwnedItems(
         List<KitchenFridgeEntry> result,
         bool includeIngredients,
-        bool includeDishes)
+        bool includeDishes,
+        bool includeFish = false)
     {
         result.Clear();
-        if (!includeIngredients && !includeDishes)
+        if (!includeIngredients && !includeDishes && !includeFish)
         {
             return;
         }
@@ -82,7 +88,7 @@ public static class KitchenFridgeInventory
                     continue;
                 }
             }
-            else
+            else if (!(includeFish && itemConfig.Category == FishItemCategory))
             {
                 continue;
             }

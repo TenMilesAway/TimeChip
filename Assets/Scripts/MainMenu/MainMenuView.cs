@@ -13,6 +13,7 @@ public class MainMenuView : UIBasePanel
     private const int CommunityReportMissionId = 201;
     private const int ClinicConsultationMissionId = 202;
     private const int DaughterBranchTestMissionId = 10000;
+    private const int RestaurantKeyItemId = 4029;
     [SerializeField] private Text _ageText;
     [SerializeField] private Text _monthText;
     [SerializeField] private Text _healthText;
@@ -27,7 +28,7 @@ public class MainMenuView : UIBasePanel
     [SerializeField] private Button _inventoryButton;
     [SerializeField] private Button _settingButton;
     [SerializeField] private Button _saveButton;
-    [SerializeField] private Button _gameTest;
+    [SerializeField] private Button _gameTest; // 餐厅入口，拥有餐厅金钥匙时显示
     [SerializeField] private Button _dialogueTest;
 
     [SerializeField] private Transform _buffParent;
@@ -304,6 +305,11 @@ public class MainMenuView : UIBasePanel
 
     private void OpenKitchenView()
     {
+        if (PlayerInfoManager.GetInstance().GetItemCount(RestaurantKeyItemId) <= 0)
+        {
+            return;
+        }
+
         GameManager.Audio.Play(AudioDefine.SFXClick);
         UIManager.GetInstance().OpenPanel(GlobalDefine.KitchenView);
     }
@@ -435,6 +441,18 @@ public class MainMenuView : UIBasePanel
         _healthText.text = playerInfoManager.Health.ToString();
         _maxHealthText.text = playerInfoManager.MaxHealth.ToString();
         _simulationCoinsText.text = playerInfoManager.SimulationCoins.ToString();
+        RefreshRestaurantEntrance(playerInfoManager);
+    }
+
+    private void RefreshRestaurantEntrance(PlayerInfoManager playerInfoManager)
+    {
+        if (_gameTest == null)
+        {
+            return;
+        }
+
+        bool ownsKey = playerInfoManager.GetItemCount(RestaurantKeyItemId) > 0;
+        _gameTest.gameObject.SetActive(ownsKey);
     }
 
     private void RefreshBuffItems()
