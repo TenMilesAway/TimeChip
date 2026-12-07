@@ -147,9 +147,11 @@ public class LotteryView : UIBasePanel
         }
 
         LotteryMode activeLotteryMode = GetActiveLotteryMode();
-        SwitchLotteryMode(IsLotteryModeUnlocked(activeLotteryMode)
-            ? activeLotteryMode
-            : LotteryMode.Normal);
+        SwitchLotteryMode(
+            IsLotteryModeUnlocked(activeLotteryMode)
+                ? activeLotteryMode
+                : LotteryMode.Normal,
+            playClick: false);
     }
 
     protected override void HideHandle()
@@ -586,9 +588,12 @@ public class LotteryView : UIBasePanel
         return _mys.activeSelf ? LotteryMode.MysteryWheel : LotteryMode.Normal;
     }
 
-    private void SwitchLotteryMode(LotteryMode lotteryMode)
+    private void SwitchLotteryMode(LotteryMode lotteryMode, bool playClick = true)
     {
-        UiButtonAudio.PlayClick();
+        if (playClick)
+        {
+            UiButtonAudio.PlayClick();
+        }
         if (_isLotteryInProgress)
         {
             return;
