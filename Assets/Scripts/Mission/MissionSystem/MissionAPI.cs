@@ -332,6 +332,26 @@ public static class MissionAPI
         return true;
     }
 
+    /// <summary>获取距离截止日期还剩的月数；未设置截止日期时返回 false。</summary>
+    public static bool TryGetRemainingDeadlineMonths(string missionId, out int remainingMonths)
+    {
+        remainingMonths = 0;
+        if (_playerInfoManager == null ||
+            !TryGetMissionDeadline(missionId, out int deadlineAge, out int deadlineMonth))
+        {
+            return false;
+        }
+
+        remainingMonths = (deadlineAge - _playerInfoManager.CurrentAge) * 12 +
+            (deadlineMonth - _playerInfoManager.CurrentMonth);
+        if (remainingMonths < 0)
+        {
+            remainingMonths = 0;
+        }
+
+        return true;
+    }
+
     private static bool TrySubmitMissionTarget(string missionId)
     {
         if (!TryGetMissionConfig(missionId, out cfg.Mission missionConfig))

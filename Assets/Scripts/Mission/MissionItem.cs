@@ -9,6 +9,7 @@ public class MissionItem : MonoBehaviour
 
     [SerializeField] private Image _imgIcon;
     [SerializeField] private Text _txtTitle;
+    [SerializeField] private Text _txtTime;       // 剩余期限，格式: "剩余期限：{0}个月"
     [SerializeField] private Text _txtDetail;
     [SerializeField] private Text _txtProgress;
     [SerializeField] private Button _btnGet;
@@ -95,6 +96,16 @@ public class MissionItem : MonoBehaviour
             }
         }
 
+        if (_txtTime != null)
+        {
+            bool hasDeadline = MissionAPI.TryGetRemainingDeadlineMonths(mission.id, out int remainingMonths);
+            _txtTime.gameObject.SetActive(hasDeadline);
+            if (hasDeadline)
+            {
+                _txtTime.text = string.Format("<color=white>剩余期限：</color>{0}<color=white>个月</color>", remainingMonths);
+            }
+        }
+
         gameObject.SetActive(true);
         SetIconAsync(missionConfig, _requestVersion);
         SetRewardsAsync(missionConfig, _requestVersion);
@@ -109,6 +120,12 @@ public class MissionItem : MonoBehaviour
         {
             _btnGo.onClick.RemoveAllListeners();
             _btnGo.gameObject.SetActive(false);
+        }
+
+        if (_txtTime != null)
+        {
+            _txtTime.text = string.Empty;
+            _txtTime.gameObject.SetActive(false);
         }
 
         for (int i = 0; i < _rewardItems.Length; i++)

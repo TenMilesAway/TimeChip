@@ -8,6 +8,7 @@ public class MainMenuMissionItem : MonoBehaviour
 {
     private const float CompleteBreathingDuration = 0.8f;
     private const float CompleteBreathingScale = 1.15f;
+    private const int DeadlineWarningMonths = 2;
 
     [SerializeField] private Text _txtTitle;
     [SerializeField] private Text _txtDes;
@@ -17,6 +18,7 @@ public class MainMenuMissionItem : MonoBehaviour
     [SerializeField] private Slider _sliderProgress;
     [SerializeField] private GameObject _goCompleteGroup;
     [SerializeField] private GameObject _goGo;
+    [SerializeField] private GameObject _goTime;
     [SerializeField] private Button _btnGo;
 
     private Vector3 _completeIconInitialScale;
@@ -105,6 +107,15 @@ public class MainMenuMissionItem : MonoBehaviour
             }
         }
 
+        if (_goTime != null)
+        {
+            bool showDeadlineWarning = !showGoButton &&
+                MissionAPI.TryGetRemainingDeadlineMonths(mission.id, out int remainingMonths) &&
+                remainingMonths > 0 &&
+                remainingMonths <= DeadlineWarningMonths;
+            _goTime.SetActive(showDeadlineWarning);
+        }
+
         gameObject.SetActive(true);
     }
 
@@ -123,6 +134,11 @@ public class MainMenuMissionItem : MonoBehaviour
         {
             _btnGo.onClick.RemoveAllListeners();
             _btnGo.interactable = false;
+        }
+
+        if (_goTime != null)
+        {
+            _goTime.SetActive(false);
         }
 
         gameObject.SetActive(false);
