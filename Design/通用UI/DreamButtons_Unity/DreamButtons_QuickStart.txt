@@ -1,0 +1,8 @@
+《时间筹码》 · 圆角按钮组
+
+1. 解压后，只把 DreamButtons 文件夹整体复制进 Unity 的 Assets 目录，保留同名 .png.meta。
+2. 使用 UGUI Image，Source Image 指向同色的 Normal；Image Type = Sliced，Fill Center 开启，Color 为纯白，Pixels Per Unit Multiplier = 1。建议常用尺寸 280×96、180×84、88×88。
+3. Button 组件使用 Sprite Swap，Target Graphic 指向该 Image。Highlighted 和 Pressed 分别选同名高亮及按下图，Selected 可复用 Highlighted，Disabled 使用 Dream_Disabled。文字、图标作为子物体单独放置，常态文字可在视觉中心上移 3 px。
+4. 如需手动导入：Sprite (2D and UI) / Single / Full Rect，100 PPU，Border 左下右上均为 32；不开 mipmaps，建议 Compression = None。默认比例下，宽高各建议至少 72，避免小于两边切片之和 64。
+
+全部底图均为 100×100、RGBA 透明 PNG，不含字或图案。Sky 天空蓝、Mint 薄荷绿、Honey 蜂蜜黄、Coral 珊瑚橙、Iris 淡紫、Vanilla 奶油白蓝边。6 色 × 3 状态，另有通用禁用态。预览仅供参考，不需要导入 Unity。
