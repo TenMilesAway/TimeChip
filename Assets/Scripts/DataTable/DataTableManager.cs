@@ -40,6 +40,7 @@ public class DataTableMananger : Singleton<DataTableMananger>
         "lantern",
         "kitchen",
         "kitchenOrder",
+        "achievement",
     };
 
     #region Getter

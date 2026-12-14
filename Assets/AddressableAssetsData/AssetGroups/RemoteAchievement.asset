@@ -16,7 +16,25 @@ MonoBehaviour:
   m_Data:
     m_SerializedData: []
   m_GUID: 21b123a6ea160b647a0216ba6d19e30b
-  m_SerializeEntries: []
+  m_SerializeEntries:
+  - m_GUID: 14c8726f12fa3c14a93e67bc6a57a08f
+    m_Address: Assets/Art/Achievement/Prefab
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - preload-game-content
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 831eb8a83c8c9544498df0e9bea8d914
+    m_Address: Assets/Art/Achievement/Sprites
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - preload-game-content
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0f3115cd56c2dc741b3a5f003943093f
+    m_Address: Assets/Art/Achievement/SpritesBig
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - preload-game-content
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: ef9776a8c7c2aa541bc5c4ec64e1523d, type: 2}
   m_SchemaSet:

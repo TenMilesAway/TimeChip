@@ -117,6 +117,10 @@ public partial class Tables
     /// 地铁厨房订单类别与随机生成参数
     /// </summary>
     public KitchenOrderTable KitchenOrderTable {get; }
+    /// <summary>
+    /// 成就配置
+    /// </summary>
+    public AchievementTable AchievementTable {get; }
 
 
       public Tables(System.Func<string, JArray> loader)
@@ -147,6 +151,7 @@ public partial class Tables
         LanternTable = new LanternTable(loader("lantern"));
         KitchenTable = new KitchenTable(loader("kitchen"));
         KitchenOrderTable = new KitchenOrderTable(loader("kitchenOrder"));
+        AchievementTable = new AchievementTable(loader("achievement"));
         ResolveRef();
     }
     
@@ -178,6 +183,7 @@ public partial class Tables
         LanternTable.ResolveRef(this);
         KitchenTable.ResolveRef(this);
         KitchenOrderTable.ResolveRef(this);
+        AchievementTable.ResolveRef(this);
     }
 }
 

@@ -1,0 +1,292 @@
+[
+  {
+    "id": 1,
+    "level": 1,
+    "name": "铜牌收藏家",
+    "desc": "图鉴中的鱼都达到铜牌",
+    "lockDes": "快去河边钓鱼吧!",
+    "condition": "FishMedalAll",
+    "target": "bronze",
+    "timePoint": 5
+  },
+  {
+    "id": 2,
+    "level": 2,
+    "name": "银牌收藏家",
+    "desc": "图鉴中的鱼都达到银牌",
+    "lockDes": "继续钓鱼!",
+    "condition": "FishMedalAll",
+    "target": "silver",
+    "timePoint": 10
+  },
+  {
+    "id": 3,
+    "level": 3,
+    "name": "金牌收藏家",
+    "desc": "图鉴中的鱼都达到金牌",
+    "lockDes": "挑战更大的鱼!",
+    "condition": "FishMedalAll",
+    "target": "gold",
+    "timePoint": 20
+  },
+  {
+    "id": 4,
+    "level": 1,
+    "name": "小有积蓄",
+    "desc": "累计获得 10000 模拟币",
+    "lockDes": "无钱我个早餐得撒风",
+    "condition": "SimulationCoinTotal",
+    "target": "10000",
+    "timePoint": 5
+  },
+  {
+    "id": 5,
+    "level": 2,
+    "name": "财源广进",
+    "desc": "累计获得 100000 模拟币",
+    "lockDes": "无钱我个口袋内空空",
+    "condition": "SimulationCoinTotal",
+    "target": "100000",
+    "timePoint": 10
+  },
+  {
+    "id": 6,
+    "level": 3,
+    "name": "模拟大亨",
+    "desc": "累计获得 1000000 模拟币",
+    "lockDes": "打工打工!",
+    "condition": "SimulationCoinTotal",
+    "target": "1000000",
+    "timePoint": 20
+  },
+  {
+    "id": 7,
+    "level": 1,
+    "name": "初试鱼竿",
+    "desc": "累计钓上 10 条鱼",
+    "lockDes": "天气不错，带上鱼竿去河边吧",
+    "condition": "FishCatchCount",
+    "target": "10",
+    "timePoint": 3
+  },
+  {
+    "id": 8,
+    "level": 2,
+    "name": "渔获渐丰",
+    "desc": "累计钓上 50 条鱼",
+    "lockDes": "天气不错，带上鱼竿去河边吧",
+    "condition": "FishCatchCount",
+    "target": "50",
+    "timePoint": 8
+  },
+  {
+    "id": 9,
+    "level": 3,
+    "name": "江上熟客",
+    "desc": "累计钓上 200 条鱼",
+    "lockDes": "天气不错，带上鱼竿去河边吧",
+    "condition": "FishCatchCount",
+    "target": "200",
+    "timePoint": 15
+  },
+  {
+    "id": 10,
+    "level": 3,
+    "name": "完美尺寸",
+    "desc": "图鉴中的鱼都达到完美尺寸",
+    "lockDes": "钓鱼技术达到炉火纯青",
+    "condition": "FishMedalAll",
+    "target": "perfect",
+    "timePoint": 30
+  },
+  {
+    "id": 11,
+    "level": 1,
+    "name": "第一份零工",
+    "desc": "累计完成 10 次零工",
+    "lockDes": "社区里还有零工，去做几单吧！",
+    "condition": "WorkCount",
+    "target": "10",
+    "timePoint": 3
+  },
+  {
+    "id": 12,
+    "level": 2,
+    "name": "干活麻利",
+    "desc": "累计完成 50 次零工",
+    "lockDes": "社区里还有零工，去做几单吧！",
+    "condition": "WorkCount",
+    "target": "50",
+    "timePoint": 8
+  },
+  {
+    "id": 13,
+    "level": 3,
+    "name": "社区劳模",
+    "desc": "累计完成 200 次零工",
+    "lockDes": "社区里还有零工，去做几单吧！",
+    "condition": "WorkCount",
+    "target": "200",
+    "timePoint": 15
+  },
+  {
+    "id": 14,
+    "level": 1,
+    "name": "添置家具",
+    "desc": "解锁 5 件家具",
+    "lockDes": "去家具店挑几件喜欢的家具吧！",
+    "condition": "HomeUnlockCount",
+    "target": "5",
+    "timePoint": 5
+  },
+  {
+    "id": 15,
+    "level": 2,
+    "name": "满屋生辉",
+    "desc": "解锁 15 件家具",
+    "lockDes": "去家具店挑几件喜欢的家具吧！",
+    "condition": "HomeUnlockCount",
+    "target": "15",
+    "timePoint": 12
+  },
+  {
+    "id": 16,
+    "level": 1,
+    "name": "住得舒心",
+    "desc": "小屋满意度达到 40",
+    "lockDes": "布置小屋，让住得更舒服吧！",
+    "condition": "HomeSatisfaction",
+    "target": "40",
+    "timePoint": 5
+  },
+  {
+    "id": 17,
+    "level": 2,
+    "name": "精心布置",
+    "desc": "小屋满意度达到 80",
+    "lockDes": "布置小屋，让住得更舒服吧！",
+    "condition": "HomeSatisfaction",
+    "target": "80",
+    "timePoint": 10
+  },
+  {
+    "id": 18,
+    "level": 3,
+    "name": "理想小屋",
+    "desc": "小屋满意度达到 100",
+    "lockDes": "布置小屋，让住得更舒服吧！",
+    "condition": "HomeSatisfaction",
+    "target": "100",
+    "timePoint": 20
+  },
+  {
+    "id": 19,
+    "level": 1,
+    "name": "试试手气",
+    "desc": "进行 10 次普通抽奖",
+    "lockDes": "去抽奖试试手气吧！",
+    "condition": "NormalLotteryCount",
+    "target": "10",
+    "timePoint": 3
+  },
+  {
+    "id": 20,
+    "level": 2,
+    "name": "常客抽奖",
+    "desc": "进行 50 次普通抽奖",
+    "lockDes": "去抽奖试试手气吧！",
+    "condition": "NormalLotteryCount",
+    "target": "50",
+    "timePoint": 8
+  },
+  {
+    "id": 21,
+    "level": 1,
+    "name": "下厨新手",
+    "desc": "完成 5 个厨房订单",
+    "lockDes": "去地铁厨房接几单吧！",
+    "condition": "KitchenOrderCount",
+    "target": "5",
+    "timePoint": 3
+  },
+  {
+    "id": 22,
+    "level": 2,
+    "name": "灶台不闲",
+    "desc": "完成 20 个厨房订单",
+    "lockDes": "去地铁厨房接几单吧！",
+    "condition": "KitchenOrderCount",
+    "target": "20",
+    "timePoint": 8
+  },
+  {
+    "id": 23,
+    "level": 3,
+    "name": "社区厨神",
+    "desc": "完成 50 个厨房订单",
+    "lockDes": "去地铁厨房接几单吧！",
+    "condition": "KitchenOrderCount",
+    "target": "50",
+    "timePoint": 15
+  },
+  {
+    "id": 24,
+    "level": 2,
+    "name": "社区事务",
+    "desc": "社区中心达到 3 级",
+    "lockDes": "去社区中心处理事务，把等级再抬一抬吧！",
+    "condition": "CommunityCentreLevel",
+    "target": "3",
+    "timePoint": 8
+  },
+  {
+    "id": 25,
+    "level": 3,
+    "name": "中心骨干",
+    "desc": "社区中心达到 6 级",
+    "lockDes": "去社区中心处理事务，把等级再抬一抬吧！",
+    "condition": "CommunityCentreLevel",
+    "target": "6",
+    "timePoint": 20
+  },
+  {
+    "id": 26,
+    "level": 1,
+    "name": "便利店常客",
+    "desc": "在便利店购买 20 次",
+    "lockDes": "去便利店逛逛，买点需要的东西吧！",
+    "condition": "ConveniencePurchaseCount",
+    "target": "20",
+    "timePoint": 5
+  },
+  {
+    "id": 27,
+    "level": 2,
+    "name": "三十而立",
+    "desc": "年龄到达 30 岁",
+    "lockDes": "继续过日子，年龄到了就会达成。",
+    "condition": "AgeReached",
+    "target": "30",
+    "timePoint": 10
+  },
+  {
+    "id": 28,
+    "level": 3,
+    "name": "四十不惑",
+    "desc": "年龄到达 40 岁",
+    "lockDes": "继续过日子，年龄到了就会达成。",
+    "condition": "AgeReached",
+    "target": "40",
+    "timePoint": 15
+  },
+  {
+    "id": 29,
+    "level": 2,
+    "name": "点亮天赋",
+    "desc": "点亮 5 个天赋节点",
+    "lockDes": "去时光藏馆点亮天赋吧！",
+    "condition": "GrowUnlockCount",
+    "target": "5",
+    "timePoint": 8
+  }
+]

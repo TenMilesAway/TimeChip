@@ -55,7 +55,7 @@ public sealed partial class Mission : Luban.BeanBase
     /// </summary>
     public readonly string Name;
     /// <summary>
-    /// 任务描述；分号分段，段序与 select 分支索引一致
+    /// 任务描述
     /// </summary>
     public readonly string Desc;
     /// <summary>
@@ -67,7 +67,7 @@ public sealed partial class Mission : Luban.BeanBase
     /// </summary>
     public readonly int Icon;
     /// <summary>
-    /// 任务开启条件；分号为或，与号为且。missionSelect:任务Id,索引（父任务已完成且选对分支）
+    /// 任务开启条件；missionSelect:任务Id,索引（父任务已完成且选对分支）
     /// </summary>
     public readonly string Condition;
     /// <summary>

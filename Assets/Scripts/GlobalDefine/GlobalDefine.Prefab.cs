@@ -11,6 +11,7 @@ public class GlobalDefine
     public const string MissionView = "Assets/Art/Mission/Prefabs/MissionView.prefab";                     // Mid+
     public const string GrowView = "Assets/Art/Grow/Prefab/GrowView.prefab";                               // Mid+
     public const string GrowView2 = "Assets/Art/Grow/Prefab/GrowView2.prefab";                             // Mid+
+    public const string AchievementView = "Assets/Art/Achievement/Prefab/AchievementView.prefab";         // Mid+
     public const string SubwayView = "Assets/Art/Community/Prefab/SubwayView.prefab";                      // Mid+
     public const string FishView = "Assets/Art/Community/Prefab/FishView.prefab";                          // Mid+
     public const string PortView = "Assets/Art/Community/Prefab/PortView.prefab";                          // Mid+

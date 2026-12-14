@@ -22,6 +22,7 @@ public class Launcher : SingletonMono<Launcher>
     [SerializeField] private Button _newGameButton;               // 新游戏按钮
     [SerializeField] private Button _loadSaveButton;              // 读取存档按钮
     [SerializeField] private Button _growButton;                  // 时光藏馆按钮
+    [SerializeField] private Button _achievementButton;           // 成就按钮
     [SerializeField] private Button _settingButton;               // 设置按钮
     [SerializeField] private GameObject _menuRoot;                // 启动菜单根节点
     [SerializeField] private GameObject _loadingRoot;             // 加载界面根节点
@@ -47,17 +48,23 @@ public class Launcher : SingletonMono<Launcher>
     private void Start()
     {
         _loadingRoot.SetActive(false);
-        if (_newGameButton == null || _loadSaveButton == null || _growButton == null || _settingButton == null)
+        if (_newGameButton == null ||
+            _loadSaveButton == null ||
+            _growButton == null ||
+            _achievementButton == null ||
+            _settingButton == null)
         {
-            Debug.LogError("请在 Launcher 的 Inspector 中绑定新游戏、读取存档、时光藏馆和设置按钮", this);
+            Debug.LogError("请在 Launcher 的 Inspector 中绑定新游戏、读取存档、时光藏馆、成就和设置按钮", this);
             return;
         }
 
         _newGameButton.onClick.AddListener(CreateNewGame);
         _loadSaveButton.onClick.AddListener(LoadSavedGame);
         _growButton.onClick.AddListener(OpenGrowView);
+        _achievementButton.onClick.AddListener(OpenAchievementView);
         _settingButton.onClick.AddListener(OpenSettingView);
         _growButton.interactable = false;
+        _achievementButton.interactable = false;
         _loadSaveButton.interactable = PlayerPrefsSaveSystem.Exists(PlayerSaveSlotId);
 
         InitializeTablesForGrowButtonAsync();
@@ -84,6 +91,21 @@ public class Launcher : SingletonMono<Launcher>
         if (!isTableReady)
         {
             Debug.LogError("数据表初始化失败，时光藏馆按钮保持禁用", this);
+            return;
+        }
+
+        if (_achievementButton == null)
+        {
+            return;
+        }
+
+        bool isAchievementReady = await DownloadMenuPanelDependenciesAsync(
+            GlobalDefine.AchievementView,
+            "成就");
+        _achievementButton.interactable = isAchievementReady;
+        if (!isAchievementReady)
+        {
+            Debug.LogError("成就资源加载失败，成就按钮保持禁用", this);
         }
     }
 
@@ -102,6 +124,11 @@ public class Launcher : SingletonMono<Launcher>
         if (_growButton != null)
         {
             _growButton.onClick.RemoveListener(OpenGrowView);
+        }
+
+        if (_achievementButton != null)
+        {
+            _achievementButton.onClick.RemoveListener(OpenAchievementView);
         }
 
         if (_settingButton != null)
@@ -399,6 +426,33 @@ public class Launcher : SingletonMono<Launcher>
         GameManager.Audio.Play(AudioDefine.SFXClick);
         UIManager.GetInstance().OpenPanel(
             GlobalDefine.GrowView2,
+            action: CompleteMenuPanelTransition);
+    }
+
+    private async void OpenAchievementView()
+    {
+        if (!TryBeginMenuPanelTransition("成就"))
+        {
+            return;
+        }
+
+        if (!await DownloadMenuPanelDependenciesAsync(GlobalDefine.AchievementView, "成就"))
+        {
+            CancelMenuPanelTransition();
+            return;
+        }
+
+        await DataTableMananger.GetInstance().Init();
+        if (DataTableMananger.GetInstance().Tables?.AchievementTable == null)
+        {
+            Debug.LogError("数据表初始化失败，无法打开成就界面", this);
+            CancelMenuPanelTransition();
+            return;
+        }
+
+        GameManager.Audio.Play(AudioDefine.SFXClick);
+        UIManager.GetInstance().OpenPanel(
+            GlobalDefine.AchievementView,
             action: CompleteMenuPanelTransition);
     }
 
