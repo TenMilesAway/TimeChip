@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
@@ -6,6 +7,8 @@ using TimeChip.Save;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceLocations;
+using UnityEngine.ResourceManagement.ResourceProviders;
 using UnityEngine.UI;
 
 /// <summary>
@@ -18,6 +21,7 @@ public class Launcher : SingletonMono<Launcher>
     /// </summary>
     private const int PlayerSaveSlotId = 0;
     private const string PreloadGameContentLabel = "preload-game-content";
+    private const string PreloadLauncherContentLabel = "preload-launcher";
 
     [SerializeField] private Button _newGameButton;               // 新游戏按钮
     [SerializeField] private Button _loadSaveButton;              // 读取存档按钮
@@ -32,6 +36,7 @@ public class Launcher : SingletonMono<Launcher>
     private bool _isInitializingData;                             // 是否正在初始化数据
     private bool _isInitializingTables;                           // 是否正在初始化数据表
     private bool _isPreloadingGameContent;                        // 是否正在下载进入游戏所需的 AA 资源
+    private Task<bool> _gameContentDownloadTask;                  // 启动菜单提前发起的游戏资源下载
     private bool _isOpeningMenuPanel;                             // 是否正在通过转场打开启动菜单面板
     private bool _isNewGame;                                      // 本次启动是否来自新建存档
     private GameSaveData _gameSaveData;                           // 当前加载的唯一存档
@@ -79,34 +84,39 @@ public class Launcher : SingletonMono<Launcher>
 
         _isInitializingTables = true;
         await DataTableMananger.GetInstance().Init();
+        bool isTableReady = DataTableMananger.GetInstance().Tables != null;
+        bool isLauncherContentReady = await DownloadAddressablesLabelAsync(
+            PreloadLauncherContentLabel,
+            "启动菜单");
         _isInitializingTables = false;
-
-        if (_growButton == null)
+        if (this == null)
         {
             return;
         }
 
-        bool isTableReady = DataTableMananger.GetInstance().Tables != null;
-        _growButton.interactable = isTableReady;
+        bool canOpenLauncherContent = isTableReady && isLauncherContentReady;
+        if (_growButton != null)
+        {
+            _growButton.interactable = canOpenLauncherContent;
+        }
+
+        if (_achievementButton != null)
+        {
+            _achievementButton.interactable = canOpenLauncherContent;
+        }
+
         if (!isTableReady)
         {
-            Debug.LogError("数据表初始化失败，时光藏馆按钮保持禁用", this);
-            return;
+            Debug.LogError("数据表初始化失败，时光藏馆和成就按钮保持禁用", this);
+        }
+        else if (!isLauncherContentReady)
+        {
+            Debug.LogError(
+                $"下载 Addressables 标签 \"{PreloadLauncherContentLabel}\" 失败，时光藏馆和成就按钮保持禁用",
+                this);
         }
 
-        if (_achievementButton == null)
-        {
-            return;
-        }
-
-        bool isAchievementReady = await DownloadMenuPanelDependenciesAsync(
-            GlobalDefine.AchievementView,
-            "成就");
-        _achievementButton.interactable = isAchievementReady;
-        if (!isAchievementReady)
-        {
-            Debug.LogError("成就资源加载失败，成就按钮保持禁用", this);
-        }
+        DownloadGameContentInBackground();
     }
 
     private void OnDestroy()
@@ -208,18 +218,7 @@ public class Launcher : SingletonMono<Launcher>
     private async void PreloadGameContentAsync()
     {
         _isPreloadingGameContent = true;
-        AsyncOperationHandle downloadHandle =
-            Addressables.DownloadDependenciesAsync(PreloadGameContentLabel, false);
-
-        while (!downloadHandle.IsDone)
-        {
-            UpdateDownloadProgress(downloadHandle, "游戏");
-            await Task.Yield();
-        }
-
-        UpdateDownloadProgress(downloadHandle, "游戏");
-        bool downloadSucceeded = downloadHandle.Status == AsyncOperationStatus.Succeeded;
-        Addressables.Release(downloadHandle);
+        bool downloadSucceeded = await DownloadGameContentOnceAsync();
         _isPreloadingGameContent = false;
 
         if (!downloadSucceeded)
@@ -408,12 +407,6 @@ public class Launcher : SingletonMono<Launcher>
             return;
         }
 
-        if (!await DownloadMenuPanelDependenciesAsync(GlobalDefine.GrowView2, "时光藏馆"))
-        {
-            CancelMenuPanelTransition();
-            return;
-        }
-
         await DataTableMananger.GetInstance().Init();
         if (DataTableMananger.GetInstance().Tables == null)
         {
@@ -433,12 +426,6 @@ public class Launcher : SingletonMono<Launcher>
     {
         if (!TryBeginMenuPanelTransition("成就"))
         {
-            return;
-        }
-
-        if (!await DownloadMenuPanelDependenciesAsync(GlobalDefine.AchievementView, "成就"))
-        {
-            CancelMenuPanelTransition();
             return;
         }
 
@@ -474,6 +461,149 @@ public class Launcher : SingletonMono<Launcher>
         _menuRoot.SetActive(false);
         _loadingRoot.SetActive(true);
         return true;
+    }
+
+    /// <summary>
+    /// 启动菜单资源下载完成后，在后台继续下载进入游戏所需的资源
+    /// </summary>
+    private async void DownloadGameContentInBackground()
+    {
+        bool downloadSucceeded = await DownloadGameContentOnceAsync();
+        if (this == null || downloadSucceeded || _isPreloadingGameContent)
+        {
+            return;
+        }
+
+        Debug.LogError(
+            $"下载 Addressables 标签 \"{PreloadGameContentLabel}\" 的游戏资源失败。",
+            this);
+    }
+
+    /// <summary>
+    /// 保证同一时间只有一次进入游戏资源的下载
+    /// </summary>
+    private Task<bool> DownloadGameContentOnceAsync()
+    {
+        if (_gameContentDownloadTask == null || IsFailedDownload(_gameContentDownloadTask))
+        {
+            _gameContentDownloadTask = DownloadAddressablesLabelAsync(
+                PreloadGameContentLabel,
+                "游戏");
+        }
+
+        return _gameContentDownloadTask;
+    }
+
+    private static bool IsFailedDownload(Task<bool> downloadTask)
+    {
+        if (!downloadTask.IsCompleted || downloadTask.IsFaulted || downloadTask.IsCanceled)
+        {
+            return downloadTask.IsCompleted;
+        }
+
+        return !downloadTask.Result;
+    }
+
+    /// <summary>
+    /// 按 Addressables 标签逐个下载资源包，每完成一个包输出一条日志
+    /// </summary>
+    private async Task<bool> DownloadAddressablesLabelAsync(string label, string resourceName)
+    {
+        List<IResourceLocation> bundleLocations = await LoadBundleLocationsAsync(label);
+        if (bundleLocations.Count == 0)
+        {
+            bool labelReady = await DownloadAddressablesKeyAsync(label, resourceName);
+            if (labelReady)
+            {
+                Debug.Log($"AA 标签已就绪 [{label}]，未解析到独立资源包。", this);
+            }
+
+            return labelReady;
+        }
+
+        bool downloadSucceeded = true;
+        for (int i = 0; i < bundleLocations.Count; i++)
+        {
+            IResourceLocation bundleLocation = bundleLocations[i];
+            string bundleName = System.IO.Path.GetFileName(bundleLocation.InternalId);
+            bool bundleReady = await DownloadAddressablesKeyAsync(bundleLocation, resourceName);
+            if (!bundleReady)
+            {
+                downloadSucceeded = false;
+                Debug.LogError($"AA 包下载失败 [{label}]: {bundleName}", this);
+                continue;
+            }
+
+            Debug.Log(
+                $"AA 包下载完成 [{label}]: {bundleName} ({i + 1}/{bundleLocations.Count})",
+                this);
+        }
+
+        return downloadSucceeded;
+    }
+
+    private async Task<List<IResourceLocation>> LoadBundleLocationsAsync(string label)
+    {
+        AsyncOperationHandle<IList<IResourceLocation>> locationsHandle =
+            Addressables.LoadResourceLocationsAsync(label);
+        await locationsHandle.Task;
+        Dictionary<string, IResourceLocation> bundleLocations =
+            new Dictionary<string, IResourceLocation>();
+        if (locationsHandle.Status == AsyncOperationStatus.Succeeded)
+        {
+            CollectBundleLocations(locationsHandle.Result, bundleLocations);
+        }
+
+        Addressables.Release(locationsHandle);
+        List<IResourceLocation> result = new List<IResourceLocation>(bundleLocations.Values);
+        result.Sort((left, right) => string.CompareOrdinal(left.InternalId, right.InternalId));
+        return result;
+    }
+
+    private static void CollectBundleLocations(
+        IList<IResourceLocation> locations,
+        Dictionary<string, IResourceLocation> bundleLocations)
+    {
+        if (locations == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < locations.Count; i++)
+        {
+            IResourceLocation location = locations[i];
+            if (location == null)
+            {
+                continue;
+            }
+
+            if (location.ResourceType == typeof(IAssetBundleResource) ||
+                (!string.IsNullOrEmpty(location.ProviderId) &&
+                 location.ProviderId.IndexOf("AssetBundle", StringComparison.Ordinal) >= 0))
+            {
+                bundleLocations[location.InternalId] = location;
+            }
+
+            if (location.HasDependencies)
+            {
+                CollectBundleLocations(location.Dependencies, bundleLocations);
+            }
+        }
+    }
+
+    private async Task<bool> DownloadAddressablesKeyAsync(object key, string resourceName)
+    {
+        AsyncOperationHandle downloadHandle = Addressables.DownloadDependenciesAsync(key, false);
+        while (!downloadHandle.IsDone)
+        {
+            UpdateDownloadProgress(downloadHandle, resourceName);
+            await Task.Yield();
+        }
+
+        UpdateDownloadProgress(downloadHandle, resourceName);
+        bool downloadSucceeded = downloadHandle.Status == AsyncOperationStatus.Succeeded;
+        Addressables.Release(downloadHandle);
+        return downloadSucceeded;
     }
 
     /// <summary>
