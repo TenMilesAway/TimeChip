@@ -56,6 +56,7 @@ public class CommunityView : UIBasePanel
     [SerializeField] private Button _btnCommunityCentreNotice; // 社区中心公告
     [SerializeField] private Button _btnVendingMachine;   // 自动售货机
     [SerializeField] private Button _btnDonation;         // 社区募捐箱
+    [SerializeField] private Button _btnGoLeft;           // 去街区按钮
 
     [Space(10)]
     [SerializeField] private GameObject[] _goTrashCans;             // 垃圾桶点位
@@ -107,6 +108,11 @@ public class CommunityView : UIBasePanel
         if (_btnCommunityCentreNotice != null)
         {
             _btnCommunityCentreNotice.onClick.AddListener(OnClickCommunityCentreNotice);
+        }
+
+        if (_btnGoLeft != null)
+        {
+            _btnGoLeft.onClick.AddListener(OnClickGoLeft);
         }
     }
 
@@ -204,6 +210,11 @@ public class CommunityView : UIBasePanel
         if (_btnCommunityCentreNotice != null)
         {
             _btnCommunityCentreNotice.onClick.RemoveListener(OnClickCommunityCentreNotice);
+        }
+
+        if (_btnGoLeft != null)
+        {
+            _btnGoLeft.onClick.RemoveListener(OnClickGoLeft);
         }
 
         if (_btnDonation != null)
@@ -438,6 +449,12 @@ public class CommunityView : UIBasePanel
         }
 
         UIManager.GetInstance().OpenPanel(GlobalDefine.CommunityCentreView);
+    }
+
+    public void OnClickGoLeft()
+    {
+        UiButtonAudio.PlayClick();
+        UIManager.GetInstance().OpenPanel(GlobalDefine.BlockView);
     }
 
     public void OnClickSubway()

@@ -7,6 +7,8 @@ public class GlobalDefine
     // View
     public const string LotteryView = "Assets/Art/Lottery/Prefab/LotteryView.prefab";                      // Mid+
     public const string CommunityView = "Assets/Art/Community/Prefab/CommunityView.prefab";                // Mid+
+    public const string BlockView = "Assets/Art/Community/Prefab/BlockView.prefab";                        // Mid+
+    public const string LotteryStoreView = "Assets/Art/Community/Prefab/Other/LotteryStoreView.prefab";    // Mid+
     public const string HomeView = "Assets/Art/Home/Prefab/HomeView.prefab";                               // Mid+
     public const string MissionView = "Assets/Art/Mission/Prefabs/MissionView.prefab";                     // Mid+
     public const string GrowView = "Assets/Art/Grow/Prefab/GrowView.prefab";                               // Mid+
