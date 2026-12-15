@@ -28,6 +28,19 @@ public class BlockView : UIBasePanel
         base.OnDestroy();
     }
 
+    public bool TryGetLotteryStoreButton(out Button lotteryStoreButton)
+    {
+        if (_btnLotteryStore != null)
+        {
+            lotteryStoreButton = _btnLotteryStore;
+            return true;
+        }
+
+        lotteryStoreButton = null;
+        Debug.LogError("BlockView 未绑定刮刮乐店按钮", this);
+        return false;
+    }
+
     public override string GetPanelName()
     {
         return GlobalDefine.BlockView;

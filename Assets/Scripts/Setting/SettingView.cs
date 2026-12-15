@@ -22,6 +22,7 @@ public class SettingView : UIBasePanel
     {
         base.InitHandle(param);
 
+        _closingForVoluntaryEnd = false;
         ResolveOpenParam(param, out _showBackButton, out _showVoluntaryEndButton, out _showTips);
 
         if (_showBackButton)

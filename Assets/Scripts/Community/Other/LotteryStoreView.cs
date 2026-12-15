@@ -8,7 +8,7 @@ public class LotteryStoreView : UIBasePanel
     private const int TicketCount = 5;
     private const int FirstTicketItemId = 8001;
     private const int FirstLotteryPoolId = 22;
-    private const float DialogueDelaySeconds = 2f;
+    private const float DialogueDelaySeconds = 1f;
     private const float TypewriterSecondsPerChar = 0.05f;
     private const float MinimumScratchSeconds = 0.5f;
 
@@ -20,21 +20,32 @@ public class LotteryStoreView : UIBasePanel
     };
 
     private const string NoTicketDialogueLine = "你好像没有刮刮卡呢，去别处看看吧";
-    private const string ThanksMessage = "谢谢惠顾";
+
+    private static readonly string[] ThanksDialogueLines =
+    {
+        "不要气馁，再来一张",
+        "我有预感，下张一定中",
+        "我就说应该选刚才那张"
+    };
     private const string AnimReward = "LotteryAnim1";
     private const string AnimBigReward = "LotteryAnim2";
 
     [SerializeField] private Text _txtDialogue;              // 对话
+    [SerializeField] private Text _txtThanksDialogue;        // 谢谢惠顾对话
     [SerializeField] private Text[] _txtTicketsHas;          // 格式："拥有：{0}"
+    [SerializeField] private Button _btnCloseThanks;         // 关闭谢谢惠顾界面
     [SerializeField] private Button[] _btnTickets;           // 共 5 个, 0 ~ 4 分别对应 1 ~ 5 Level 的刮刮乐
     [SerializeField] private GameObject _goLotteryAnim;      // 刮奖时的动画
+    [SerializeField] private GameObject _goLotteryThanks;    // 谢谢惠顾
     [SerializeField] private GameObject _goDialogue;         // 对话
 
     private Coroutine _dialogueCoroutine;
     private Coroutine _scratchCoroutine;
     private Tween _typewriterTween;
+    private Tween _thanksTypewriterTween;
     private bool _isScratching;
     private int _scratchSerial;
+    private int _dialogueSerial;
     private CommonRewardItemData _pendingReward;
 
     private void Awake()
@@ -47,6 +58,16 @@ public class LotteryStoreView : UIBasePanel
         if (_goDialogue != null)
         {
             _goDialogue.SetActive(false);
+        }
+
+        if (_goLotteryThanks != null)
+        {
+            _goLotteryThanks.SetActive(false);
+        }
+
+        if (_btnCloseThanks != null)
+        {
+            _btnCloseThanks.onClick.AddListener(OnClickCloseThanks);
         }
 
         if (_btnTickets == null)
@@ -73,6 +94,7 @@ public class LotteryStoreView : UIBasePanel
         PlayerInfoManager.GetInstance().PlayerInfoChanged -= RefreshTickets;
         PlayerInfoManager.GetInstance().PlayerInfoChanged += RefreshTickets;
         RefreshTickets(PlayerInfoManager.GetInstance());
+        MissionAPI.Broadcast(new MissionMessage(MissionEventType.LotteryStoreView));
         StartDialogue();
     }
 
@@ -95,6 +117,11 @@ public class LotteryStoreView : UIBasePanel
                     _btnTickets[i].onClick.RemoveAllListeners();
                 }
             }
+        }
+
+        if (_btnCloseThanks != null)
+        {
+            _btnCloseThanks.onClick.RemoveListener(OnClickCloseThanks);
         }
 
         PlayerInfoManager.GetInstance().PlayerInfoChanged -= RefreshTickets;
@@ -124,6 +151,7 @@ public class LotteryStoreView : UIBasePanel
             return;
         }
 
+        HideThanks();
         UiButtonAudio.PlayClick();
         int lotteryPoolId = FirstLotteryPoolId + ticketIndex;
         int grandPrizeProgress = playerInfoManager.GetLotteryGrandPrizeProgress(lotteryPoolId);
@@ -209,7 +237,7 @@ public class LotteryStoreView : UIBasePanel
         }
     }
 
-    private static void PresentScratchReward(CommonRewardItemData reward)
+    private void PresentScratchReward(CommonRewardItemData reward)
     {
         if (reward == null)
         {
@@ -218,7 +246,7 @@ public class LotteryStoreView : UIBasePanel
 
         if (reward.itemId <= 0)
         {
-            CommonMessageView.Show(ThanksMessage);
+            ShowThanks();
             return;
         }
 
@@ -288,45 +316,86 @@ public class LotteryStoreView : UIBasePanel
         if (hasTicket)
         {
             int lineIndex = TurnRandom.Range(
-                "LotteryStore.Greeting",
+                NextDialogueRandomKey("LotteryStore.Greeting"),
                 0,
                 OwnedDialogueLines.Length);
             line = OwnedDialogueLines[lineIndex];
         }
 
-        PlayTypewriter(line);
+        PlayTypewriter(_txtDialogue, line, ref _typewriterTween);
     }
 
-    private void PlayTypewriter(string fullText)
+    private void ShowThanks()
     {
-        if (_typewriterTween != null)
+        if (_goLotteryThanks != null)
         {
-            _typewriterTween.Kill();
-            _typewriterTween = null;
+            _goLotteryThanks.SetActive(true);
         }
 
-        if (_txtDialogue == null)
+        int lineIndex = TurnRandom.Range(
+            NextDialogueRandomKey("LotteryStore.Thanks"),
+            0,
+            ThanksDialogueLines.Length);
+        PlayTypewriter(_txtThanksDialogue, ThanksDialogueLines[lineIndex], ref _thanksTypewriterTween);
+    }
+
+    private string NextDialogueRandomKey(string keyPrefix)
+    {
+        _dialogueSerial++;
+        return keyPrefix + "." + _dialogueSerial;
+    }
+
+    private void OnClickCloseThanks()
+    {
+        UiButtonAudio.PlayClick();
+        HideThanks();
+    }
+
+    private void HideThanks()
+    {
+        if (_thanksTypewriterTween != null)
+        {
+            _thanksTypewriterTween.Kill();
+            _thanksTypewriterTween = null;
+        }
+
+        if (_goLotteryThanks != null)
+        {
+            _goLotteryThanks.SetActive(false);
+        }
+    }
+
+    private static void PlayTypewriter(Text dialogueText, string fullText, ref Tween typewriterTween)
+    {
+        if (typewriterTween != null)
+        {
+            typewriterTween.Kill();
+            typewriterTween = null;
+        }
+
+        if (dialogueText == null)
         {
             return;
         }
 
-        _txtDialogue.text = string.Empty;
+        dialogueText.text = string.Empty;
         if (string.IsNullOrEmpty(fullText))
         {
             return;
         }
 
         int visibleCharacters = 0;
+        Text targetText = dialogueText;
         float duration = Mathf.Max(TypewriterSecondsPerChar, TypewriterSecondsPerChar * fullText.Length);
-        _typewriterTween = DOTween
+        typewriterTween = DOTween
             .To(() => visibleCharacters, value =>
             {
                 visibleCharacters = value;
                 int length = Mathf.Clamp(value, 0, fullText.Length);
-                _txtDialogue.text = fullText.Substring(0, length);
+                targetText.text = fullText.Substring(0, length);
             }, fullText.Length, duration)
             .SetEase(Ease.Linear)
-            .SetTarget(_txtDialogue);
+            .SetTarget(targetText);
     }
 
     private void StopDialogue()
@@ -342,6 +411,8 @@ public class LotteryStoreView : UIBasePanel
             _typewriterTween.Kill();
             _typewriterTween = null;
         }
+
+        HideThanks();
     }
 
     private static bool TryScratch(

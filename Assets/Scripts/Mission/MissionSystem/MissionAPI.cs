@@ -689,6 +689,21 @@ public static class MissionAPI
             return _playerInfoManager.HasUnlockedMysteryWheelLottery;
         }
 
+        if (itemCondition.StartsWith("itemAny:", StringComparison.Ordinal))
+        {
+            string[] itemIds = itemCondition.Substring("itemAny:".Length).Split(',');
+            for (int itemIndex = 0; itemIndex < itemIds.Length; itemIndex++)
+            {
+                if (int.TryParse(itemIds[itemIndex].Trim(), out int itemId) &&
+                    _playerInfoManager.GetItemCount(itemId) > 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         if (missionConfig.Message == "Health" &&
             int.TryParse(itemCondition, out int legacyHealth))
         {

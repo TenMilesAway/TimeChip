@@ -25,6 +25,7 @@ public class CommunityView : UIBasePanel
     private Button _btnAugust;
     private const int CommunityCentreNeedCount = 3;
     private const int BearTapeMissionId = 200;
+    private const int ScratchMissionId = 3006;
     private const string BearConvenienceDialogueConfig = "MissionRole,2";
     private const string ConvenienceSuperMarketDialogueConfig = "MiniGame,0";
     private const string ConvenienceSuperMarketSpawnProbabilityId = "ConvenienceStore.SuperMarket.Spawn";
@@ -890,6 +891,7 @@ public class CommunityView : UIBasePanel
             GameFunctionId.CommunityCentreNotice);
         SetFunctionButtonVisibility(_btnSubway, GameFunctionId.Subway);
         SetFunctionButtonVisibility(_btnVendingMachine, GameFunctionId.VendingMachine);
+        RefreshGoLeftButton(playerInfoManager);
         RefreshRedPoints(playerInfoManager);
         RefreshTrashCanSpawns();
         RefreshVendingMachineStock();
@@ -1553,6 +1555,32 @@ public class CommunityView : UIBasePanel
         CommonTipView.Show($"翻找垃圾桶消耗 <color=#FA9C00>{healthCost}</color> 点健康值");
         trashCan.SetActive(false);
         LotteryView.GrantAndPresentReward(reward);
+    }
+
+    private void RefreshGoLeftButton(PlayerInfoManager playerInfoManager)
+    {
+        if (_btnGoLeft == null)
+        {
+            return;
+        }
+
+        bool isAccepted = MissionAPI.IsMissionInProgress(ScratchMissionId) ||
+            playerInfoManager.HasCompletedMission(ScratchMissionId);
+        _btnGoLeft.gameObject.SetActive(isAccepted);
+    }
+
+    public bool TryGetGoLeftButton(out Button goLeftButton)
+    {
+        RefreshGoLeftButton(PlayerInfoManager.GetInstance());
+        if (_btnGoLeft != null && _btnGoLeft.gameObject.activeInHierarchy)
+        {
+            goLeftButton = _btnGoLeft;
+            return true;
+        }
+
+        goLeftButton = null;
+        Debug.LogError("CommunityView 未绑定街区入口按钮", this);
+        return false;
     }
 
     public bool TryGetWorkButton(out Button workButton)

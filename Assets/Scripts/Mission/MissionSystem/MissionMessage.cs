@@ -43,4 +43,5 @@ public enum MissionEventType
     FishCatch,
     GameStamp,
     ConvenienceStorePurchase,
+    LotteryStoreView,
 }

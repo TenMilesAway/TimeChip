@@ -24,6 +24,8 @@ public static class GuideService
     private const string HomeButtonTarget = "HomeButton";
     private const string HomeSatisfactionDetailButtonTarget = "HomeSatisfactionDetailButton";
     private const string SaveButtonTarget = "SaveButton";
+    private const string CommunityGoLeftTarget = "CommunityGoLeft";
+    private const string BlockLotteryStoreTarget = "BlockLotteryStore";
     private const float PanelWaitTimeout = 5f;
 
     private static MainMenuView guideMainMenuView;
@@ -146,6 +148,12 @@ public static class GuideService
                 break;
             case SaveButtonTarget:
                 ShowSaveButtonGuide(guide.Content, onCompleted);
+                break;
+            case CommunityGoLeftTarget:
+                ShowCommunityGoLeftGuide(guide.Content, onCompleted);
+                break;
+            case BlockLotteryStoreTarget:
+                ShowBlockLotteryStoreGuide(guide.Content, onCompleted);
                 break;
             default:
                 Debug.LogError($"引导目标未实现: [{guide.Id}], [{guide.Target}]");
@@ -419,6 +427,35 @@ public static class GuideService
         }
 
         ShowButtonGuide(detailButton, instruction, onCompleted);
+    }
+
+    private static async void ShowCommunityGoLeftGuide(string instruction, Action<bool> onCompleted)
+    {
+        CommunityView communityView = await GetOrOpenPanelAsync<CommunityView>(
+            GlobalDefine.CommunityView);
+        if (communityView == null ||
+            !communityView.TryGetGoLeftButton(out Button goLeftButton))
+        {
+            Debug.LogError("无法启动街区入口引导。");
+            onCompleted?.Invoke(false);
+            return;
+        }
+
+        ShowButtonGuide(goLeftButton, instruction, onCompleted);
+    }
+
+    private static async void ShowBlockLotteryStoreGuide(string instruction, Action<bool> onCompleted)
+    {
+        BlockView blockView = await GetOrOpenPanelAsync<BlockView>(GlobalDefine.BlockView);
+        if (blockView == null ||
+            !blockView.TryGetLotteryStoreButton(out Button lotteryStoreButton))
+        {
+            Debug.LogError("无法启动刮刮乐店引导。");
+            onCompleted?.Invoke(false);
+            return;
+        }
+
+        ShowButtonGuide(lotteryStoreButton, instruction, onCompleted);
     }
 
     private static async void ShowSaveButtonGuide(string instruction, Action<bool> onCompleted)

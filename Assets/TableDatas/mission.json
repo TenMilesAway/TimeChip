@@ -61,7 +61,7 @@
     "icon": 5102,
     "condition": "force:22,4",
     "target": "5102,1",
-    "targetType": "collect",
+    "targetType": "submit",
     "selectTarget": "",
     "randomTarget": "",
     "reward": "101,100",
@@ -394,5 +394,23 @@
     "dialogueStart": "",
     "dialogueEnd": "",
     "settlementMemoryPoint": 10
+  },
+  {
+    "id": 3006,
+    "name": "刮刮乐",
+    "desc": "拿到刮刮乐后，去街区的刮刮乐店看看",
+    "message": "LotteryStoreView",
+    "icon": 8001,
+    "condition": "itemAny:8001,8002,8003,8004,8005",
+    "target": "1",
+    "targetType": "",
+    "selectTarget": "",
+    "randomTarget": "",
+    "reward": "101,100",
+    "deadline": "",
+    "failure": "",
+    "dialogueStart": "",
+    "dialogueEnd": "",
+    "settlementMemoryPoint": 0
   }
 ]

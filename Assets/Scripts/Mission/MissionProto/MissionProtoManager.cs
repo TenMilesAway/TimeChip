@@ -139,6 +139,10 @@ public class MissionProtoManager : Singleton<MissionProtoManager>
         {
             missionRequire = new MissionRequireGameStamp(target);
         }
+        else if (missionConfig.Message == "LotteryStoreView")
+        {
+            missionRequire = new MissionRequireLotteryStoreView(target);
+        }
         else if (isFishCatchMission)
         {
             if (targetItemId > 0 && targetItemCount > 0)
