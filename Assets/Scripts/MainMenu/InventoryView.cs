@@ -447,6 +447,16 @@ public class InventoryView : UIBasePanel
             return;
         }
 
+        if (TryParseDrinkUseEffect(
+                itemConfig.UseEffect,
+                out int healthCost,
+                out List<UseEffectReward> drinkBuffs,
+                out long drinkBuffWeight))
+        {
+            await UseDrinksAsync(itemConfig, amount, healthCost, drinkBuffs, drinkBuffWeight);
+            return;
+        }
+
         if (!TryParseUseEffect(
                 itemConfig.UseEffect,
                 out List<UseEffectReward> useEffectRewards,
@@ -552,6 +562,85 @@ public class InventoryView : UIBasePanel
 
         _isUsingSelectedItem = false;
         RefreshInventory();
+    }
+
+    private async Task UseDrinksAsync(
+        cfg.Item itemConfig,
+        int amount,
+        int healthCost,
+        List<UseEffectReward> drinkBuffs,
+        long drinkBuffWeight)
+    {
+        PlayerInfoManager playerInfoManager = PlayerInfoManager.GetInstance();
+        int availableAmount = playerInfoManager.GetItemCount(itemConfig.Id);
+        for (int i = 0; i < amount; i++)
+        {
+            if (!playerInfoManager.TryConsumeItem(itemConfig.Id))
+            {
+                Debug.LogError($"饮料消耗失败: [{itemConfig.Id}]", this);
+                break;
+            }
+
+            playerInfoManager.ChangeHealth(-healthCost);
+            CommonTipView.Show($"喝下{itemConfig.Name}，健康值 -{healthCost}");
+            string randomKey = $"Inventory.Drink.{itemConfig.Id}.{availableAmount - i}";
+            if (!TryDrawUseEffect(drinkBuffs, drinkBuffWeight, randomKey, out CommonRewardItemData buffReward) ||
+                !BuffSystem.GetInstance().TryAddBuff(buffReward.itemId))
+            {
+                Debug.LogError($"饮料 BUFF 发放失败: [{itemConfig.Id}]", this);
+            }
+        }
+
+        _isUsingSelectedItem = false;
+        RefreshInventory();
+        await Task.Yield();
+    }
+
+    private bool TryParseDrinkUseEffect(
+        string useEffect,
+        out int healthCost,
+        out List<UseEffectReward> buffs,
+        out long totalWeight)
+    {
+        healthCost = 0;
+        buffs = new List<UseEffectReward>();
+        totalWeight = 0;
+        if (string.IsNullOrWhiteSpace(useEffect) ||
+            !useEffect.StartsWith("health:", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        string[] effectEntries = useEffect.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+        if (effectEntries.Length < 2 ||
+            !int.TryParse(effectEntries[0].Substring("health:".Length), out int healthDelta) ||
+            healthDelta >= 0)
+        {
+            return false;
+        }
+
+        healthCost = -healthDelta;
+
+        cfg.BuffConfigTable buffTable = DataTableMananger.GetInstance().Tables.BuffConfigTable;
+        for (int i = 1; i < effectEntries.Length; i++)
+        {
+            string[] values = effectEntries[i].Split(',');
+            if (values.Length != 2 ||
+                !int.TryParse(values[0], out int buffId) ||
+                !int.TryParse(values[1], out int weight) ||
+                buffId <= 0 ||
+                weight <= 0 ||
+                buffTable.GetOrDefault(buffId) == null)
+            {
+                Debug.LogError($"饮料 BUFF 条目无效: [{effectEntries[i]}]", this);
+                return false;
+            }
+
+            buffs.Add(new UseEffectReward(buffId, 1, weight));
+            totalWeight += weight;
+        }
+
+        return totalWeight > 0;
     }
 
     private bool TryParseUseEffect(

@@ -3386,13 +3386,14 @@ GameObject:
   - component: {fileID: 2045802880279616378}
   - component: {fileID: 966618583950826414}
   - component: {fileID: 3224687645266901245}
+  - component: {fileID: 5669224455414293295}
   m_Layer: 0
   m_Name: May
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &2201839040192183460
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3402,7 +3403,7 @@ RectTransform:
   m_GameObject: {fileID: 5198546298610372671}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.7, y: 0.7, z: 0.7}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 2258203105874931536}
@@ -3410,7 +3411,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -228.1, y: 1.3}
-  m_SizeDelta: {x: 128, y: 117}
+  m_SizeDelta: {x: 85.333336, y: 78}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2045802880279616378
 CanvasRenderer:
@@ -3440,7 +3441,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 3a0dbf5d4322a2d4b883e39f95d9365b, type: 3}
+  m_Sprite: {fileID: -1092700116, guid: caa23ae7904eb3d4eb6370aa8ccfc94c, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -3494,6 +3495,27 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!95 &5669224455414293295
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5198546298610372671}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 384800012415c5b448c55c854e1152eb, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &5268740800714088855
 GameObject:
   m_ObjectHideFlags: 0
