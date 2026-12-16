@@ -585,7 +585,7 @@ public class InventoryView : UIBasePanel
             CommonTipView.Show($"喝下{itemConfig.Name}，健康值 -{healthCost}");
             string randomKey = $"Inventory.Drink.{itemConfig.Id}.{availableAmount - i}";
             if (!TryDrawUseEffect(drinkBuffs, drinkBuffWeight, randomKey, out CommonRewardItemData buffReward) ||
-                !BuffSystem.GetInstance().TryAddBuff(buffReward.itemId))
+                !TryAddDrinkBuff(buffReward.itemId))
             {
                 Debug.LogError($"饮料 BUFF 发放失败: [{itemConfig.Id}]", this);
             }
@@ -594,6 +594,48 @@ public class InventoryView : UIBasePanel
         _isUsingSelectedItem = false;
         RefreshInventory();
         await Task.Yield();
+    }
+
+    private const int FirstDrinkBuffId = 3101;
+    private const int LastDrinkBuffId = 3112;
+
+    private bool TryAddDrinkBuff(int buffId)
+    {
+        cfg.BuffConfig incoming = DataTableMananger.GetInstance().Tables.BuffConfigTable
+            .GetOrDefault(buffId);
+        if (incoming == null)
+        {
+            return false;
+        }
+
+        float incomingStrength = Mathf.Abs(incoming.EffectValue);
+        HashSet<int> weakerBuffIds = new HashSet<int>();
+        List<ActiveBuffData> activeBuffs = PlayerInfoManager.GetInstance().GetActiveBuffs();
+        for (int i = 0; i < activeBuffs.Count; i++)
+        {
+            int activeBuffId = activeBuffs[i].buffId;
+            if (activeBuffId < FirstDrinkBuffId || activeBuffId > LastDrinkBuffId)
+            {
+                continue;
+            }
+
+            cfg.BuffConfig activeConfig = DataTableMananger.GetInstance().Tables.BuffConfigTable
+                .GetOrDefault(activeBuffId);
+            if (activeConfig == null || activeConfig.EffectType != incoming.EffectType)
+            {
+                continue;
+            }
+
+            if (Mathf.Abs(activeConfig.EffectValue) > incomingStrength)
+            {
+                CommonTipView.Show($"已有更强的效果：{activeConfig.Name}");
+                return true;
+            }
+
+            weakerBuffIds.Add(activeBuffId);
+        }
+
+        return BuffSystem.GetInstance().TryAddBuff(buffId, 0, weakerBuffIds);
     }
 
     private bool TryParseDrinkUseEffect(
