@@ -481,7 +481,7 @@ public class InventoryView : UIBasePanel
             }
 
             string randomKey = $"Inventory.UseEffect.{itemConfig.Id}.{availableAmount - i}";
-            if (!TryDrawUseEffect(useEffectRewards, totalWeight, randomKey, out CommonRewardItemData reward))
+            if (!TryDrawUseEffect(useEffectRewards, totalWeight, randomKey, out UseEffectReward reward))
             {
                 Debug.LogError($"背包道具使用效果计算失败: [{itemConfig.Id}]", this);
                 completed = false;
@@ -495,7 +495,21 @@ public class InventoryView : UIBasePanel
                 break;
             }
 
-            rewardBatch.Add(reward);
+            if (reward.IsBuff)
+            {
+                if (!BuffSystem.GetInstance().TryAddBuff(reward.ItemId))
+                {
+                    Debug.LogError($"道具 BUFF 发放失败: [{itemConfig.Id}], [{reward.ItemId}]", this);
+                }
+
+                continue;
+            }
+
+            rewardBatch.Add(new CommonRewardItemData
+            {
+                itemId = reward.ItemId,
+                itemCount = reward.ItemCount
+            });
             if (rewardBatch.Count == 5)
             {
                 QueueUseRewardBatch(rewardBatch, sequence);
@@ -584,8 +598,8 @@ public class InventoryView : UIBasePanel
             playerInfoManager.ChangeHealth(-healthCost);
             CommonTipView.Show($"喝下{itemConfig.Name}，健康值 -{healthCost}");
             string randomKey = $"Inventory.Drink.{itemConfig.Id}.{availableAmount - i}";
-            if (!TryDrawUseEffect(drinkBuffs, drinkBuffWeight, randomKey, out CommonRewardItemData buffReward) ||
-                !TryAddDrinkBuff(buffReward.itemId))
+            if (!TryDrawUseEffect(drinkBuffs, drinkBuffWeight, randomKey, out UseEffectReward buffReward) ||
+                !TryAddDrinkBuff(buffReward.ItemId))
             {
                 Debug.LogError($"饮料 BUFF 发放失败: [{itemConfig.Id}]", this);
             }
@@ -702,6 +716,25 @@ public class InventoryView : UIBasePanel
 
         for (int i = 0; i < effectEntries.Length; i++)
         {
+            if (effectEntries[i].StartsWith("buff:", StringComparison.Ordinal))
+            {
+                string[] buffValues = effectEntries[i].Substring("buff:".Length).Split(',');
+                if (buffValues.Length != 2 ||
+                    !int.TryParse(buffValues[0], out int buffId) ||
+                    !int.TryParse(buffValues[1], out int buffWeight) ||
+                    buffId <= 0 ||
+                    buffWeight <= 0 ||
+                    tables.BuffConfigTable.GetOrDefault(buffId) == null)
+                {
+                    Debug.LogError($"背包道具 BUFF 条目无效: [{effectEntries[i]}]", this);
+                    return false;
+                }
+
+                rewards.Add(new UseEffectReward(buffId, 1, buffWeight, true));
+                totalWeight += buffWeight;
+                continue;
+            }
+
             string[] values = effectEntries[i].Split(',');
             if (values.Length != 3 ||
                 !int.TryParse(values[0], out int itemId) ||
@@ -726,9 +759,9 @@ public class InventoryView : UIBasePanel
         List<UseEffectReward> rewards,
         long totalWeight,
         string randomKey,
-        out CommonRewardItemData reward)
+        out UseEffectReward reward)
     {
-        reward = null;
+        reward = default;
         if (rewards == null || rewards.Count == 0 || totalWeight <= 0)
         {
             return false;
@@ -742,11 +775,7 @@ public class InventoryView : UIBasePanel
             accumulatedWeight += effectReward.Weight;
             if (randomValue < accumulatedWeight)
             {
-                reward = new CommonRewardItemData
-                {
-                    itemId = effectReward.ItemId,
-                    itemCount = effectReward.ItemCount
-                };
+                reward = effectReward;
                 return true;
             }
         }
@@ -870,12 +899,14 @@ public class InventoryView : UIBasePanel
         public readonly int ItemId;
         public readonly int ItemCount;
         public readonly int Weight;
+        public readonly bool IsBuff;
 
-        public UseEffectReward(int itemId, int itemCount, int weight)
+        public UseEffectReward(int itemId, int itemCount, int weight, bool isBuff = false)
         {
             ItemId = itemId;
             ItemCount = itemCount;
             Weight = weight;
+            IsBuff = isBuff;
         }
     }
 

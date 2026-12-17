@@ -1,3 +1,4 @@
+using System;
 using RedSaw.MissionSystem;
 using System.Collections;
 using System.Collections.Generic;
@@ -228,10 +229,17 @@ public class MissionProtoManager : Singleton<MissionProtoManager>
             return false;
         }
 
+        if (!Enum.TryParse(missionConfig.Message, out MissionEventType listenedEvent))
+        {
+            Debug.LogWarning("[任务系统] 无法识别任务消息类型: " + missionConfig.Message);
+            return false;
+        }
+
         missionProto = new MissionPrototype<MissionMessage>(
             missionConfig.Id.ToString(),
             missionRequires ?? new MissionRequire<MissionMessage>[] { missionRequire },
-            rewards);
+            rewards,
+            listenType: (int)listenedEvent);
         return true;
     }
 

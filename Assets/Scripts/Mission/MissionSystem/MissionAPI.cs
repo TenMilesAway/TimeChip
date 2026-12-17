@@ -14,6 +14,9 @@ public static class MissionAPI
     private static readonly MissionSaveComponent SaveComponent = new MissionSaveComponent();
     private static readonly Dictionary<string, PlayerMissionData> MissionTimings =
         new Dictionary<string, PlayerMissionData>();
+    private static readonly List<Mission<MissionMessage>> ActiveMissionBuffer =
+        new List<Mission<MissionMessage>>();
+    private static readonly List<int> ProgressBuffer = new List<int>();
     private const int RandomMissionId = 3001;
     private const int RandomFishMissionId = 3004;
     private const int RandomStampMissionId = 3005;
@@ -212,7 +215,7 @@ public static class MissionAPI
             return;
         }
 
-        MissionManager.SendMessage(message);
+        MissionManager.SendMessage(message, (int)message.type);
     }
 
     /// <summary>领取已完成任务的奖励。</summary>
@@ -1247,20 +1250,21 @@ public static class MissionAPI
             return;
         }
 
-        Mission<MissionMessage>[] missions = MissionManager.GetMissions();
-        List<PlayerMissionData> missionData = new List<PlayerMissionData>(missions.Length);
-        for (int i = 0; i < missions.Length; i++)
+        MissionManager.CopyActiveMissions(ActiveMissionBuffer);
+        List<PlayerMissionData> missionData = new List<PlayerMissionData>(ActiveMissionBuffer.Count);
+        for (int i = 0; i < ActiveMissionBuffer.Count; i++)
         {
-            MissionProgress[] progresses = missions[i].Progresses;
-            List<int> requirementProgress = new List<int>(progresses.Length);
-            for (int j = 0; j < progresses.Length; j++)
+            ActiveMissionBuffer[i].CopyProgress(ProgressBuffer);
+            List<int> requirementProgress = new List<int>(ProgressBuffer.Count);
+            for (int j = 0; j < ProgressBuffer.Count; j++)
             {
-                requirementProgress.Add(progresses[j].currentCount);
+                requirementProgress.Add(ProgressBuffer[j]);
             }
 
-            PlayerMissionData data = MissionTimings.TryGetValue(missions[i].id, out PlayerMissionData timing)
+            Mission<MissionMessage> mission = ActiveMissionBuffer[i];
+            PlayerMissionData data = MissionTimings.TryGetValue(mission.id, out PlayerMissionData timing)
                 ? CreateMissionDataForSave(timing)
-                : new PlayerMissionData { missionId = missions[i].id };
+                : new PlayerMissionData { missionId = mission.id };
             data.requirementProgress = requirementProgress;
             missionData.Add(data);
         }

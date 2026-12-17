@@ -13,6 +13,7 @@ namespace RedSaw.MissionSystem
         public readonly MissionRequire<T>[] requires;
         public readonly MissionRequireMode requireMode;
         public readonly bool isSingleRequire;
+        public readonly int listenType;
         private readonly MissionReward[] rewards;
         
         /// <summary>
@@ -24,7 +25,7 @@ namespace RedSaw.MissionSystem
         /// <param name="requireMode"></param>
         /// <param name="property"></param>
         /// <exception cref="Exception"></exception>
-        public MissionPrototype(string id, [DisallowNull] MissionRequire<T>[] requires, MissionReward[] rewards = null, MissionRequireMode requireMode = default, MissionProperty property = null)
+        public MissionPrototype(string id, [DisallowNull] MissionRequire<T>[] requires, MissionReward[] rewards = null, MissionRequireMode requireMode = default, MissionProperty property = null, int listenType = -1)
         {
             /* check if mission id is valid */
             if (string.IsNullOrEmpty(id)) 
@@ -41,6 +42,7 @@ namespace RedSaw.MissionSystem
             this.property = property;
             
             this.isSingleRequire = requires.Length == 1;
+            this.listenType = listenType;
         }
 
         /// <summary>兑现所有的奖励</summary>
@@ -151,6 +153,7 @@ namespace RedSaw.MissionSystem
             new List<MissionRequireHandle<T>>();
 
         public string id => proto.id;
+        public int ListenType => proto.listenType;
         public MissionProperty property => proto.property;
         public bool IsFinished { get; private set; }
 
@@ -184,6 +187,18 @@ namespace RedSaw.MissionSystem
                 }
 
                 return progresses.ToArray();
+            }
+        }
+
+        public void CopyProgress(List<int> destination)
+        {
+            destination.Clear();
+            for (int i = 0; i < handles.Length; i++)
+            {
+                if (handles[i] is IMissionProgressHandle progressHandle)
+                {
+                    destination.Add(progressHandle.CurrentCount);
+                }
             }
         }
 
@@ -283,29 +298,24 @@ namespace RedSaw.MissionSystem
         private bool _SendMessage_MultiRequire(T message, out bool hasStatusChanged)
         {
             hasStatusChanged = false;
-            var queueToRemove = new Queue<MissionRequireHandle<T>>();
-            
-            /* update all require handles */
-            foreach (var requireHandle in _unfinishedHandles)
+            for (int i = 0; i < _unfinishedHandles.Count; i++)
             {
-                if (!requireHandle.SendMessage(message, out var _hasStatusChanged))
+                if (!_unfinishedHandles[i].SendMessage(message, out bool requireStatusChanged))
                 {
-                    hasStatusChanged |= _hasStatusChanged;
+                    hasStatusChanged |= requireStatusChanged;
                     continue;
                 }
+
                 hasStatusChanged = true;
-                if (proto.requireMode == MissionRequireMode.Any) return true;
-                queueToRemove.Enqueue(requireHandle);
-            }
-            
-            /* remove completed requries */
-            while (queueToRemove.Count > 0)
-            {
-                var handle = queueToRemove.Dequeue();
-                _unfinishedHandles.Remove(handle);
+                if (proto.requireMode == MissionRequireMode.Any)
+                {
+                    return true;
+                }
+
+                _unfinishedHandles.RemoveAt(i);
+                i--;
             }
 
-            /* check if all requires have been completed */
             return _unfinishedHandles.Count == 0;
         }
     }
@@ -315,6 +325,8 @@ namespace RedSaw.MissionSystem
     public class MissionManager<T>
     {
         private readonly Dictionary<string, Mission<T>> allMissions = new Dictionary<string, Mission<T>>();
+        private readonly Dictionary<int, List<Mission<T>>> missionsByType =
+            new Dictionary<int, List<Mission<T>>>();
         private readonly List<IMissionSystemComponent<T>> components = new List<IMissionSystemComponent<T>>();
 
         /// <summary>启动目标任务</summary>
@@ -325,6 +337,7 @@ namespace RedSaw.MissionSystem
             if (proto is null || allMissions.ContainsKey(proto.id)) return false;
             var mission = new Mission<T>(proto);
             allMissions.Add(proto.id, mission);
+            RegisterMissionListener(mission);
             
             /* 通知所有的组件任务启动了 */
             foreach (var component in components)
@@ -356,6 +369,7 @@ namespace RedSaw.MissionSystem
         public bool RemoveMission(string id)
         {
             if (!allMissions.Remove(id, out var mission)) return false;
+            UnregisterMissionListener(mission);
             foreach (var component in components)
                 component.OnMissionRemoved(mission, false);
             return true;
@@ -371,6 +385,7 @@ namespace RedSaw.MissionSystem
 
             mission.ApplyReward();
             allMissions.Remove(id);
+            UnregisterMissionListener(mission);
             foreach (var component in components)
             {
                 component.OnMissionRemoved(mission, true);
@@ -386,15 +401,33 @@ namespace RedSaw.MissionSystem
             if (allMissions.Count == 0) return;
             foreach (var mission in allMissions.Values)
             {
-                if (!mission.SendMessage(message, out var hasStatusChanged))
-                {
-                    if (hasStatusChanged) _OnMissionStatusChanged(mission, false);
-                    continue;
-                }
-
-                _OnMissionStatusChanged(mission, true);
+                DeliverMessage(mission, message);
             }
-            
+        }
+
+        /// <summary>只通知监听该类型的任务。</summary>
+        public void SendMessage(T message, int listenType)
+        {
+            if (allMissions.Count == 0 ||
+                !missionsByType.TryGetValue(listenType, out List<Mission<T>> missions))
+            {
+                return;
+            }
+
+            int missionCount = missions.Count;
+            for (int i = 0; i < missionCount; i++)
+            {
+                DeliverMessage(missions[i], message);
+            }
+        }
+
+        public void CopyActiveMissions(List<Mission<T>> destination)
+        {
+            destination.Clear();
+            foreach (Mission<T> mission in allMissions.Values)
+            {
+                destination.Add(mission);
+            }
         }
         
         /// <summary>添加任务系统组件</summary>
@@ -411,6 +444,40 @@ namespace RedSaw.MissionSystem
         public bool RemoveComponent(IMissionSystemComponent<T> component)
         {
             return component is not null && components.Remove(component);
+        }
+
+        private void DeliverMessage(Mission<T> mission, T message)
+        {
+            if (!mission.SendMessage(message, out bool hasStatusChanged))
+            {
+                if (hasStatusChanged)
+                {
+                    _OnMissionStatusChanged(mission, false);
+                }
+
+                return;
+            }
+
+            _OnMissionStatusChanged(mission, true);
+        }
+
+        private void RegisterMissionListener(Mission<T> mission)
+        {
+            if (!missionsByType.TryGetValue(mission.ListenType, out List<Mission<T>> missions))
+            {
+                missions = new List<Mission<T>>();
+                missionsByType.Add(mission.ListenType, missions);
+            }
+
+            missions.Add(mission);
+        }
+
+        private void UnregisterMissionListener(Mission<T> mission)
+        {
+            if (missionsByType.TryGetValue(mission.ListenType, out List<Mission<T>> missions))
+            {
+                missions.Remove(mission);
+            }
         }
 
         private void _OnMissionStatusChanged(Mission<T> mission, bool isFinished)
