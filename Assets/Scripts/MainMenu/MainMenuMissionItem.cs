@@ -110,6 +110,7 @@ public class MainMenuMissionItem : MonoBehaviour
         if (_goTime != null)
         {
             bool showDeadlineWarning = !canComplete &&
+                !showGoButton &&
                 MissionAPI.TryGetRemainingDeadlineMonths(mission.id, out int remainingMonths) &&
                 remainingMonths > 0 &&
                 remainingMonths <= DeadlineWarningMonths;
