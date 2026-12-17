@@ -654,7 +654,7 @@ public class FishView : UIBasePanel
     private void OnClickBack()
     {
         GameManager.Audio.Play(AudioDefine.SFXClick);
-        UIManager.GetInstance().ClosePanel(GetPanelName());
+        Close();
         UIManager.GetInstance().OpenPanel(GlobalDefine.CommunityView);
     }
 

@@ -94,6 +94,7 @@ public class GameManager : MonoBehaviour
         //Network     = GetTargetComponent<NetworkComponent>();
         Event       = GetTargetComponent<EventComponent>();
         Timer       = GetTargetComponent<TimerComponent>();
+        Timer.InitServerTime(TimerUtil.GetTimeStamp(true));
         DelayedTask = GetTargetComponent<DelayedTaskComponent>();
         //DataTable   = GetTargetComponent<DataTableComponent>();
         //Console     = GetTargetComponent<ConsoleComponent>();

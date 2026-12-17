@@ -536,7 +536,7 @@ public class GameSuperMarket : UIBasePanel
     {
         Action<bool> onGameCompleted = _onGameCompleted;
         _onGameCompleted = null;
-        UIManager.GetInstance().ClosePanel(GetPanelName());
+        Close();
         onGameCompleted?.Invoke(isSuccess);
     }
 

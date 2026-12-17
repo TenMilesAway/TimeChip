@@ -10,7 +10,7 @@ public class UnityObjectPool : IObjectPool<Object>, IDisposable
     private readonly Func<Object> _objectFactory;
     private Action<Object> _enterQueueHandle;
     private Action<Object> _dequeueHandle;
-    private const float WaitDestroyTime = 20f;
+    private const float WaitDestroyTime = 3f;
     private string _poolName;
     private bool _disposed = false;
 
@@ -84,20 +84,19 @@ public class UnityObjectPool : IObjectPool<Object>, IDisposable
         if (item is GameObject obj)
         {
             obj.SetActive(false);
-            obj.transform.SetParent(PoolRoot, false);
-
-            long delayedUTCStamp = TimerUtil.GetLaterMillisecondsBySecond(WaitDestroyTime);
-            DateTime delayedUTCDateTime = TimerUtil.Milliseconds2DateTime(delayedUTCStamp);
-            string taskID = string.Format("PoolRoot-{0}", _poolName);
-
-            // 定时任务, 在指定时间后销毁池中对象
-            GameManager.Timer.AddTimeTask(delayedUTCDateTime, taskID, (ID) =>
+            // UI 的 RectTransform 无法挂到 PoolRoot，跳过改父节点，只保留销毁计时
+            if (!(obj.transform is RectTransform))
             {
-                if (_objects.Count > 0)
-                {
-                    Object obj = _objects.Dequeue();
-                    Object.Destroy(obj);
-                }
+                obj.transform.SetParent(PoolRoot, false);
+            }
+
+            string taskID = GetDestroyTaskId(obj);
+            DateTime destroyAt = GameManager.Timer.Now.AddSeconds(WaitDestroyTime);
+
+            // 按这个对象自己的入池时间计时，到点后若仍在池中就销毁它
+            GameManager.Timer.AddTimeTask(destroyAt, taskID, (ID) =>
+            {
+                DestroyPooled(obj);
             });
         }
     }
@@ -110,11 +109,7 @@ public class UnityObjectPool : IObjectPool<Object>, IDisposable
         if (item is GameObject obj)
         {
             obj.SetActive(true);
-
-            string taskID = string.Format("PoolRoot-{0}", _poolName);
-
-            // 移除定时销毁任务
-            GameManager.Timer.RemoveTimeTask(taskID);
+            GameManager.Timer.RemoveTimeTask(GetDestroyTaskId(obj));
         }
     }
 
@@ -130,11 +125,28 @@ public class UnityObjectPool : IObjectPool<Object>, IDisposable
                 obj.transform.position = vec;
             }
             obj.SetActive(true);
+            GameManager.Timer.RemoveTimeTask(GetDestroyTaskId(obj));
+        }
+    }
 
-            string taskID = string.Format("PoolRoot-{0}", _poolName);
+    private string GetDestroyTaskId(GameObject obj)
+    {
+        return string.Format("PoolRoot-{0}-{1}", _poolName, obj.GetInstanceID());
+    }
 
-            // 移除定时销毁任务
-            GameManager.Timer.RemoveTimeTask(taskID);
+    private void DestroyPooled(Object item)
+    {
+        int count = _objects.Count;
+        for (int i = 0; i < count; i++)
+        {
+            Object current = _objects.Dequeue();
+            if (current == item)
+            {
+                Object.Destroy(current);
+                continue;
+            }
+
+            _objects.Enqueue(current);
         }
     }
 

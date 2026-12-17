@@ -49,7 +49,7 @@ public class BlockView : UIBasePanel
     private void OnClickLotteryStore()
     {
         UiButtonAudio.PlayClick();
-        UIManager.GetInstance().ClosePanel(GetPanelName());
+        Close();
         UIManager.GetInstance().OpenPanel(GlobalDefine.LotteryStoreView);
     }
 }

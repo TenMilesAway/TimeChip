@@ -84,13 +84,13 @@ public class CommonUsePanel : UIBasePanel
         }
 
         _useCallback = null;
-        UIManager.GetInstance().ClosePanel(GetPanelName());
+        Close();
         callback(_amount);
     }
 
     private void ClosePanel()
     {
-        UIManager.GetInstance().ClosePanel(GetPanelName());
+        Close();
     }
 }
 

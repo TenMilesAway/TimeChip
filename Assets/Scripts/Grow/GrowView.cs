@@ -215,7 +215,7 @@ public class GrowView : UIBasePanel
     private void ClosePanel()
     {
         GameManager.Audio.Play(AudioDefine.SFXClose);
-        UIManager.GetInstance().ClosePanel(GetPanelName());
+        Close();
     }
 
     private static bool TryGetNextStarCost(cfg.Grow grow, int starLevel, out int cost)

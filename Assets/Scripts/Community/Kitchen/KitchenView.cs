@@ -1778,7 +1778,7 @@ public class KitchenView : UIBasePanel
     private void OnClickBack()
     {
         GameManager.Audio.Play(AudioDefine.SFXClose);
-        UIManager.GetInstance().ClosePanel(GetPanelName());
+        Close();
     }
 
     private static void PresentKitchenCollectedReward(int itemId)

@@ -238,7 +238,7 @@ public class CommonOptionalPanel : UIBasePanel
             return;
         }
 
-        UIManager.GetInstance().ClosePanel(GetPanelName());
+        Close();
         UIManager.GetInstance().QueueRewardPanel(new OpenUIParam
         {
             data = new List<CommonRewardItemData> { reward },
@@ -248,7 +248,7 @@ public class CommonOptionalPanel : UIBasePanel
 
     private void ClosePanel()
     {
-        UIManager.GetInstance().ClosePanel(GetPanelName());
+        Close();
     }
 
     private void ClearOptionalItems()

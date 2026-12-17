@@ -167,6 +167,6 @@ public class CommonExchangePanel : UIBasePanel
     private void ClosePanel()
     {
         GameManager.Audio.Play(AudioDefine.SFXClose);
-        UIManager.GetInstance().ClosePanel(GetPanelName());
+        Close();
     }
 }

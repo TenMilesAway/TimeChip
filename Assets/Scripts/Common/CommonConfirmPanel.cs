@@ -36,7 +36,7 @@ public class CommonConfirmPanel : UIBasePanel
         _btnConfirm.onClick.AddListener(() =>
         {
             UiButtonAudio.PlayClick();
-            UIManager.GetInstance().ClosePanel(GetPanelName());
+            Close();
         });
     }
 

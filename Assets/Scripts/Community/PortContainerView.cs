@@ -118,7 +118,7 @@ public class PortContainerView : UIBasePanel
         if (_btnClose.enabled)
         {
             PlaySimulationCoinFlyAnimations();
-            UIManager.GetInstance().ClosePanel(GetPanelName());
+            Close();
         }
     }
 

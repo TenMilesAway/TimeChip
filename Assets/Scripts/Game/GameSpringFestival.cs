@@ -446,7 +446,7 @@ public class GameSpringFestival : UIBasePanel
             });
         }
 
-        UIManager.GetInstance().ClosePanel(GetPanelName());
+        Close();
     }
 
     private void ClosePanel()
@@ -460,7 +460,7 @@ public class GameSpringFestival : UIBasePanel
         _isGameEnded = true;
         StopGameLoops();
         ClearActiveItems();
-        UIManager.GetInstance().ClosePanel(GetPanelName());
+        Close();
     }
 
     private void StopGameLoops()

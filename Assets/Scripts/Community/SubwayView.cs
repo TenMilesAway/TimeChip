@@ -378,7 +378,7 @@ public class SubwayView : UIBasePanel
     private void OnClickBack()
     {
         GameManager.Audio.Play(AudioDefine.SFXClick);
-        UIManager.GetInstance().ClosePanel(GetPanelName());
+        Close();
         UIManager.GetInstance().OpenPanel(GlobalDefine.CommunityView);
     }
 
@@ -433,7 +433,7 @@ public class SubwayView : UIBasePanel
                 return;
             }
 
-            UIManager.GetInstance().ClosePanel(GetPanelName());
+            Close();
         }
         finally
         {

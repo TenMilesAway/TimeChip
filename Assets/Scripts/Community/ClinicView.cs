@@ -114,6 +114,12 @@ public class ClinicView : UIBasePanel
         base.OnDestroy();
     }
 
+    private void ClosePanel()
+    {
+        GameManager.Audio.Play(AudioDefine.SFXClick);
+        Close();
+    }
+
     private void TryExamination()
     {
         GameManager.Audio.Play(AudioDefine.SFXClick);

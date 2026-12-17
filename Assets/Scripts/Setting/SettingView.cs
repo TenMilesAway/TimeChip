@@ -148,7 +148,7 @@ public class SettingView : UIBasePanel
         UiButtonAudio.PlayClick();
         if (Launcher.Instance == null)
         {
-            UIManager.GetInstance().ClosePanel(GetPanelName());
+            Close();
             return;
         }
 
@@ -158,7 +158,7 @@ public class SettingView : UIBasePanel
             return;
         }
 
-        UIManager.GetInstance().ClosePanel(GetPanelName());
+        Close();
     }
 
     private void OnOverButtonClicked()
@@ -189,7 +189,7 @@ public class SettingView : UIBasePanel
     {
         _closingForVoluntaryEnd = true;
         UIManager.GetInstance().ClosePanel(GlobalDefine.CommonChoosePanel);
-        UIManager.GetInstance().ClosePanel(GetPanelName());
+        Close();
         Launcher.Instance.RequestVoluntaryGameOver();
     }
 

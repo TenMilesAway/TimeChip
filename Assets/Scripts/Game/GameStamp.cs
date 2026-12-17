@@ -649,7 +649,7 @@ public class GameStamp : UIBasePanel
             _btnPoint.interactable = false;
         }
 
-        UIManager.GetInstance().ClosePanel(GetPanelName());
+        Close();
         MissionAPI.Broadcast(new MissionMessage(MissionEventType.GameStamp));
         CommonTipView.Show(SuccessTipMessage);
     }
@@ -669,7 +669,7 @@ public class GameStamp : UIBasePanel
             _btnPoint.interactable = false;
         }
 
-        UIManager.GetInstance().ClosePanel(GetPanelName());
+        Close();
         CommonMessageView.Show(FailMessage);
     }
 
@@ -709,6 +709,6 @@ public class GameStamp : UIBasePanel
         _isGameEnded = true;
         StopStampCooldown();
         StopGameLoops();
-        UIManager.GetInstance().ClosePanel(GetPanelName());
+        Close();
     }
 }

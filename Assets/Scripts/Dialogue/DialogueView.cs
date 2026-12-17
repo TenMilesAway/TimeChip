@@ -97,7 +97,7 @@ public class DialogueView : UIBasePanel
             viewData.lines.Count == 0)
         {
             Debug.LogWarning("[对话系统] 对话数据为空，已关闭对话面板。", this);
-            UIManager.GetInstance().ClosePanel(GetPanelName());
+            Close();
             return;
         }
 
@@ -147,7 +147,7 @@ public class DialogueView : UIBasePanel
         GameManager.Audio.Play(AudioDefine.SFXClick);
         if (_viewData == null || _viewData.lines == null || _viewData.lines.Count == 0)
         {
-            UIManager.GetInstance().ClosePanel(GetPanelName());
+            Close();
             return;
         }
 
@@ -486,7 +486,7 @@ public class DialogueView : UIBasePanel
         SetDialogueChooseVisible(false);
         StopTypewriter();
         System.Action onCompleted = _viewData?.onCompleted;
-        UIManager.GetInstance().ClosePanel(GetPanelName());
+        Close();
         onCompleted?.Invoke();
     }
 

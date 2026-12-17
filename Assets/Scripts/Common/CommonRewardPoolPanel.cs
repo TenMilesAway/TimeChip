@@ -182,7 +182,7 @@ public class CommonRewardPoolPanel : UIBasePanel
 
     private void ClosePanel()
     {
-        UIManager.GetInstance().ClosePanel(GetPanelName());
+        Close();
     }
 
     private void ClearPoolItems()

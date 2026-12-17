@@ -66,6 +66,6 @@ public class CommonOverPanel : UIBasePanel
     {
         GameManager.Audio.Play(AudioDefine.SFXClick);
         _returnToLauncher?.Invoke();
-        UIManager.GetInstance().ClosePanel(GetPanelName());
+        Close();
     }
 }

@@ -410,7 +410,7 @@ public class CommonRewardPanel : UIBasePanel
         PlaySimulationCoinFlyAnimations(!_rewardsAlreadyGranted);
         System.Action closeCallback = _closeCallback;
         _closeCallback = null;
-        UIManager.GetInstance().ClosePanel(GetPanelName());
+        Close();
         closeCallback?.Invoke();
     }
 

@@ -77,7 +77,7 @@ public class CommonChoosePanel : UIBasePanel
         {
             UiButtonAudio.PlayClick();
             data.CancelAction?.Invoke();
-            UIManager.GetInstance().ClosePanel(GetPanelName());
+            Close();
         });
     }
 

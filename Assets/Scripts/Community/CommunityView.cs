@@ -466,7 +466,7 @@ public class CommunityView : UIBasePanel
             return;
         }
 
-        UIManager.GetInstance().ClosePanel(GetPanelName());
+        Close();
         UIManager.GetInstance().OpenPanel(GlobalDefine.SubwayView);
     }
 

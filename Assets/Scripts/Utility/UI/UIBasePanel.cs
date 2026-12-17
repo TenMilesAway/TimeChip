@@ -38,6 +38,14 @@ public abstract class UIBasePanel : MonoBehaviour
     }
 
     /// <summary>
+    /// 关闭界面并放回对象池
+    /// </summary>
+    public void Close()
+    {
+        UIManager.GetInstance().ClosePanel(GetPanelName());
+    }
+
+    /// <summary>
     /// 关闭
     /// </summary>
     public void OnClose()

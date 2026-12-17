@@ -614,7 +614,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 6112297962894639442}
         m_TargetAssemblyTypeName: UIBasePanel, Assembly-CSharp
-        m_MethodName: OnClose
+        m_MethodName: Close
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -1528,7 +1528,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6748371004515470360, guid: 1b2646630441a4b49a22c55e171fcf98, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: OnClose
+      value: Close
       objectReference: {fileID: 0}
     - target: {fileID: 6748371004515470360, guid: 1b2646630441a4b49a22c55e171fcf98, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName

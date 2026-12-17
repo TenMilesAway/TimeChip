@@ -322,6 +322,6 @@ public class GameLantern : UIBasePanel
 
     private void ClosePanel()
     {
-        UIManager.GetInstance().ClosePanel(GetPanelName());
+        Close();
     }
 }
