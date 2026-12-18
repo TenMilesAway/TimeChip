@@ -213,6 +213,13 @@ public class UIManager : Singleton<UIManager>
 
     public bool HasQueuedRewardPanels => _rewardPanelQueue.Count > 0;
 
+    public bool HasActiveOrQueuedRewardPanel =>
+        _rewardPanelQueue.Count > 0 ||
+        _loadingPanels.Contains(GlobalDefine.CommonRewardPanel) ||
+        _panelDic.ContainsKey(GlobalDefine.CommonRewardPanel);
+
+    public event Action RewardPanelsSettled;
+
     public void GrantRewardsImmediately(List<CommonRewardItemData> rewards)
     {
         GrantSkippedRewardItems(rewards);
@@ -428,6 +435,11 @@ public class UIManager : Singleton<UIManager>
             _loadingPanels.Contains(GlobalDefine.CommonRewardPanel) ||
             _panelDic.ContainsKey(GlobalDefine.CommonRewardPanel))
         {
+            if (!HasActiveOrQueuedRewardPanel)
+            {
+                RewardPanelsSettled?.Invoke();
+            }
+
             return;
         }
 

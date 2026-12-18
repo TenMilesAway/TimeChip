@@ -149,27 +149,41 @@ public class GameLanternItem : MonoBehaviour
         float startDelay = _floatSequence == null ? UnityEngine.Random.Range(0f, 1.5f) : 0f;
 
         _floatSequence = DOTween.Sequence();
-        _floatSequence.SetTarget(_floatRect);
+        _floatSequence.SetLink(gameObject, LinkBehaviour.KillOnDisable);
         _floatSequence.SetDelay(startDelay);
         _floatSequence.Append(
             _floatRect.DOAnchorPosY(_floatOrigin.y + distance, duration).SetEase(Ease.InOutSine));
         _floatSequence.Append(
             _floatRect.DOAnchorPosY(_floatOrigin.y, duration).SetEase(Ease.InOutSine));
         _floatSequence.AppendInterval(restDuration);
-        _floatSequence.OnComplete(PlayFloatAnimation);
+        _floatSequence.OnComplete(() =>
+        {
+            if (this == null || !isActiveAndEnabled)
+            {
+                return;
+            }
+
+            PlayFloatAnimation();
+        });
     }
 
     private void StopFloatAnimation()
     {
-        if (_floatRect != null)
+        if (_floatSequence != null)
         {
-            _floatRect.DOKill();
-            if (_hasFloatOrigin)
-            {
-                _floatRect.anchoredPosition = _floatOrigin;
-            }
+            _floatSequence.Kill(false);
+            _floatSequence = null;
         }
 
-        _floatSequence = null;
+        if (_floatRect == null)
+        {
+            return;
+        }
+
+        _floatRect.DOKill(false);
+        if (_hasFloatOrigin)
+        {
+            _floatRect.anchoredPosition = _floatOrigin;
+        }
     }
 }

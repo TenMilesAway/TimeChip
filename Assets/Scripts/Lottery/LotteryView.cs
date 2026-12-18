@@ -91,6 +91,10 @@ public class LotteryView : UIBasePanel
     private readonly List<CommonRewardItemData> _boxRewards =
         new List<CommonRewardItemData>(BoxRewardCount);
     private int _selectedBoxIndex = -1;
+    private static bool presentingRewardPanel;
+
+    private const int FirstScratchTicketItemId = 8001;
+    private const int LastScratchTicketItemId = 8005;
 
     private const int LotteryPoolId = 1;                    // 奖池 ID
     private const string NormalLotteryGrandPrizeProbabilityId = "Lottery.Normal.GrandPrize";
@@ -340,7 +344,9 @@ public class LotteryView : UIBasePanel
         playerInfoManager.AdvanceNormalLotteryDrawSerial();
 
         MissionAPI.Broadcast(new MissionMessage(MissionEventType.NormalLottery));
+        presentingRewardPanel = true;
         int? simulationCoinDisplayStart = ApplyRewards(rewards);
+        presentingRewardPanel = false;
         PreserveSimulationCoinDisplay(simulationCoinDisplayStart);
         ScheduleRewardPresentation(
             rewards,
@@ -660,6 +666,11 @@ public class LotteryView : UIBasePanel
         }
     }
 
+    private static bool IsScratchTicket(int itemId)
+    {
+        return itemId >= FirstScratchTicketItemId && itemId <= LastScratchTicketItemId;
+    }
+
     private static int? ApplyReward(CommonRewardItemData reward)
     {
         PlayerInfoManager playerInfoManager = PlayerInfoManager.GetInstance();
@@ -687,7 +698,17 @@ public class LotteryView : UIBasePanel
                 playerInfoManager.AddCardCoins(reward.itemCount);
                 break;
             default:
+                if (presentingRewardPanel && IsScratchTicket(reward.itemId))
+                {
+                    MissionDialogueService.PrepareDeferredScratchGuide();
+                }
+
                 playerInfoManager.AddItem(reward.itemId, reward.itemCount);
+                if (presentingRewardPanel && IsScratchTicket(reward.itemId))
+                {
+                    MissionDialogueService.CancelUnusedDeferredScratchGuide();
+                }
+
                 break;
         }
 
@@ -718,7 +739,9 @@ public class LotteryView : UIBasePanel
             return;
         }
 
+        presentingRewardPanel = true;
         int? simulationCoinDisplayStart = ApplyReward(reward);
+        presentingRewardPanel = false;
         PreserveSimulationCoinDisplay(simulationCoinDisplayStart);
         PresentRewards(
             new List<CommonRewardItemData> { reward },
@@ -816,7 +839,9 @@ public class LotteryView : UIBasePanel
         }
 
         CommonRewardItemData reward = _boxRewards[_selectedBoxIndex];
+        presentingRewardPanel = true;
         int? simulationCoinDisplayStart = ApplyReward(reward);
+        presentingRewardPanel = false;
         PreserveSimulationCoinDisplay(simulationCoinDisplayStart);
         ScheduleRewardPresentation(
             new List<CommonRewardItemData> { reward },
@@ -1026,7 +1051,9 @@ public class LotteryView : UIBasePanel
 
             List<CommonRewardItemData> rewards = new List<CommonRewardItemData> { cardReward };
             rewards.AddRange(ClaimCompletedCardLotteryAdditionRewards());
+            presentingRewardPanel = true;
             int? simulationCoinDisplayStart = ApplyRewards(rewards);
+            presentingRewardPanel = false;
             PreserveSimulationCoinDisplay(simulationCoinDisplayStart);
             ScheduleRewardPresentation(
                 rewards,
@@ -1856,7 +1883,9 @@ public class LotteryView : UIBasePanel
         playerInfoManager.AdvanceMysteryWheelDrawSerial();
 
         MissionAPI.Broadcast(new MissionMessage(MissionEventType.MysteryWheelLottery));
+        presentingRewardPanel = true;
         int? simulationCoinDisplayStart = ApplyRewards(rewards);
+        presentingRewardPanel = false;
         PreserveSimulationCoinDisplay(simulationCoinDisplayStart);
         if (drawCount > 1)
         {

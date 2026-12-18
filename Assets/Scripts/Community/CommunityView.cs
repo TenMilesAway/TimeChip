@@ -1564,9 +1564,10 @@ public class CommunityView : UIBasePanel
             return;
         }
 
-        bool isAccepted = MissionAPI.IsMissionInProgress(ScratchMissionId) ||
+        bool showGoLeft = playerInfoManager.HasUnlockedBlock ||
+            MissionAPI.IsMissionInProgress(ScratchMissionId) ||
             playerInfoManager.HasCompletedMission(ScratchMissionId);
-        _btnGoLeft.gameObject.SetActive(isAccepted);
+        _btnGoLeft.gameObject.SetActive(showGoLeft);
     }
 
     public bool TryGetGoLeftButton(out Button goLeftButton)

@@ -49,6 +49,9 @@ public sealed class PlayerInfoData
     /// <summary>玩家持有的秘匣币数量</summary>
     public int boxCoins;
 
+    /// <summary>是否已经获得过刮刮卡。获得后街区入口保持显示。</summary>
+    public bool hasObtainedScratchTicket;
+
     /// <summary>玩家持有的星阵币数量</summary>
     public int cardCoins;
 
@@ -572,6 +575,36 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
 
     /// <summary>玩家是否已解锁时光星阵</summary>
     public bool HasUnlockedCardLottery { get { return _data.hasObtainedCardCoin; } }
+
+    /// <summary>是否已经获得过刮刮卡，用于保持街区入口显示。</summary>
+    public bool HasUnlockedBlock { get { return _data.hasObtainedScratchTicket; } }
+
+    private const int FirstScratchTicketItemId = 8001;
+    private const int LastScratchTicketItemId = 8005;
+
+    private static bool IsScratchTicket(int itemId)
+    {
+        return itemId >= FirstScratchTicketItemId && itemId <= LastScratchTicketItemId;
+    }
+
+    private static bool HasStoredScratchTicket(PlayerInfoData data)
+    {
+        if (data?.inventory == null)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < data.inventory.Count; i++)
+        {
+            PlayerInventoryItem item = data.inventory[i];
+            if (item != null && item.amount > 0 && IsScratchTicket(item.itemId))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>当前装备的鱼钩道具 ID</summary>
     public int EquippedFishHookItemId { get { return _data.equippedFishHookItemId; } }
@@ -1954,6 +1987,11 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
             throw new ArgumentOutOfRangeException(nameof(amount));
         }
 
+        if (IsScratchTicket(itemId))
+        {
+            _data.hasObtainedScratchTicket = true;
+        }
+
         int replacementBasePropertyId = GetReplacementBasePropertyId(itemId);
         if (replacementBasePropertyId > 0)
         {
@@ -3112,6 +3150,9 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
         _data.hasObtainedWheelCoin |= _data.wheelCoins > 0;
         _data.hasObtainedBoxCoin |= _data.boxCoins > 0;
         _data.hasObtainedCardCoin |= _data.cardCoins > 0;
+        _data.hasObtainedScratchTicket |= HasStoredScratchTicket(_data) ||
+            (_data.completedMissionIds != null &&
+             _data.completedMissionIds.Contains("3006"));
         _data.communityCentreLevel = Mathf.Clamp(
             _data.communityCentreLevel,
             MinCommunityCentreLevel,
@@ -3374,6 +3415,7 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
             hasObtainedWheelCoin = source.hasObtainedWheelCoin,
             hasObtainedBoxCoin = source.hasObtainedBoxCoin,
             hasObtainedCardCoin = source.hasObtainedCardCoin,
+            hasObtainedScratchTicket = source.hasObtainedScratchTicket,
             communityCentreLevel = source.communityCentreLevel,
             communityCentreExperience = source.communityCentreExperience,
             communityCentreProposalChoiceCount = source.communityCentreProposalChoiceCount,

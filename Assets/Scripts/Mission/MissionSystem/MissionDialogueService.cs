@@ -15,9 +15,14 @@ public static class MissionDialogueService
         new Dictionary<string, DSDialogueContainerSO>();
     private static readonly Queue<DialogueRequest> DialogueQueue = new Queue<DialogueRequest>();
 
+    private const int ScratchGuideMissionId = 3006;
+
     private static bool isLoadingDialogue;
     private static bool isPlayingDialogue;
     private static bool isPlayingGuide;
+    private static bool deferScratchGuide;
+    private static bool scratchGuidePending;
+    private static System.Action pendingScratchGuide;
 
     public static void TryPlayStartDialogue(cfg.Mission missionConfig)
     {
@@ -123,10 +128,7 @@ public static class MissionDialogueService
             DialogueRequest request = DialogueQueue.Dequeue();
             if (string.IsNullOrEmpty(request.DialogueConfig))
             {
-                isPlayingGuide = true;
-                GuideService.TryRunMissionGuides(
-                    request.MissionConfig.Id,
-                    OnMissionGuidesCompleted);
+                StartMissionGuides(request.MissionConfig.Id);
                 return;
             }
 
@@ -213,10 +215,7 @@ public static class MissionDialogueService
         isPlayingDialogue = false;
         if (request.Phase == "开始")
         {
-            isPlayingGuide = true;
-            GuideService.TryRunMissionGuides(
-                request.MissionConfig.Id,
-                OnMissionGuidesCompleted);
+            StartMissionGuides(request.MissionConfig.Id);
             return;
         }
 
@@ -237,11 +236,59 @@ public static class MissionDialogueService
             return false;
         }
 
-        isPlayingGuide = true;
-        GuideService.TryRunMissionGuides(
-            request.MissionConfig.Id,
-            OnMissionGuidesCompleted);
+        StartMissionGuides(request.MissionConfig.Id);
         return true;
+    }
+
+    /// <summary>抽奖即将发放刮刮卡时调用，让 3006 引导等到奖励界面关闭。</summary>
+    public static void PrepareDeferredScratchGuide()
+    {
+        deferScratchGuide = true;
+    }
+
+    /// <summary>本次发放没有启动 3006 引导时取消等待。</summary>
+    public static void CancelUnusedDeferredScratchGuide()
+    {
+        if (!scratchGuidePending)
+        {
+            deferScratchGuide = false;
+        }
+    }
+
+    private static void StartMissionGuides(int missionId)
+    {
+        isPlayingGuide = true;
+        if (deferScratchGuide && missionId == ScratchGuideMissionId)
+        {
+            deferScratchGuide = false;
+            scratchGuidePending = true;
+            pendingScratchGuide = () => RunMissionGuides(missionId);
+            UIManager.GetInstance().RewardPanelsSettled += OnRewardPanelsSettled;
+            return;
+        }
+
+        RunMissionGuides(missionId);
+    }
+
+    private static void OnRewardPanelsSettled()
+    {
+        if (!scratchGuidePending ||
+            UIManager.GetInstance().HasActiveOrQueuedRewardPanel)
+        {
+            return;
+        }
+
+        scratchGuidePending = false;
+        UIManager.GetInstance().RewardPanelsSettled -= OnRewardPanelsSettled;
+        System.Action startGuide = pendingScratchGuide;
+        pendingScratchGuide = null;
+        startGuide?.Invoke();
+    }
+
+    private static void RunMissionGuides(int missionId)
+    {
+        isPlayingGuide = true;
+        GuideService.TryRunMissionGuides(missionId, OnMissionGuidesCompleted);
     }
 
     private static string FormatMissionId(cfg.Mission missionConfig)

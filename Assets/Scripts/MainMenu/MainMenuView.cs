@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UI;
 using DG.Tweening;
@@ -358,7 +359,12 @@ public class MainMenuView : UIBasePanel
         }
     }
 
-    private async void NavigateTo(MainContentPage targetPage)
+    public Task ShowCommunityPageAsync()
+    {
+        return NavigateTo(MainContentPage.Community);
+    }
+
+    private async Task NavigateTo(MainContentPage targetPage)
     {
         if (_isNavigating || _currentContentPage == targetPage)
         {

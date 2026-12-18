@@ -229,7 +229,10 @@ public class MissionProtoManager : Singleton<MissionProtoManager>
             return false;
         }
 
-        if (!Enum.TryParse(missionConfig.Message, out MissionEventType listenedEvent))
+        string listenedEventName = missionConfig.Message == "HomePurchaseAny"
+            ? nameof(MissionEventType.HomePurchase)
+            : missionConfig.Message;
+        if (!Enum.TryParse(listenedEventName, out MissionEventType listenedEvent))
         {
             Debug.LogWarning("[任务系统] 无法识别任务消息类型: " + missionConfig.Message);
             return false;

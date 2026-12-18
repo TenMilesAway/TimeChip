@@ -431,6 +431,13 @@ public static class GuideService
 
     private static async void ShowCommunityGoLeftGuide(string instruction, Action<bool> onCompleted)
     {
+        MainMenuView mainMenuView = await WaitForOpeningPanelAsync<MainMenuView>(
+            GlobalDefine.MainMenuView);
+        if (mainMenuView != null)
+        {
+            await mainMenuView.ShowCommunityPageAsync();
+        }
+
         CommunityView communityView = await GetOrOpenPanelAsync<CommunityView>(
             GlobalDefine.CommunityView);
         if (communityView == null ||
