@@ -27,7 +27,7 @@ public class ClinicView : UIBasePanel
     private const int CureItem1Price = 100;
     private const int CureItem2Price = 200;
     private const int CureItem3Price = 300;
-    private const int ExaminationCost = 50;
+    private const int ExaminationCost = 30;
     private const int ExaminationMinimumHealthRecovery = 3;
     private const int ExaminationMaximumHealthRecovery = 8;
     private const int ExaminationBuffIdMin = 1000;

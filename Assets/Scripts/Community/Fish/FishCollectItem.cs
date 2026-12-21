@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -23,19 +24,42 @@ public class FishCollectItem : MonoBehaviour
     [SerializeField] private Image _imgIconDark;
     [SerializeField] private Image _imgLevel;
 
+    [SerializeField] private Button[] _btnChests;         // 共 4 个, 按铜 / 银 / 金 / 紫金排序
+    [SerializeField] private GameObject[] _goChestsGot;   // 共 4 个, 按铜 / 银 / 金 / 紫金排序
+
     private int _loadVersion;
+    private int _fishId;
+    private bool _unlocked;
+    private int _maxLengthCm;
+    private cfg.Fish _fishConfig;
+
+    private void Awake()
+    {
+        BindChestButtons();
+        RefreshChests();
+    }
+
+    private void OnDestroy()
+    {
+        UnbindChestButtons();
+    }
 
     public void SetData(cfg.Fish fishConfig, bool unlocked, int maxLengthCm)
     {
         _loadVersion++;
         int loadVersion = _loadVersion;
+        _fishConfig = fishConfig;
+        _fishId = fishConfig == null ? 0 : fishConfig.Id;
+        _unlocked = unlocked && fishConfig != null;
+        _maxLengthCm = _unlocked ? maxLengthCm : 0;
         gameObject.SetActive(fishConfig != null);
         if (fishConfig == null)
         {
+            RefreshChests();
             return;
         }
 
-        if (unlocked)
+        if (_unlocked)
         {
             _txtName.text = fishConfig.Name;
             SetQuality(fishConfig.Rarity);
@@ -56,7 +80,93 @@ public class FishCollectItem : MonoBehaviour
             _imgLevel.sprite = null;
         }
 
+        RefreshChests();
         LoadIcon(fishConfig.Icon, loadVersion);
+    }
+
+    private void BindChestButtons()
+    {
+        if (_btnChests == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < _btnChests.Length; i++)
+        {
+            Button button = _btnChests[i];
+            if (button == null)
+            {
+                continue;
+            }
+
+            int chestIndex = i;
+            button.onClick.AddListener(() => OnClickChest(chestIndex));
+        }
+    }
+
+    private void UnbindChestButtons()
+    {
+        if (_btnChests == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < _btnChests.Length; i++)
+        {
+            if (_btnChests[i] != null)
+            {
+                _btnChests[i].onClick.RemoveAllListeners();
+            }
+        }
+    }
+
+    private void OnClickChest(int chestIndex)
+    {
+        PlayerInfoManager playerInfo = PlayerInfoManager.GetInstance();
+        if (playerInfo == null ||
+            !playerInfo.TryClaimFishCollectChest(_fishId, chestIndex, out int chestItemId))
+        {
+            RefreshChests();
+            return;
+        }
+
+        UiButtonAudio.PlayClick();
+        RefreshChests();
+        UIManager.GetInstance().QueueRewardPanel(new OpenUIParam
+        {
+            data = new List<CommonRewardItemData>
+            {
+                new CommonRewardItemData
+                {
+                    itemId = chestItemId,
+                    itemCount = 1
+                }
+            },
+            rewardsAlreadyGranted = true
+        });
+    }
+
+    private void RefreshChests()
+    {
+        int medalLevel = _unlocked
+            ? PlayerInfoManager.GetFishMedalLevel(_fishConfig, _maxLengthCm)
+            : 0;
+        PlayerInfoManager playerInfo = PlayerInfoManager.GetInstance();
+        for (int i = 0; i < PlayerInfoManager.FishCollectChestCount; i++)
+        {
+            bool claimed = playerInfo != null &&
+                playerInfo.IsFishCollectChestClaimed(_fishId, i);
+            bool canClaim = _unlocked && medalLevel > i && !claimed;
+            if (_btnChests != null && i < _btnChests.Length && _btnChests[i] != null)
+            {
+                _btnChests[i].interactable = canClaim;
+            }
+
+            if (_goChestsGot != null && i < _goChestsGot.Length && _goChestsGot[i] != null)
+            {
+                _goChestsGot[i].SetActive(claimed);
+            }
+        }
     }
 
     private async void LoadIcon(string iconPath, int loadVersion)

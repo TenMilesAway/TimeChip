@@ -27,7 +27,7 @@ public class FishView : UIBasePanel
     private const float TreasureScaleUpDuration = 0.2f;        // 宝藏出现放大时长
     private const float TreasureScaleSettleDuration = 0.12f;   // 宝藏出现回弹时长
     private const float TreasureCatchFeedbackDuration = 0.22f; // 宝藏钓起反馈时长
-    private const float InitialFishProgress = 0.3f;           // 捕鱼游戏: 初始进度
+    private const float InitialFishProgress = 0.4f;           // 捕鱼游戏: 初始进度
     private const int FishHookCategory = 7;
     private const int FishBaitCategory = 8;
     private const int FishItemCategory = 6;
@@ -210,7 +210,6 @@ public class FishView : UIBasePanel
     protected override void OnDestroy()
     {
         StopFishing();
-        UIManager.GetInstance().SetMainMenuNavigationVisible(true);
         if (_btnFish != null)
         {
             _btnFish.onClick.RemoveListener(OnClickFish);

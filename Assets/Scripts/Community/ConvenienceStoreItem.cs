@@ -15,6 +15,7 @@ public class ConvenienceStoreItem : MonoBehaviour
     [SerializeField] private Button _btnDetail; // 详情按钮
     [SerializeField] private Image _imgIcon;    // 商品图标
     [SerializeField] private GameObject _goType;
+    [SerializeField] private GameObject _goSpec;
 
     private int _presentationVersion;
     private cfg.Convenience _convenienceConfig;
@@ -52,6 +53,11 @@ public class ConvenienceStoreItem : MonoBehaviour
         _purchaseHandler = purchaseHandler;
         if (convenienceConfig == null || string.IsNullOrWhiteSpace(iconPath))
         {
+            if (_goSpec != null)
+            {
+                _goSpec.SetActive(false);
+            }
+
             gameObject.SetActive(false);
             return;
         }
@@ -69,6 +75,10 @@ public class ConvenienceStoreItem : MonoBehaviour
         _btnDetail.interactable = itemConfig != null || baseConfig != null;
         _goType.SetActive(itemConfig != null);
         _txtType.text = itemConfig == null ? string.Empty : itemConfig.Type;
+        if (_goSpec != null)
+        {
+            _goSpec.SetActive(convenienceConfig.Special != 0);
+        }
 
         _imgIcon.sprite = null;
         LoadIconAsync(convenienceConfig.Id, iconPath, iconScale, scaleMultiplier, _presentationVersion);

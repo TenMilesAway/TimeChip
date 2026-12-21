@@ -15,6 +15,12 @@ public class MainMenuView : UIBasePanel
     private const int ClinicConsultationMissionId = 202;
     private const int DaughterBranchTestMissionId = 10000;
     private const int RestaurantKeyItemId = 4029;
+    private const string AnimHeartHealthy = "AnimHeartHealthy";
+    private const string AnimHeartUnwell = "AnimHeartUnwell";
+    private const string AnimHeartCritical = "AnimHeartCritical";
+    private const int HeartHealthyMinHealth = 80;
+    private const int HeartUnwellMinHealth = 60;
+
     [SerializeField] private Text _ageText;
     [SerializeField] private Text _monthText;
     [SerializeField] private Text _healthText;
@@ -31,6 +37,8 @@ public class MainMenuView : UIBasePanel
     [SerializeField] private Button _saveButton;
     [SerializeField] private Button _gameTest; // 餐厅入口，拥有餐厅金钥匙时显示
     [SerializeField] private Button _dialogueTest;
+    [SerializeField] private Button _hideMissionBtn;
+    [SerializeField] private Button _showMissionBtn;
 
     [SerializeField] private Transform _buffParent;
     [SerializeField] private GameObject _goLoad;
@@ -39,6 +47,8 @@ public class MainMenuView : UIBasePanel
     [SerializeField] private GameObject _goRes;
     [SerializeField] private GameObject _goRedPointCurrentMission;
     [SerializeField] private GameObject _goRedPointMissionButton;
+
+    [SerializeField] private Animator _animatorHeart;
 
     #region 任务
     [Space(10)]
@@ -56,8 +66,10 @@ public class MainMenuView : UIBasePanel
 
     private MainContentPage _currentContentPage = MainContentPage.Community;    // 当前页面
     private bool _isNavigating;
+    private bool _navigationVisible = true;
     private int _buffRefreshVersion;
     private int _missionRefreshVersion;
+    private string _heartAnimationName;
     private Vector2 _moveOffset;
     private UnityAction<BaseEventData> _beginMoveAction;
     private UnityAction<BaseEventData> _moveAction;
@@ -85,6 +97,8 @@ public class MainMenuView : UIBasePanel
         }
 
         _btnShowMission.onClick.AddListener(ToggleMissions);
+        _hideMissionBtn.onClick.AddListener(HideMissionPanel);
+        _showMissionBtn.onClick.AddListener(ShowMissionPanel);
 
         _beginMoveAction = BeginMoveMissionPanel;
         _moveAction = MoveMissionPanel;
@@ -128,6 +142,7 @@ public class MainMenuView : UIBasePanel
         ClearBuffItems();
         ClearMissionItems();
         SetLoadingVisible(false);
+        _heartAnimationName = null;
     }
 
     protected override void OnDestroy()
@@ -191,6 +206,16 @@ public class MainMenuView : UIBasePanel
         if (_btnShowMission != null)
         {
             _btnShowMission.onClick.RemoveListener(ToggleMissions);
+        }
+
+        if (_hideMissionBtn != null)
+        {
+            _hideMissionBtn.onClick.RemoveListener(HideMissionPanel);
+        }
+
+        if (_showMissionBtn != null)
+        {
+            _showMissionBtn.onClick.RemoveListener(ShowMissionPanel);
         }
 
         if (_btnMove != null)
@@ -343,6 +368,7 @@ public class MainMenuView : UIBasePanel
     /// </summary>
     public void SetNavigationVisible(bool visible)
     {
+        _navigationVisible = visible;
         if (_goBottom != null)
         {
             _goBottom.SetActive(visible);
@@ -353,10 +379,7 @@ public class MainMenuView : UIBasePanel
             _goInventory.SetActive(visible);
         }
 
-        if (_goRes != null)
-        {
-            _goRes.SetActive(visible);
-        }
+        RefreshRestaurantEntrance(PlayerInfoManager.GetInstance());
     }
 
     public Task ShowCommunityPageAsync()
@@ -447,18 +470,44 @@ public class MainMenuView : UIBasePanel
         _healthText.text = playerInfoManager.Health.ToString();
         _maxHealthText.text = playerInfoManager.MaxHealth.ToString();
         _simulationCoinsText.text = playerInfoManager.SimulationCoins.ToString();
+        RefreshHeartAnimation(playerInfoManager.Health);
         RefreshRestaurantEntrance(playerInfoManager);
     }
 
-    private void RefreshRestaurantEntrance(PlayerInfoManager playerInfoManager)
+    private void RefreshHeartAnimation(int health)
     {
-        if (_gameTest == null)
+        if (_animatorHeart == null)
         {
             return;
         }
 
-        bool ownsKey = playerInfoManager.GetItemCount(RestaurantKeyItemId) > 0;
-        _gameTest.gameObject.SetActive(ownsKey);
+        string animationName = health >= HeartHealthyMinHealth
+            ? AnimHeartHealthy
+            : health >= HeartUnwellMinHealth
+                ? AnimHeartUnwell
+                : AnimHeartCritical;
+        if (_heartAnimationName == animationName)
+        {
+            return;
+        }
+
+        _heartAnimationName = animationName;
+        _animatorHeart.Play(animationName, 0, 0f);
+    }
+
+    private void RefreshRestaurantEntrance(PlayerInfoManager playerInfoManager)
+    {
+        GameObject restaurantObject = _gameTest != null
+            ? _gameTest.gameObject
+            : _goRes;
+        if (restaurantObject == null)
+        {
+            return;
+        }
+
+        bool ownsKey = playerInfoManager != null &&
+            playerInfoManager.GetItemCount(RestaurantKeyItemId) > 0;
+        restaurantObject.SetActive(_navigationVisible && ownsKey);
     }
 
     private void RefreshBuffItems()
@@ -628,12 +677,37 @@ public class MainMenuView : UIBasePanel
 
     public void HideMissionPanelForGuide()
     {
-        _missionPanel.gameObject.SetActive(false);
+        SetMissionPanelVisible(false);
     }
 
     public void RestoreMissionPanelAfterGuide(bool wasVisible)
     {
-        _missionPanel.gameObject.SetActive(wasVisible);
+        SetMissionPanelVisible(wasVisible);
+    }
+
+    private void HideMissionPanel()
+    {
+        SetMissionPanelVisible(false);
+        GameManager.Audio.Play(AudioDefine.SFXClick);
+    }
+
+    private void ShowMissionPanel()
+    {
+        SetMissionPanelVisible(true);
+        GameManager.Audio.Play(AudioDefine.SFXClick);
+    }
+
+    private void SetMissionPanelVisible(bool visible)
+    {
+        if (_missionPanel != null)
+        {
+            _missionPanel.gameObject.SetActive(visible);
+        }
+
+        if (_showMissionBtn != null)
+        {
+            _showMissionBtn.gameObject.SetActive(!visible);
+        }
     }
 
     private void BeginMoveMissionPanel(BaseEventData eventData)

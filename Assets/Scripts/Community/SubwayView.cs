@@ -106,7 +106,6 @@ public class SubwayView : UIBasePanel
     protected override void OnDestroy()
     {
         PlayerInfoManager.GetInstance().PlayerInfoChanged -= RefreshLocationStates;
-        UIManager.GetInstance().SetMainMenuNavigationVisible(!_isNavigating);
         if (_btnBack != null)
         {
             _btnBack.onClick.RemoveListener(OnClickBack);

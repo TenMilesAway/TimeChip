@@ -29,6 +29,7 @@ public sealed partial class Convenience : Luban.BeanBase
         Price = (int)_obj.GetValue("price");
         Num = (int)_obj.GetValue("num");
         Weight = (int)_obj.GetValue("weight");
+        Special = (int)_obj.GetValue("special");
     }
 
     public static Convenience DeserializeConvenience(JToken _buf)
@@ -60,6 +61,10 @@ public sealed partial class Convenience : Luban.BeanBase
     /// 权重
     /// </summary>
     public readonly int Weight;
+    /// <summary>
+    /// 是否特价：0否，1是
+    /// </summary>
+    public readonly int Special;
 
 
     public const int __ID__ = 459727319;
@@ -78,6 +83,7 @@ public sealed partial class Convenience : Luban.BeanBase
         + "price:" + Price + ","
         + "num:" + Num + ","
         + "weight:" + Weight + ","
+        + "special:" + Special + ","
         + "}";
     }
 }

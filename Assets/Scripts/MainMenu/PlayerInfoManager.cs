@@ -482,6 +482,9 @@ public sealed class PlayerFishRecord
 {
     public int fishId;
     public int maxLengthCm;
+
+    /// <summary>已领取的图鉴宝箱位掩码，第 0 至 3 位对应铜、银、金、紫金</summary>
+    public int claimedChestMask;
 }
 
 /// <summary>已完成任务所记录的 select 分支索引</summary>
@@ -1582,9 +1585,130 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
         _data.fishRecords.Add(new PlayerFishRecord
         {
             fishId = fishId,
-            maxLengthCm = lengthCm
+            maxLengthCm = lengthCm,
+            claimedChestMask = 0
         });
         NotifyPlayerInfoChanged();
+    }
+
+    /// <summary>图鉴宝箱数量，按铜、银、金、紫金排序</summary>
+    public const int FishCollectChestCount = 4;
+
+    private static readonly int[] FishCollectChestItemIds = { 3031, 3032, 3033, 3034 };
+
+    /// <summary>按最大尺寸计算图鉴奖牌等级。0 表示未达铜牌，4 表示紫金。</summary>
+    public static int GetFishMedalLevel(cfg.Fish fishConfig, int maxLengthCm)
+    {
+        if (fishConfig == null || maxLengthCm <= 0)
+        {
+            return 0;
+        }
+
+        if (fishConfig.PerfectSizeCm > 0 && maxLengthCm >= fishConfig.PerfectSizeCm)
+        {
+            return 4;
+        }
+
+        if (fishConfig.GoldSizeCm > 0 && maxLengthCm >= fishConfig.GoldSizeCm)
+        {
+            return 3;
+        }
+
+        if (fishConfig.SilverSizeCm > 0 && maxLengthCm >= fishConfig.SilverSizeCm)
+        {
+            return 2;
+        }
+
+        if (fishConfig.BronzeSizeCm > 0 && maxLengthCm >= fishConfig.BronzeSizeCm)
+        {
+            return 1;
+        }
+
+        return 0;
+    }
+
+    /// <summary>读取图鉴宝箱对应的道具 ID。索引无效时返回 0。</summary>
+    public static int GetFishCollectChestItemId(int chestIndex)
+    {
+        if (chestIndex < 0 || chestIndex >= FishCollectChestItemIds.Length)
+        {
+            return 0;
+        }
+
+        return FishCollectChestItemIds[chestIndex];
+    }
+
+    /// <summary>指定图鉴宝箱是否已领取。</summary>
+    public bool IsFishCollectChestClaimed(int fishId, int chestIndex)
+    {
+        if (!TryGetFishRecordInternal(fishId, out PlayerFishRecord record) ||
+            chestIndex < 0 ||
+            chestIndex >= FishCollectChestCount)
+        {
+            return false;
+        }
+
+        return (record.claimedChestMask & (1 << chestIndex)) != 0;
+    }
+
+    /// <summary>奖牌达到对应级别且尚未领取时，发放该图鉴宝箱。</summary>
+    public bool TryClaimFishCollectChest(int fishId, int chestIndex, out int chestItemId)
+    {
+        chestItemId = 0;
+        if (_data == null ||
+            fishId <= 0 ||
+            chestIndex < 0 ||
+            chestIndex >= FishCollectChestCount)
+        {
+            return false;
+        }
+
+        cfg.Fish fishConfig = DataTableMananger.GetInstance()?.Tables?.FishTable?.GetOrDefault(fishId);
+        if (fishConfig == null ||
+            !TryGetFishRecordInternal(fishId, out PlayerFishRecord record))
+        {
+            return false;
+        }
+
+        int medalLevel = GetFishMedalLevel(fishConfig, record.maxLengthCm);
+        if (medalLevel <= chestIndex)
+        {
+            return false;
+        }
+
+        int chestBit = 1 << chestIndex;
+        if ((record.claimedChestMask & chestBit) != 0)
+        {
+            return false;
+        }
+
+        chestItemId = FishCollectChestItemIds[chestIndex];
+        record.claimedChestMask |= chestBit;
+        AddItem(chestItemId, 1);
+        return true;
+    }
+
+    private bool TryGetFishRecordInternal(int fishId, out PlayerFishRecord record)
+    {
+        record = null;
+        if (_data?.fishRecords == null || fishId <= 0)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < _data.fishRecords.Count; i++)
+        {
+            PlayerFishRecord current = _data.fishRecords[i];
+            if (current == null || current.fishId != fishId || current.maxLengthCm <= 0)
+            {
+                continue;
+            }
+
+            record = current;
+            return true;
+        }
+
+        return false;
     }
 
     /// <summary>读取某种鱼的最大钓获尺寸。未钓到时返回 false。</summary>
@@ -3770,7 +3894,8 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
             copy.Add(new PlayerFishRecord
             {
                 fishId = record.fishId,
-                maxLengthCm = record.maxLengthCm
+                maxLengthCm = record.maxLengthCm,
+                claimedChestMask = record.claimedChestMask & 0xF
             });
         }
 
