@@ -726,7 +726,7 @@ public class Launcher : SingletonMono<Launcher>
         return new PlayerInfoData
         {
             fishHookItemIdVersion = 1,
-            currentAge = 22,
+            currentAge = PlayerInfoManager.NewGameStartingAge,
             currentMonth = 1,
             health = 100,
             maxHealth = 100,

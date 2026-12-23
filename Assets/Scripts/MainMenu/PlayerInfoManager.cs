@@ -284,6 +284,9 @@ public sealed class PlayerInfoData
     /// <summary>已领取的时光星阵附加奖励索引</summary>
     public List<int> claimedCardLotteryAdditionIndices = new List<int>();
 
+    /// <summary>上次完成新春接福时的年龄，两个社区点位共用一次机会。</summary>
+    public int springFestivalCompletedAge = -1;
+
     /// <summary>八月灯谜上次刷新的年龄</summary>
     public int augustLanternRiddleAge = -1;
 
@@ -525,6 +528,8 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
     private const int CureService1PriceIncrease = 10;
     private const int CureService2PriceIncrease = 30;
     public const int MaxWorkLevel = 5;
+    public const int NewGameStartingAge = 22;
+    public bool IsSpringFestivalMonth => _data.currentAge > NewGameStartingAge && _data.currentMonth == 1;
     public const int AugustFestivalMonth = 8;
     public const int AugustLanternRiddleSlotCount = 4;
     private static readonly int[] WorkLevelExperienceRequirements = { 100, 240, 540, 1100 };
@@ -2333,6 +2338,25 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
         NotifyPlayerInfoChanged();
     }
 
+    public bool CanPlaySpringFestival()
+    {
+        return IsSpringFestivalMonth &&
+            _data.springFestivalCompletedAge != _data.currentAge;
+    }
+
+    /// <summary>仅在本局计时结束后占用当年的机会。先标记再发奖，避免回调重复结算。</summary>
+    public bool TryCompleteSpringFestival(int startAge)
+    {
+        if (startAge != _data.currentAge || !CanPlaySpringFestival())
+        {
+            return false;
+        }
+
+        _data.springFestivalCompletedAge = startAge;
+        NotifyPlayerInfoChanged();
+        return true;
+    }
+
     /// <summary>八月且尚未为本月生成灯谜时，从配置表随机抽取四条不重复的灯谜。</summary>
     public void EnsureAugustLanternRiddlesInitialized()
     {
@@ -3618,6 +3642,7 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
                 source.claimedCardLotteryAdditionIndices == null
                     ? new List<int>()
                     : new List<int>(source.claimedCardLotteryAdditionIndices),
+            springFestivalCompletedAge = source.springFestivalCompletedAge,
             augustLanternRiddleAge = source.augustLanternRiddleAge,
             augustLanternRiddleMonth = source.augustLanternRiddleMonth,
             augustLanternRiddleIds = source.augustLanternRiddleIds == null

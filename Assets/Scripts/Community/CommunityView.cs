@@ -21,6 +21,8 @@ public class CommunityView : UIBasePanel
     private Coroutine _trashCanReminderCoroutine;
     private Tween _noticeReminderTween;
     private Vector3 _noticeOriginalScale;
+    private Button _btnJanuary1;
+    private Button _btnJanuary2;
     private Button _btnMay;
     private Button _btnAugust;
     private const int CommunityCentreNeedCount = 3;
@@ -77,6 +79,7 @@ public class CommunityView : UIBasePanel
     [SerializeField] private GameObject _goClinicRedPoint;          // 医务室红点
     [SerializeField] private GameObject _goCommunityCentreRedPoint; // 社区中心红点
     [SerializeField] private GameObject _goHasNotice;               // 社区中心公告红点
+    [SerializeField] private GameObject[] _springFestivalRedPoints = Array.Empty<GameObject>();
 
     private void Awake()
     {
@@ -84,6 +87,8 @@ public class CommunityView : UIBasePanel
         BindLostWalletButtons();
         BindStrayCatFoodBowlButtons();
         BindDonationButton();
+        _btnJanuary1 = BindSpringFestivalButton(_january1);
+        _btnJanuary2 = BindSpringFestivalButton(_january2);
         BindMayFestivalButton();
         BindAugustFestivalButton();
 
@@ -182,6 +187,16 @@ public class CommunityView : UIBasePanel
         PlayerInfoManager.GetInstance().TurnAdvanced -= RefreshMayFestivalDisplay;
         PlayerInfoManager.GetInstance().TurnAdvanced -= RefreshAugustFestivalDisplay;
         PlayerInfoManager.GetInstance().PlayerInfoChanged -= RefreshFunctionUnlocks;
+
+        if (_btnJanuary1 != null)
+        {
+            _btnJanuary1.onClick.RemoveListener(OnClickSpringFestival);
+        }
+
+        if (_btnJanuary2 != null)
+        {
+            _btnJanuary2.onClick.RemoveListener(OnClickSpringFestival);
+        }
 
         if (_btnMay != null)
         {
@@ -500,6 +515,40 @@ public class CommunityView : UIBasePanel
                         TryPurchaseVendingMachine();
                     })
             });
+    }
+
+    private Button BindSpringFestivalButton(GameObject point)
+    {
+        if (point == null || !point.TryGetComponent(out Button button))
+        {
+            Debug.LogError("CommunityView 的新春点位未绑定或缺少 Button 组件。", this);
+            return null;
+        }
+
+        button.onClick.AddListener(OnClickSpringFestival);
+        return button;
+    }
+
+    private void OnClickSpringFestival()
+    {
+        PlayerInfoManager player = PlayerInfoManager.GetInstance();
+        if (!player.IsSpringFestivalMonth)
+        {
+            return;
+        }
+
+        if (!player.CanPlaySpringFestival())
+        {
+            CommonTipView.Show("今年已接过福，明年一月再来吧！");
+            return;
+        }
+
+        UIManager ui = UIManager.GetInstance();
+        if (ui.GetOpeningPanel(GlobalDefine.GameSpringFestival) == null)
+        {
+            UiButtonAudio.PlayClick();
+            ui.OpenPanel(GlobalDefine.GameSpringFestival, UILayer.System);
+        }
     }
 
     private void BindMayFestivalButton()
@@ -882,6 +931,17 @@ public class CommunityView : UIBasePanel
 
     private void RefreshFunctionUnlocks(PlayerInfoManager playerInfoManager)
     {
+        bool isSpringFestival = playerInfoManager.IsSpringFestivalMonth;
+        if (_january1 != null)
+        {
+            _january1.SetActive(isSpringFestival);
+        }
+
+        if (_january2 != null)
+        {
+            _january2.SetActive(isSpringFestival);
+        }
+
         SetFunctionButtonVisibility(_btnHomeStore, GameFunctionId.HomeStore);
         SetFunctionButtonVisibility(_btnConvenienceStore, GameFunctionId.ConvenienceStore);
         SetFunctionButtonVisibility(_btnCilinic, GameFunctionId.Clinic);
@@ -903,6 +963,15 @@ public class CommunityView : UIBasePanel
 
     private void RefreshRedPoints(PlayerInfoManager playerInfoManager)
     {
+        bool canPlaySpringFestival = playerInfoManager.CanPlaySpringFestival();
+        foreach (GameObject redPoint in _springFestivalRedPoints)
+        {
+            if (redPoint != null)
+            {
+                redPoint.SetActive(canPlaySpringFestival);
+            }
+        }
+
         if (_goWorkRedPoint != null)
         {
             _goWorkRedPoint.SetActive(!playerInfoManager.WorkedThisTurn);

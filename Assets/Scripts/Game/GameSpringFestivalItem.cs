@@ -11,56 +11,72 @@ public enum GameSpringFestivalItemKind
 public class GameSpringFestivalItem : MonoBehaviour
 {
     [SerializeField] private Image _icon;
+    [SerializeField] private Sprite _firecrackers;
+    [SerializeField] private Sprite _luckyPouch;
+    [SerializeField] private Sprite _redEnvelope;
 
-    private RectTransform _rectTransform;
     private float _fallSpeed;
-    private bool _isActive;
-    private GameSpringFestivalItemKind _kind;
+    private float _spawnTime;
+    private Vector2 _spawnPosition;
 
-    public RectTransform RectTransform =>
-        _rectTransform != null ? _rectTransform : _rectTransform = transform as RectTransform;
+    public RectTransform RectTransform => _icon.rectTransform;
+    public GameSpringFestivalItemKind Kind { get; private set; }
+    public bool IsActive => gameObject.activeSelf;
 
-    public GameSpringFestivalItemKind Kind => _kind;
-
-    public bool IsActive => _isActive;
-
-    public void Configure(GameSpringFestivalItemKind kind, Sprite sprite, float fallSpeed)
+    public void Configure(GameSpringFestivalItemKind kind, Vector2 spawnPosition, float speed, float spawnTime)
     {
-        _kind = kind;
-        _fallSpeed = fallSpeed;
-        _isActive = true;
-
-        if (_icon != null)
+        Kind = kind;
+        _fallSpeed = speed;
+        _spawnTime = spawnTime;
+        _spawnPosition = spawnPosition;
+        _icon.sprite = kind switch
         {
-            _icon.sprite = sprite;
-            _icon.enabled = sprite != null;
-            _icon.raycastTarget = false;
-        }
+            GameSpringFestivalItemKind.LuckyPouch => _luckyPouch,
+            GameSpringFestivalItemKind.RedEnvelope => _redEnvelope,
+            _ => _firecrackers
+        };
 
-        CanvasGroup canvasGroup = GetComponent<CanvasGroup>();
-        if (canvasGroup == null)
-        {
-            canvasGroup = gameObject.AddComponent<CanvasGroup>();
-        }
-
-        canvasGroup.blocksRaycasts = false;
-        canvasGroup.interactable = false;
+        _icon.color = Color.white;
+        RectTransform.anchoredPosition = spawnPosition;
+        gameObject.SetActive(true);
     }
 
-    public void Tick(float deltaTime)
+    /// <summary>检测上一帧到当前帧扫过的区域，避免卡顿时直接穿过篮口。</summary>
+    public bool Tick(float elapsed, Rect mouth)
     {
-        if (!_isActive || RectTransform == null)
+        RectTransform rect = RectTransform;
+        float lastY = rect.anchoredPosition.y;
+        Vector2 position = _spawnPosition + Vector2.down * (_fallSpeed * (elapsed - _spawnTime));
+        rect.anchoredPosition = position;
+
+        Rect bounds = rect.rect;
+        bounds.position += position;
+        Rect swept = bounds;
+        swept.yMax += lastY - position.y;
+        if (mouth.Overlaps(swept))
         {
-            return;
+            return true;
         }
 
-        Vector2 position = RectTransform.anchoredPosition;
-        position.y -= _fallSpeed * deltaTime;
-        RectTransform.anchoredPosition = position;
+        // 错过篮口后淡出，避免掉落物与屏幕下方的计数图标重叠。
+        if (bounds.yMax < mouth.yMin)
+        {
+            float alpha = 1f - (mouth.yMin - bounds.yMax) / bounds.height;
+            if (alpha <= 0f)
+            {
+                Deactivate();
+            }
+            else
+            {
+                _icon.color = new Color(1f, 1f, 1f, alpha);
+            }
+        }
+
+        return false;
     }
 
     public void Deactivate()
     {
-        _isActive = false;
+        gameObject.SetActive(false);
     }
 }

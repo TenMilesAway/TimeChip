@@ -2,77 +2,70 @@ using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class GameSpringFestivalBasket : MonoBehaviour, IBeginDragHandler, IDragHandler
+public class GameSpringFestivalBasket : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
-    private RectTransform _rectTransform;
-    private RectTransform _boundsRect;
+    private RectTransform _basket;
+    private RectTransform _bounds;
     private Func<bool> _canMove;
-    private float _pointerOffsetX;
+    private int? _pointerId;
+    private float _lastPointerX;
 
-    public void Configure(RectTransform boundsRect, Func<bool> canMove)
+    public void Configure(RectTransform basket, Func<bool> canMove)
     {
-        _boundsRect = boundsRect;
+        _basket = basket;
+        _bounds = transform as RectTransform;
         _canMove = canMove;
-        _rectTransform = transform as RectTransform;
     }
 
     public void OnBeginDrag(PointerEventData eventData)
     {
-        if (!CanMove() || _rectTransform == null || _boundsRect == null)
+        if (_pointerId.HasValue || !TryGetLocalX(eventData, eventData.pressPosition, out _lastPointerX))
         {
             return;
         }
 
-        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                _boundsRect,
-                eventData.position,
-                eventData.pressEventCamera,
-                out Vector2 localPoint))
-        {
-            return;
-        }
-
-        _pointerOffsetX = _rectTransform.anchoredPosition.x - localPoint.x;
+        _pointerId = eventData.pointerId;
     }
 
     public void OnDrag(PointerEventData eventData)
     {
-        if (!CanMove() || _rectTransform == null || _boundsRect == null)
+        if (_pointerId != eventData.pointerId || !TryGetLocalX(eventData, eventData.position, out float x))
         {
             return;
         }
 
-        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                _boundsRect,
-                eventData.position,
-                eventData.pressEventCamera,
-                out Vector2 localPoint))
+        // 被鞭炮定住时也跟踪手指，恢复移动后不会突然跳到另一侧。
+        float movement = x - _lastPointerX;
+        _lastPointerX = x;
+        if (!_canMove())
         {
             return;
         }
 
-        float targetX = localPoint.x + _pointerOffsetX;
-        _rectTransform.anchoredPosition = new Vector2(
-            ClampHorizontalPosition(targetX),
-            _rectTransform.anchoredPosition.y);
+        float limit = Mathf.Max(0f, (_bounds.rect.width - _basket.rect.width) * 0.5f);
+        Vector2 position = _basket.anchoredPosition;
+        position.x = Mathf.Clamp(position.x + movement, -limit, limit);
+        _basket.anchoredPosition = position;
     }
 
-    private bool CanMove()
+    public void OnEndDrag(PointerEventData eventData)
     {
-        return _canMove != null && _canMove();
-    }
-
-    private float ClampHorizontalPosition(float targetX)
-    {
-        float boundsHalfWidth = _boundsRect.rect.width * 0.5f;
-        float basketHalfWidth = _rectTransform.rect.width * 0.5f;
-        float minX = -boundsHalfWidth + basketHalfWidth;
-        float maxX = boundsHalfWidth - basketHalfWidth;
-        if (minX > maxX)
+        if (_pointerId == eventData.pointerId)
         {
-            return 0f;
+            _pointerId = null;
         }
+    }
 
-        return Mathf.Clamp(targetX, minX, maxX);
+    private void OnDisable()
+    {
+        _pointerId = null;
+    }
+
+    private bool TryGetLocalX(PointerEventData eventData, Vector2 point, out float x)
+    {
+        bool success = RectTransformUtility.ScreenPointToLocalPointInRectangle(
+            _bounds, point, eventData.pressEventCamera, out Vector2 localPoint);
+        x = localPoint.x;
+        return success;
     }
 }
