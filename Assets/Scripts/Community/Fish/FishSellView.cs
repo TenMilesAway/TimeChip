@@ -204,9 +204,10 @@ public class FishSellView : MonoBehaviour
         UnityEngine.Random.state = previousState;
 
         _specialFishId = specialFish.Id;
-        int currentPrice = specialFish.Price + _specialBonus;
+        int basePrice = Grow2TalentEffectSystem.GetInstance().ApplyFishSalePrice(specialFish.Price);
+        int currentPrice = basePrice + _specialBonus;
         _txtTodaySpec.text = specialFish.Name;
-        _txtOriPrice.text = specialFish.Price.ToString();
+        _txtOriPrice.text = basePrice.ToString();
         _txtNowPrice.text = currentPrice.ToString();
         LoadSpecialIcon(specialFish.Icon);
     }
@@ -254,7 +255,8 @@ public class FishSellView : MonoBehaviour
             }
 
             bool isSpecial = fishConfig.Id == _specialFishId;
-            int unitPrice = fishConfig.Price + (isSpecial ? _specialBonus : 0);
+            int unitPrice = Grow2TalentEffectSystem.GetInstance().ApplyFishSalePrice(fishConfig.Price)
+                + (isSpecial ? _specialBonus : 0);
             sellItem.gameObject.SetActive(true);
             sellItem.SetData(
                 fishConfig,

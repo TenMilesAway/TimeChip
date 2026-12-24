@@ -8,8 +8,12 @@ using UnityEngine;
 [Serializable]
 public sealed class GlobalInfoData
 {
-    /// <summary>可用于时光藏馆升星的回忆点数量</summary>
+    /// <summary>天赋树和时光藏馆共用的时光点数</summary>
     public int memoryPoints;
+
+    /// <summary>已确认结档的正式局数，不包含首次因「生病啦」失败的结档。</summary>
+    public int completedRunCount;
+    public bool firstIllnessExcluded;
 
     /// <summary>各成长卡牌的全局状态</summary>
     public List<GrowCardData> growCards = new List<GrowCardData>();
@@ -49,7 +53,25 @@ public class GlobalInfoManager : Singleton<GlobalInfoManager>
     /// <summary>全局数据改变时触发</summary>
     public event Action<GlobalInfoManager> GlobalInfoChanged;
 
-    /// <summary>当前拥有的回忆点</summary>
+    public int CompletedRunCount
+    {
+        get
+        {
+            EnsureInitialized();
+            return _data.completedRunCount;
+        }
+    }
+
+    public bool FirstIllnessExcluded
+    {
+        get
+        {
+            EnsureInitialized();
+            return _data.firstIllnessExcluded;
+        }
+    }
+
+    /// <summary>当前拥有的时光点数</summary>
     public int MemoryPoints
     {
         get
@@ -128,7 +150,25 @@ public class GlobalInfoManager : Singleton<GlobalInfoManager>
         NotifyChanged();
     }
 
-    /// <summary>写入已经包含天赋加成的结算点数。</summary>
+    /// <summary>确认结档才记录局数和收益。即使没有获得点数，也要保存首次因病结档的记录。</summary>
+    public void RecordSettlement(MissionSettlementMemory.Result settlement)
+    {
+        EnsureInitialized();
+        _data.memoryPoints = checked(_data.memoryPoints + settlement.Total);
+        if (settlement.IsFirstIllness)
+        {
+            _data.firstIllnessExcluded = true;
+        }
+        else
+        {
+            _data.completedRunCount++;
+        }
+
+        Save();
+        NotifyChanged();
+    }
+
+    /// <summary>增加指定数量的时光点数。</summary>
     public void AddMemoryPoints(int amount)
     {
         if (amount <= 0)
@@ -406,6 +446,7 @@ public class GlobalInfoManager : Singleton<GlobalInfoManager>
     {
         _data = _data ?? new GlobalInfoData();
         _data.memoryPoints = Mathf.Max(0, _data.memoryPoints);
+        _data.completedRunCount = Mathf.Max(0, _data.completedRunCount);
         _data.growCards = _data.growCards ?? new List<GrowCardData>();
         NormalizeGrow2Talents();
 
@@ -472,6 +513,8 @@ public class GlobalInfoManager : Singleton<GlobalInfoManager>
         return new GlobalInfoData
         {
             memoryPoints = source.memoryPoints,
+            completedRunCount = source.completedRunCount,
+            firstIllnessExcluded = source.firstIllnessExcluded,
             growCards = CreateGrowCardCopies(source.growCards),
             unlockedGrow2TalentIds = source.unlockedGrow2TalentIds != null
                 ? new List<int>(source.unlockedGrow2TalentIds)

@@ -8,6 +8,8 @@ public class ClinicView : UIBasePanel
     [SerializeField] private Text _txtHealth;         // 健康值文本
     [SerializeField] private Text _txtCureService1;   // 治疗服务1价格
     [SerializeField] private Text _txtCureService2;   // 治疗服务2价格
+    [SerializeField] private Text _txtRecovery1;
+    [SerializeField] private Text _txtRecovery2;
     [SerializeField] private Text _txtCureItem1;      // 治疗物品1价格, 100
     [SerializeField] private Text _txtCureItem2;      // 治疗物品2价格, 200
     [SerializeField] private Text _txtCureItem3;      // 治疗物品3价格, 300
@@ -268,6 +270,8 @@ public class ClinicView : UIBasePanel
         _txtHealth.text = playerInfoManager.Health.ToString();
         _txtCureService1.text = playerInfoManager.CureService1Price.ToString();
         _txtCureService2.text = playerInfoManager.CureService2Price.ToString();
+        _txtRecovery1.text = $"健康 +{playerInfoManager.GetClinicTreatmentRecovery(1)}";
+        _txtRecovery2.text = $"健康 +{playerInfoManager.GetClinicTreatmentRecovery(2)}";
         _txtCureItem1.text = BuffSystem.GetInstance()
             .CalculateShopPrice(CureItem1Price)
             .ToString();
@@ -356,6 +360,8 @@ public class ClinicView : UIBasePanel
             _txtHealth == null ||
             _txtCureService1 == null ||
             _txtCureService2 == null ||
+            _txtRecovery1 == null ||
+            _txtRecovery2 == null ||
             _txtCureItem1 == null ||
             _txtCureItem2 == null ||
             _txtCureItem3 == null ||

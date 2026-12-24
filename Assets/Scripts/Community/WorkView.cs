@@ -239,7 +239,7 @@ public class WorkView : UIBasePanel
             $"Work.HealthFree.{workConfig.Id}");
         playerInfoManager.ChangeHealth(-healthCost);
         int coinReward = CalculateCoinReward(workResult.CoinReward, workConfig.CoinRewardSection);
-        int workExperience = Mathf.Max(0, workConfig.Exp);
+        int workExperience = Mathf.Max(0, workConfig.Exp + Grow2TalentEffectSystem.GetInstance().WorkExperience);
         int? simulationCoinDisplayStart = coinReward > 0 ? playerInfoManager.SimulationCoins : (int?)null;
         playerInfoManager.AddSimulationCoins(coinReward);
         if (workExperience > 0)

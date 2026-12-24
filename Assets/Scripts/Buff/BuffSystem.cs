@@ -158,14 +158,23 @@ public sealed class BuffSystem : Singleton<BuffSystem>
         return Grow2TalentEffectSystem.GetInstance().ApplyShopPriceDiscount(price);
     }
 
-    /// <summary>计算受当前永久 BUFF 影响后的社区经验。</summary>
+    /// <summary>家具沿用商店优惠，再逐件应用天赋折扣。折扣券由购买界面最后结算。</summary>
+    public int CalculateFurniturePrice(int basePrice)
+    {
+        int price = CalculateShopPrice(basePrice);
+        int discount = Mathf.Clamp(Grow2TalentEffectSystem.GetInstance().FurnitureDiscountPct, 0, 100);
+        return price - (int)((long)price * discount / 100);
+    }
+
+    /// <summary>计算受当前永久 BUFF 和天赋影响后的社区经验。</summary>
     public int CalculateCommunityExperience(int baseExperience)
     {
         return Mathf.Max(
             0,
             Mathf.CeilToInt(
                 Mathf.Max(0, baseExperience) *
-                GetEffectMultiplier("CommunityExperienceMultiplier")));
+                GetEffectMultiplier("CommunityExperienceMultiplier") *
+                (1f + Grow2TalentEffectSystem.GetInstance().CommunityExperiencePct / 100f)));
     }
 
     /// <summary>返回指定倍率效果的最终乘数。</summary>

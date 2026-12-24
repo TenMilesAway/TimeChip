@@ -13,10 +13,15 @@ public class MissionRewardCommon : MissionReward
             return;
         }
 
-        Grow2TalentEffectSystem.GetInstance().ApplyMissionRewardBonus(rewards);
+        // 任务原型可能复用，保留表中数值，每次领取单独计算天赋收益。
+        Grow2TalentEffectSystem talents = Grow2TalentEffectSystem.GetInstance();
         UIManager.GetInstance().QueueRewardPanel(new OpenUIParam
         {
-            data = rewards
+            data = rewards.ConvertAll(reward => new CommonRewardItemData
+            {
+                itemId = reward.itemId,
+                itemCount = talents.GetMissionRewardCount(reward.itemId, reward.itemCount)
+            })
         });
     }
 

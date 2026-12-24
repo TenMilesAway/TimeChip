@@ -8,11 +8,16 @@ public class GrowItem2 : MonoBehaviour
     [SerializeField] private Image _imgIconUnlock;
     [SerializeField] private Image _imgIconLock;
     [SerializeField] private Image _imgBGUnlock;
+    [SerializeField] private Image _imgCheck;
+    [SerializeField] private Image _imgLabel;
+    [SerializeField] private Text _txtLabel;
+    [SerializeField] private Sprite _selectedLabel;
     [SerializeField] private Button _btnDetail;
     [SerializeField] private int _growID;
 
     private RectTransform _rectTransform;
     private Vector3 _baseScale;
+    private Sprite _normalLabel;
     private Sequence _juiceSequence;
     private bool _isUnlockAnimating;
 
@@ -22,6 +27,7 @@ public class GrowItem2 : MonoBehaviour
     private void Awake()
     {
         _rectTransform = transform as RectTransform;
+        _normalLabel = _imgLabel.sprite;
         _baseScale = _rectTransform != null ? _rectTransform.localScale : Vector3.one;
         if (_btnDetail == null)
         {
@@ -34,9 +40,15 @@ public class GrowItem2 : MonoBehaviour
         }
     }
 
-    private void OnDestroy()
+    private void OnDisable()
     {
+        _isUnlockAnimating = false;
         KillJuiceTween();
+        if (_rectTransform != null)
+        {
+            _rectTransform.localScale = _baseScale;
+            _rectTransform.localRotation = Quaternion.identity;
+        }
     }
 
     public void BindDetailClick(Action<GrowItem2> onDetail)
@@ -50,34 +62,25 @@ public class GrowItem2 : MonoBehaviour
         _btnDetail.onClick.AddListener(() => onDetail?.Invoke(this));
     }
 
-    public void RefreshVisual(Grow2TalentGraph graph, GlobalInfoManager globalInfo)
+    public void RefreshVisual(cfg.Grow2 node, bool unlocked, bool prerequisiteMet, bool selected)
     {
         if (_isUnlockAnimating)
         {
             return;
         }
 
-        bool unlocked = globalInfo.IsGrow2TalentUnlocked(_growID);
-        if (_imgIconLock != null)
-        {
-            _imgIconLock.gameObject.SetActive(!unlocked);
-        }
-
-        if (_imgIconUnlock != null)
-        {
-            _imgIconUnlock.gameObject.SetActive(unlocked);
-        }
-
-        if (_imgBGUnlock != null)
-        {
-            _imgBGUnlock.fillAmount = unlocked ? 1f : 0f;
-        }
-
-        if (_rectTransform != null)
-        {
-            _rectTransform.localScale = _baseScale;
-            _rectTransform.localRotation = Quaternion.identity;
-        }
+        // 锁定时也保留图标和价格，让玩家能提前挑选下一条路线。
+        bool locked = !unlocked && !prerequisiteMet;
+        _imgIconLock.gameObject.SetActive(locked);
+        _imgCheck.gameObject.SetActive(unlocked);
+        _imgIconUnlock.color = locked ? new Color(0.78f, 0.78f, 0.78f, 0.78f) : Color.white;
+        _imgBGUnlock.fillAmount = unlocked ? 1f : 0f;
+        _imgLabel.sprite = selected ? _selectedLabel : _normalLabel;
+        _imgLabel.pixelsPerUnitMultiplier = selected ? 0.9f : 1.8f;
+        _txtLabel.color = selected ? new Color32(92, 49, 12, 255)
+            : unlocked ? new Color32(31, 106, 79, 255)
+            : locked ? new Color32(103, 103, 102, 255) : new Color32(88, 61, 41, 255);
+        _txtLabel.text = unlocked ? node.Name : $"{node.Name}  <color=#28668C>{node.MemoryPointCost}</color>";
     }
 
     public void ApplyUnlockHoldProgress(float progress)
@@ -147,6 +150,7 @@ public class GrowItem2 : MonoBehaviour
         if (_rectTransform != null)
         {
             _rectTransform.localScale = _baseScale;
+            _rectTransform.localRotation = Quaternion.identity;
             _rectTransform.DOPunchScale(Vector3.one * 0.18f, 0.35f, 8, 0.8f).SetUpdate(true);
         }
     }

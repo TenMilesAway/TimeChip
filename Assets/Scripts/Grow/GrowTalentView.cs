@@ -4,13 +4,12 @@ using UnityEngine.UI;
 
 public class GrowTalentView : UIBasePanel
 {
-    private const string HiddenText = "???";
-
     [SerializeField] private Text _txtPoint;
+    [SerializeField] private Text _txtProgress;
     [SerializeField] private Button _btnBack;
     [SerializeField] private GrowItem2[] _items;
 
-    [Header("详情弹窗")]
+    [Header("天赋详情")]
     [SerializeField] private Text _txtName;
     [SerializeField] private Text _txtDetail;
     [SerializeField] private Text _txtNeedPoint;
@@ -59,25 +58,25 @@ public class GrowTalentView : UIBasePanel
         }
     }
 
-    protected override void InitHandle(OpenUIParam param)
-    {
-        InitializeItems();
-        HideDetail();
-        RefreshAll();
-    }
-
     protected override void ShowHandle()
     {
         GlobalInfoManager globalInfoManager = GlobalInfoManager.GetInstance();
         globalInfoManager.GlobalInfoChanged -= OnGlobalInfoChanged;
         globalInfoManager.GlobalInfoChanged += OnGlobalInfoChanged;
-        InitializeItems();
-        RefreshAll();
-        int firstTalentId = Grow2TalentEffectSystem.TimeEchoTalentId;
-        if (_selectedItem == null && _itemMap.TryGetValue(firstTalentId, out GrowItem2 firstTalent) &&
-            globalInfoManager.CanUnlockGrow2Talent(firstTalentId, _graph))
+        if (_graph == null)
         {
-            OnItemDetailClicked(firstTalent);
+            InitializeItems();
+        }
+
+        if (_scrollRect != null)
+        {
+            _scrollRect.StopMovement();
+            _scrollRect.verticalNormalizedPosition = 1f;
+        }
+
+        if (_itemMap.TryGetValue(Grow2TalentEffectSystem.TimeEchoTalentId, out GrowItem2 first))
+        {
+            OnItemDetailClicked(first);
         }
     }
 
@@ -154,6 +153,11 @@ public class GrowTalentView : UIBasePanel
             item.BindDetailClick(OnItemDetailClicked);
         }
 
+        if (_itemMap.Count != tables.Grow2Table.DataList.Count)
+        {
+            Debug.LogError("天赋树节点和配置表数量不一致", this);
+        }
+
         RebuildTalentLines();
     }
 
@@ -201,75 +205,59 @@ public class GrowTalentView : UIBasePanel
             _txtPoint.text = globalInfo.MemoryPoints.ToString();
         }
 
-        for (int index = 0; index < _items.Length; index++)
+        HashSet<int> unlocked = globalInfo.GetUnlockedGrow2TalentIdSet();
+        int count = 0;
+        foreach (GrowItem2 item in _itemMap.Values)
         {
-            GrowItem2 item = _items[index];
-            if (item != null)
+            if (!_graph.TryGetNode(item.GrowId, out cfg.Grow2 config))
             {
-                item.RefreshVisual(_graph, globalInfo);
+                continue;
             }
+
+            bool active = unlocked.Contains(item.GrowId);
+            if (active) count++;
+            item.RefreshVisual(config, active, _graph.IsPrerequisiteSatisfied(item.GrowId, unlocked), item == _selectedItem);
         }
+
+        _txtProgress.text = $"已点亮  {count} / {_itemMap.Count}";
+        _talentLines?.RefreshColors(unlocked);
     }
 
     private void OnItemDetailClicked(GrowItem2 item)
     {
+        CancelUnlockHold();
         _selectedItem = item;
-        if (_goDetail != null)
-        {
-            _goDetail.SetActive(true);
-        }
-
+        _goDetail.SetActive(true);
+        RefreshAll();
         RefreshDetail();
     }
 
     private void RefreshDetail()
     {
-        if (_selectedItem == null || _goDetail == null || !_goDetail.activeSelf)
+        if (_selectedItem == null || !_graph.TryGetNode(_selectedItem.GrowId, out cfg.Grow2 config))
         {
             return;
         }
 
-        GlobalInfoManager globalInfo = GlobalInfoManager.GetInstance();
-        int growId = _selectedItem.GrowId;
-        bool unlocked = globalInfo.IsGrow2TalentUnlocked(growId);
-        bool prerequisiteMet = _graph.IsPrerequisiteSatisfied(growId, globalInfo.GetUnlockedGrow2TalentIdSet());
-        bool canUnlock = globalInfo.CanUnlockGrow2Talent(growId, _graph);
-        bool showHidden = !unlocked && !prerequisiteMet;
-
-        if (!_graph.TryGetNode(growId, out cfg.Grow2 config))
+        GlobalInfoManager global = GlobalInfoManager.GetInstance();
+        bool canUnlock = global.CanUnlockGrow2Talent(config.Id, _graph) && !_isUnlocking;
+        _txtName.text = config.Name;
+        _txtDetail.text = config.EffectDesc;
+        _btnLevelUp.interactable = canUnlock;
+        _unlockHold.enabled = canUnlock;
+        if (global.IsGrow2TalentUnlocked(config.Id))
         {
-            return;
+            _txtNeedPoint.text = "已点亮";
         }
-
-        if (_txtName != null)
+        else if (_graph.TryGetNode(config.PrerequisiteId, out cfg.Grow2 parent) &&
+                 !global.IsGrow2TalentUnlocked(parent.Id))
         {
-            _txtName.text = showHidden ? HiddenText : config.Name;
+            _txtNeedPoint.text = $"先点亮{parent.Name}";
         }
-
-        if (_txtDetail != null)
+        else
         {
-            string hint = unlocked ? "已点亮" : canUnlock ? "长按下方按钮点亮" : $"还差{config.MemoryPointCost - globalInfo.MemoryPoints}点";
-            _txtDetail.text = showHidden ? "先点亮前置天赋" : $"{config.EffectDesc}\n{hint}";
-        }
-
-        if (_txtNeedPoint != null)
-        {
-            _txtNeedPoint.text = showHidden ? HiddenText : config.MemoryPointCost.ToString();
-        }
-
-        if (_btnLevelUp != null)
-        {
-            _btnLevelUp.gameObject.SetActive(!unlocked);
-            _btnLevelUp.interactable = canUnlock && !_isUnlocking;
-        }
-    }
-
-    private void HideDetail()
-    {
-        _selectedItem = null;
-        if (_goDetail != null)
-        {
-            _goDetail.SetActive(false);
+            _txtNeedPoint.text = canUnlock ? $"长按点亮  {config.MemoryPointCost}" :
+                $"还差 {Mathf.Max(0, config.MemoryPointCost - global.MemoryPoints)} 点";
         }
     }
 
@@ -286,8 +274,7 @@ public class GrowTalentView : UIBasePanel
             return;
         }
 
-        GlobalInfoManager globalInfo = GlobalInfoManager.GetInstance();
-        if (!globalInfo.CanUnlockGrow2Talent(_selectedItem.GrowId, _graph))
+        if (!_btnLevelUp.interactable)
         {
             return;
         }
@@ -298,6 +285,7 @@ public class GrowTalentView : UIBasePanel
         }
 
         _selectedItem.ApplyUnlockHoldProgress(progress);
+        _txtNeedPoint.text = $"点亮中  {Mathf.FloorToInt(progress * 100f)}%";
     }
 
     private void OnUnlockHoldCompleted()
@@ -336,6 +324,7 @@ public class GrowTalentView : UIBasePanel
     private void OnUnlockHoldCancelled()
     {
         CancelUnlockHold();
+        RefreshAll();
         RefreshDetail();
     }
 

@@ -2904,6 +2904,17 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
         return ClinicExaminationResult.Success;
     }
 
+    public int GetClinicTreatmentRecovery(int serviceId)
+    {
+        int bonus = Grow2TalentEffectSystem.GetInstance().ClinicRecovery;
+        switch (serviceId)
+        {
+            case 1: return 10 + bonus;
+            case 2: return 25 + bonus;
+            default: return 0;
+        }
+    }
+
     /// <summary>尝试使用治疗服务并在成功后提高该服务的下次价格。</summary>
     public ClinicTreatmentResult TryUseClinicTreatment(int serviceId)
     {
@@ -2912,20 +2923,10 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
             return ClinicTreatmentResult.AlreadyTreated;
         }
 
-        int price;
-        int healthRestore;
-        switch (serviceId)
+        int healthRestore = GetClinicTreatmentRecovery(serviceId);
+        if (healthRestore == 0)
         {
-            case 1:
-                price = _data.cureService1Price;
-                healthRestore = 10;
-                break;
-            case 2:
-                price = _data.cureService2Price;
-                healthRestore = 25;
-                break;
-            default:
-                return ClinicTreatmentResult.InvalidService;
+            return ClinicTreatmentResult.InvalidService;
         }
 
         if (_data.health >= _data.maxHealth)
@@ -2933,7 +2934,7 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
             return ClinicTreatmentResult.HealthFull;
         }
 
-        price = BuffSystem.GetInstance().CalculateShopPrice(price);
+        int price = serviceId == 1 ? CureService1Price : CureService2Price;
         if (_data.simulationCoins < price)
         {
             return ClinicTreatmentResult.InsufficientCoins;
@@ -3113,21 +3114,7 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
         _data.vendingMachineRefreshAge = _data.currentAge;
         _data.vendingMachineRefreshMonth = _data.currentMonth;
         _data.vendingMachineHasStock = true;
-        _data.timeCoins = (int)Math.Min(
-            int.MaxValue,
-            (long)_data.timeCoins + MonthlyTimeCoinReward);
-        UIManager.GetInstance().QueueRewardPanel(new OpenUIParam
-        {
-            data = new List<CommonRewardItemData>
-            {
-                new CommonRewardItemData
-                {
-                    itemId = BasePropertyId.TimeCoin,
-                    itemCount = MonthlyTimeCoinReward
-                }
-            },
-            rewardsAlreadyGranted = true
-        });
+        GrantMonthlyRewards();
 
         cfg.Tables tables = DataTableMananger.GetInstance().Tables;
         if (tables != null)
@@ -3141,6 +3128,43 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
         NotifyPlayerInfoChanged();
         RefreshLanternRiddlesForCurrentTurn();
         TurnCompleted?.Invoke();
+    }
+
+    // 只在实际进入新月份时结算，读档和打开面板不会重复发放。
+    private void GrantMonthlyRewards()
+    {
+        Grow2TalentEffectSystem talents = Grow2TalentEffectSystem.GetInstance();
+        int timeCoins = Math.Min(MonthlyTimeCoinReward, int.MaxValue - _data.timeCoins);
+        int health = Math.Min(talents.MonthlyHealth, _data.maxHealth - _data.health);
+        int coins = _data.currentMonth == MonthsPerYear
+            ? Math.Min(talents.AnnualCoins, int.MaxValue - _data.simulationCoins)
+            : 0;
+        List<CommonRewardItemData> rewards = new List<CommonRewardItemData>(3);
+        if (timeCoins > 0)
+        {
+            _data.timeCoins += timeCoins;
+            rewards.Add(new CommonRewardItemData { itemId = BasePropertyId.TimeCoin, itemCount = timeCoins });
+        }
+        if (health > 0)
+        {
+            _data.health += health;
+            rewards.Add(new CommonRewardItemData { itemId = BasePropertyId.Health, itemCount = health });
+            MissionAPI.Broadcast(new MissionMessage(MissionEventType.Health, _data.health));
+        }
+        if (coins > 0)
+        {
+            _data.simulationCoins += coins;
+            rewards.Add(new CommonRewardItemData { itemId = BasePropertyId.SimulationCoin, itemCount = coins });
+            MissionAPI.Broadcast(new MissionMessage(MissionEventType.Coin, coins));
+        }
+        if (rewards.Count > 0)
+        {
+            UIManager.GetInstance().QueueRewardPanel(new OpenUIParam
+            {
+                data = rewards,
+                rewardsAlreadyGranted = true
+            });
+        }
     }
 
     /// <summary>当整数值发生变化时写入新值并通知订阅者</summary>

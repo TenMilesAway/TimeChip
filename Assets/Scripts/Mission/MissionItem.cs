@@ -12,6 +12,8 @@ public class MissionItem : MonoBehaviour
     [SerializeField] private Text _txtTime;       // 剩余期限，格式: "剩余期限：{0}个月"
     [SerializeField] private Text _txtDetail;
     [SerializeField] private Text _txtProgress;
+    [SerializeField] private GameObject _memoryBadge;
+    [SerializeField] private Text _txtMemoryPoints;
     [SerializeField] private Button _btnGet;
     [SerializeField] private Button _btnGo;
     [SerializeField] private Slider _sliderProgress;
@@ -24,6 +26,15 @@ public class MissionItem : MonoBehaviour
         _requestVersion++;
         gameObject.SetActive(false);
         _txtTitle.text = missionConfig.Name;
+        // 同一委托本局只记一次时光点数，再次接取时不显示额外奖励。
+        int points = missionConfig.SettlementMemoryPoint;
+        bool grantsPoints = points > 0 && !PlayerInfoManager.GetInstance().HasCompletedMission(missionConfig.Id);
+        _memoryBadge.SetActive(grantsPoints);
+        if (grantsPoints)
+        {
+            _txtMemoryPoints.text = $"结算 +{points}";
+        }
+
         string missionDescription = MissionAPI.ResolveMissionDescription(missionConfig, mission.id);
         _txtDetail.text = missionDescription;
 
@@ -115,6 +126,7 @@ public class MissionItem : MonoBehaviour
     {
         _requestVersion++;
         _imgIcon.sprite = null;
+        _memoryBadge.SetActive(false);
         _btnGet.onClick.RemoveAllListeners();
         if (_btnGo != null)
         {
@@ -250,7 +262,7 @@ public class MissionItem : MonoBehaviour
             _rewardItems[slotIndex].SetData(
                 reward.itemId,
                 icon,
-                reward.itemCount,
+                Grow2TalentEffectSystem.GetInstance().GetMissionRewardCount(reward.itemId, reward.itemCount),
                 ((baseConfig == null ? itemConfig.RewardScale : baseConfig.RewardScale) / ScaleDivisor) *
                 (scaleConfig.ScaleValue / ScaleDivisor));
             slotIndex++;

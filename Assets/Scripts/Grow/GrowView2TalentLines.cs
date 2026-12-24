@@ -10,14 +10,13 @@ public sealed class GrowView2TalentLines : MonoBehaviour
 {
     private const string LineRootName = "TalentLines";
 
-    [SerializeField] private float _lineThickness = 6f;
-    [SerializeField] private float _nodeLinkRadius = 72f;
-    [SerializeField] private Color _lineColor = new Color(0.42f, 0.52f, 0.34f, 0.75f);
-
-    private static Sprite _solidLineSprite;
+    [SerializeField] private float _lineThickness = 5f;
+    [SerializeField] private float _nodeLinkRadius = 49f;
+    [SerializeField] private Color _lineColor = new Color32(162, 179, 148, 255);
+    [SerializeField] private Color _activeLineColor = new Color32(44, 163, 132, 255);
 
     private RectTransform _lineRoot;
-    private readonly List<RectTransform> _lineRects = new List<RectTransform>();
+    private readonly List<(int fromId, Image image)> _lines = new List<(int, Image)>();
     private readonly List<(int fromId, int toId)> _edgeBuffer = new List<(int fromId, int toId)>();
 
     public void Rebuild(Grow2TalentGraph graph, IReadOnlyDictionary<int, GrowItem2> items)
@@ -52,9 +51,27 @@ public sealed class GrowView2TalentLines : MonoBehaviour
 
             Vector2 fromCenter = GetCenterInSpace(fromItem.RectTransform, content);
             Vector2 toCenter = GetCenterInSpace(toItem.RectTransform, content);
-            Vector2 fromPoint = GetOuterPoint(fromCenter, toCenter, _nodeLinkRadius);
-            Vector2 toPoint = GetOuterPoint(toCenter, fromCenter, _nodeLinkRadius);
-            CreateStraightLine(fromPoint, toPoint);
+            Vector2 start = fromCenter + Vector2.down * _nodeLinkRadius;
+            Vector2 end = toCenter + Vector2.up * _nodeLinkRadius;
+            if (Mathf.Abs(fromCenter.x - toCenter.x) > 1f)
+            {
+                // 分支在两层中间转弯，避开天赋名称和价格。
+                float forkY = (start.y + end.y) * 0.5f - 12f;
+                Vector2 fork = new Vector2(start.x, forkY);
+                Vector2 corner = new Vector2(end.x, forkY);
+                CreateStraightLine(fromId, start, fork);
+                CreateStraightLine(fromId, fork, corner);
+                start = corner;
+            }
+            CreateStraightLine(fromId, start, end);
+        }
+    }
+
+    public void RefreshColors(HashSet<int> unlocked)
+    {
+        foreach ((int fromId, Image image) in _lines)
+        {
+            image.color = unlocked.Contains(fromId) ? _activeLineColor : _lineColor;
         }
     }
 
@@ -66,26 +83,17 @@ public sealed class GrowView2TalentLines : MonoBehaviour
             return;
         }
 
-        Transform existing = content.Find(LineRootName);
-        if (existing != null)
-        {
-            _lineRoot = existing as RectTransform;
-            _lineRoot.SetAsFirstSibling();
-            return;
-        }
-
         GameObject rootObject = new GameObject(LineRootName, typeof(RectTransform));
         _lineRoot = rootObject.GetComponent<RectTransform>();
         _lineRoot.SetParent(content, false);
-        _lineRoot.anchorMin = new Vector2(0.5f, 0.5f);
-        _lineRoot.anchorMax = new Vector2(0.5f, 0.5f);
+        _lineRoot.anchorMin = _lineRoot.anchorMax = content.pivot;
         _lineRoot.pivot = new Vector2(0.5f, 0.5f);
         _lineRoot.anchoredPosition = Vector2.zero;
         _lineRoot.sizeDelta = Vector2.zero;
         _lineRoot.SetAsFirstSibling();
     }
 
-    private void CreateStraightLine(Vector2 from, Vector2 to)
+    private void CreateStraightLine(int fromId, Vector2 from, Vector2 to)
     {
         GameObject lineObject = new GameObject("Line", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         lineObject.transform.SetParent(_lineRoot, false);
@@ -93,14 +101,13 @@ public sealed class GrowView2TalentLines : MonoBehaviour
         Image image = lineObject.GetComponent<Image>();
         image.raycastTarget = false;
         image.color = _lineColor;
-        image.sprite = GetSolidLineSprite();
 
         RectTransform lineRect = lineObject.GetComponent<RectTransform>();
         lineRect.anchorMin = new Vector2(0.5f, 0.5f);
         lineRect.anchorMax = new Vector2(0.5f, 0.5f);
         lineRect.pivot = new Vector2(0.5f, 0.5f);
         LayoutLine(lineRect, from, to, _lineThickness);
-        _lineRects.Add(lineRect);
+        _lines.Add((fromId, image));
     }
 
     private static void LayoutLine(RectTransform lineRect, Vector2 from, Vector2 to, float thickness)
@@ -119,64 +126,22 @@ public sealed class GrowView2TalentLines : MonoBehaviour
         lineRect.localEulerAngles = new Vector3(0f, 0f, angle);
     }
 
-    private static Sprite GetSolidLineSprite()
-    {
-        if (_solidLineSprite != null)
-        {
-            return _solidLineSprite;
-        }
-
-        Texture2D texture = new Texture2D(1, 1, TextureFormat.RGBA32, false)
-        {
-            hideFlags = HideFlags.HideAndDontSave,
-            filterMode = FilterMode.Bilinear,
-            wrapMode = TextureWrapMode.Clamp,
-        };
-        texture.SetPixel(0, 0, Color.white);
-        texture.Apply(false, true);
-
-        _solidLineSprite = Sprite.Create(
-            texture,
-            new Rect(0f, 0f, 1f, 1f),
-            new Vector2(0.5f, 0.5f),
-            100f);
-        _solidLineSprite.hideFlags = HideFlags.HideAndDontSave;
-        return _solidLineSprite;
-    }
-
     private static Vector2 GetCenterInSpace(RectTransform target, RectTransform space)
     {
         Vector3 worldCenter = target.TransformPoint(target.rect.center);
         return space.InverseTransformPoint(worldCenter);
     }
 
-    private static Vector2 GetOuterPoint(Vector2 fromCenter, Vector2 toCenter, float radius)
-    {
-        Vector2 direction = toCenter - fromCenter;
-        if (direction.sqrMagnitude < 0.01f)
-        {
-            return fromCenter;
-        }
-
-        return fromCenter + direction.normalized * radius;
-    }
-
     private void ClearLines()
     {
-        for (int index = 0; index < _lineRects.Count; index++)
+        foreach (var line in _lines)
         {
-            RectTransform lineRect = _lineRects[index];
-            if (lineRect != null)
+            if (line.image != null)
             {
-                Destroy(lineRect.gameObject);
+                Destroy(line.image.gameObject);
             }
         }
 
-        _lineRects.Clear();
-    }
-
-    private void OnDestroy()
-    {
-        ClearLines();
+        _lines.Clear();
     }
 }

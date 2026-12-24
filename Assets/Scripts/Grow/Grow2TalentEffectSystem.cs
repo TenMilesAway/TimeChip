@@ -29,6 +29,15 @@ public sealed class Grow2TalentEffectSystem : Singleton<Grow2TalentEffectSystem>
     private float _lotteryLuckPct;
 
     public bool IsActive => _isActive;
+    public int ClinicRecovery { get; private set; }
+    public int WorkExperience { get; private set; }
+    public int CommunityExperiencePct { get; private set; }
+    public int MonthlyHealth { get; private set; }
+    public int FurnitureDiscountPct { get; private set; }
+    public int MonthlyOfferPct { get; private set; }
+    public int StartingHealth { get; private set; }
+    public int AnnualCoins { get; private set; }
+    public int FishSalePct { get; private set; }
 
     /// <summary>根据全局存档重建本局天赋加成，并写入 Debug 日志。</summary>
     public void ApplyForCurrentRun()
@@ -140,6 +149,11 @@ public sealed class Grow2TalentEffectSystem : Singleton<Grow2TalentEffectSystem>
         return Mathf.Clamp01(baseProbability + _communityRandomBonus);
     }
 
+    public int ApplyFishSalePrice(int basePrice)
+    {
+        return basePrice + Mathf.RoundToInt(basePrice * (FishSalePct / 100f));
+    }
+
     public long GetFishWeight(cfg.Fish fishConfig, long baseWeight)
     {
         if (!_isActive || baseWeight <= 0 || fishConfig == null ||
@@ -166,23 +180,14 @@ public sealed class Grow2TalentEffectSystem : Singleton<Grow2TalentEffectSystem>
             Mathf.RoundToInt(baseWeight * (1f + _lotteryLuckPct / 100f)));
     }
 
-    public void ApplyMissionRewardBonus(List<CommonRewardItemData> rewards)
+    public int GetMissionRewardCount(int itemId, int baseCount)
     {
-        if (!_isActive || rewards == null || rewards.Count == 0 || _missionRewardFlat <= 0)
+        if (!_isActive || itemId != BasePropertyId.SimulationCoin || baseCount <= 0 || _missionRewardFlat <= 0)
         {
-            return;
+            return baseCount;
         }
 
-        for (int i = 0; i < rewards.Count; i++)
-        {
-            CommonRewardItemData reward = rewards[i];
-            if (reward == null || reward.itemId != BasePropertyId.SimulationCoin || reward.itemCount <= 0)
-            {
-                continue;
-            }
-
-            reward.itemCount = Mathf.Max(1, reward.itemCount + _missionRewardFlat);
-        }
+        return baseCount + _missionRewardFlat;
     }
 
     public int OfflineCapHoursBonus => _isActive ? _offlineCapHoursBonus : 0;
@@ -231,6 +236,33 @@ public sealed class Grow2TalentEffectSystem : Singleton<Grow2TalentEffectSystem>
             case "LotteryLuck":
                 _lotteryLuckPct += effectValue;
                 break;
+            case "ClinicRecovery":
+                ClinicRecovery += effectValue;
+                break;
+            case "WorkExperience":
+                WorkExperience += effectValue;
+                break;
+            case "CommunityExperiencePct":
+                CommunityExperiencePct += effectValue;
+                break;
+            case "MonthlyHealth":
+                MonthlyHealth += effectValue;
+                break;
+            case "FurnitureDiscountPct":
+                FurnitureDiscountPct += effectValue;
+                break;
+            case "MonthlyOfferPct":
+                MonthlyOfferPct += effectValue;
+                break;
+            case "StartingHealth":
+                StartingHealth += effectValue;
+                break;
+            case "AnnualCoins":
+                AnnualCoins += effectValue;
+                break;
+            case "FishSalePct":
+                FishSalePct += effectValue;
+                break;
             default:
                 Debug.LogWarning($"[Grow2 天赋] 未实现的效果类型：{effectType}");
                 break;
@@ -263,6 +295,15 @@ public sealed class Grow2TalentEffectSystem : Singleton<Grow2TalentEffectSystem>
         _offlineCapHoursBonus = 0;
         _missionRewardFlat = 0;
         _lotteryLuckPct = 0f;
+        ClinicRecovery = 0;
+        WorkExperience = 0;
+        CommunityExperiencePct = 0;
+        MonthlyHealth = 0;
+        FurnitureDiscountPct = 0;
+        MonthlyOfferPct = 0;
+        StartingHealth = 0;
+        AnnualCoins = 0;
+        FishSalePct = 0;
     }
 
     private void LogActiveTalentsToDebug()

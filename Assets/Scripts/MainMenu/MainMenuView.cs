@@ -55,6 +55,7 @@ public class MainMenuView : UIBasePanel
     [SerializeField] private Button _btnMove;             // 移动面板按钮
     [SerializeField] private Button _btnShowMission;      // 展示任务按钮
     [SerializeField] private Transform _missionParent;    // 任务列表挂载节点
+    [SerializeField] private GameObject _missionOverlay;  // 当前任务浮窗和展开按钮的父节点
     [SerializeField] private RectTransform _missionPanel; // 任务面板
     [SerializeField] private GameObject _goMissions;      // 任务列表
     [SerializeField] private GameObject _goTip;           // 文本提示
@@ -111,6 +112,7 @@ public class MainMenuView : UIBasePanel
     protected override void InitHandle(OpenUIParam param)
     {
         _currentContentPage = MainContentPage.Community;
+        _missionOverlay.SetActive(true);
         _isNavigating = false;
         RefreshPlayerInfo(PlayerInfoManager.GetInstance());
         RefreshMissionRedPoints();
@@ -415,6 +417,8 @@ public class MainMenuView : UIBasePanel
             }
 
             _currentContentPage = targetPage;
+            // 完整任务页已显示全部奖励。切换时保留玩家原来的浮窗展开状态。
+            _missionOverlay.SetActive(targetPage != MainContentPage.Mission);
             GameManager.Audio.Play(AudioDefine.SFXClick);
         }
         finally

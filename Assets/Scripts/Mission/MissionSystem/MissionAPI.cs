@@ -9,7 +9,7 @@ public static class MissionAPI
     public static readonly MissionManager<MissionMessage> MissionManager =
         new MissionManager<MissionMessage>();
 
-    public static event Action GameOverRequested;
+    public static event Action<cfg.Mission> GameOverRequested;
 
     private static readonly MissionSaveComponent SaveComponent = new MissionSaveComponent();
     private static readonly Dictionary<string, PlayerMissionData> MissionTimings =
@@ -910,9 +910,10 @@ public static class MissionAPI
             return;
         }
 
-        if (!TurnRandom.Chance(
-                "Mission.MonthlyOffer.Spawn",
-                GameProbability.Get("Mission.MonthlyOffer.Spawn")))
+        const string offerKey = "Mission.MonthlyOffer.Spawn";
+        float probability = GameProbability.Get(offerKey) +
+            Grow2TalentEffectSystem.GetInstance().MonthlyOfferPct / 100f;
+        if (!TurnRandom.Chance(offerKey, Mathf.Clamp01(probability)))
         {
             _playerInfoManager.MarkMonthlyRandomMissionOfferGenerated();
             return;
@@ -1165,7 +1166,7 @@ public static class MissionAPI
         if (string.Equals(missionConfig.Failure, "gameover", StringComparison.OrdinalIgnoreCase))
         {
             _isInitialized = false;
-            GameOverRequested?.Invoke();
+            GameOverRequested?.Invoke(missionConfig);
         }
         else
         {

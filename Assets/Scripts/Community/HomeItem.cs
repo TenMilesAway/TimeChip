@@ -171,7 +171,7 @@ public class HomeItem : MonoBehaviour
         }
 
         _priceText.text = BuffSystem.GetInstance()
-            .CalculateShopPrice(_homeConfig.Price)
+            .CalculateFurniturePrice(_homeConfig.Price)
             .ToString();
     }
 

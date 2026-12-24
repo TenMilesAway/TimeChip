@@ -61,7 +61,7 @@ public class HomeItemDetail : UIBasePanel
             _tipText.text = string.Format(
                 _tipFormat,
                 _prerequisiteConfig.Name,
-                _prerequisiteConfig.Price);
+                BuffSystem.GetInstance().CalculateFurniturePrice(_prerequisiteConfig.Price));
         }
         else
         {
@@ -236,10 +236,10 @@ public class HomeItemDetail : UIBasePanel
     {
         List<int> linePrices = new List<int>(2);
         BuffSystem buffSystem = BuffSystem.GetInstance();
-        linePrices.Add(buffSystem.CalculateShopPrice(_homeConfig.Price));
+        linePrices.Add(buffSystem.CalculateFurniturePrice(_homeConfig.Price));
         if (_prerequisiteConfig != null)
         {
-            linePrices.Add(buffSystem.CalculateShopPrice(_prerequisiteConfig.Price));
+            linePrices.Add(buffSystem.CalculateFurniturePrice(_prerequisiteConfig.Price));
         }
 
         return linePrices;

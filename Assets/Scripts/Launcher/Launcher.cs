@@ -347,11 +347,18 @@ public class Launcher : SingletonMono<Launcher>
         GlobalInfoManager.GetInstance().Init();
         GlobalInfoManager.GetInstance().EnsureGrowCards(
             tables.GrowTable.DataMap.Keys);
-        Grow2TalentEffectSystem.GetInstance().ApplyForCurrentRun();
-        BuffSystem.GetInstance().Initialize(PlayerInfoManager.GetInstance());
-
         bool isNewGame = _isNewGame;
-        MissionAPI.Initialize(PlayerInfoManager.GetInstance(), isNewGame);
+        PlayerInfoManager player = PlayerInfoManager.GetInstance();
+        Grow2TalentEffectSystem talents = Grow2TalentEffectSystem.GetInstance();
+        talents.ApplyForCurrentRun();
+        if (isNewGame && talents.StartingHealth > 0)
+        {
+            player.SetMaxHealth(player.MaxHealth + talents.StartingHealth);
+            player.ChangeHealth(talents.StartingHealth);
+        }
+
+        BuffSystem.GetInstance().Initialize(player);
+        MissionAPI.Initialize(player, isNewGame);
         if (isNewGame)
         {
             _gameSaveData.playerInfo = PlayerInfoManager.GetInstance().GetSnapshot();
@@ -783,16 +790,11 @@ public class Launcher : SingletonMono<Launcher>
     /// <summary>主动结档和任务失败共用同一份结算结果。</summary>
     public void RequestVoluntaryGameOver()
     {
-        ShowSettlement(true);
+        ShowGameOverPanel(null);
     }
 
-    /// <summary>任务失败时展示游戏结束面板，等待玩家确认返回</summary>
-    private void ShowGameOverPanel()
-    {
-        ShowSettlement(false);
-    }
-
-    private void ShowSettlement(bool voluntary)
+    /// <summary>记录失败任务和本局收益，主动结档没有失败任务。</summary>
+    private void ShowGameOverPanel(cfg.Mission failedMission)
     {
         if (_gameSaveData == null)
         {
@@ -800,32 +802,26 @@ public class Launcher : SingletonMono<Launcher>
         }
 
         PlayerInfoData player = PlayerInfoManager.GetInstance().GetSnapshot();
-        int memoryPoints = MissionSettlementMemory.CalculateForRun(player);
+        MissionSettlementMemory.Result settlement = MissionSettlementMemory.Calculate(player, failedMission);
         UIManager.GetInstance().OpenPanel(
             GlobalDefine.CommonOverPanel,
             UILayer.System,
             new OpenUIParam
             {
-                data = new CommonOverPanelData(memoryPoints, voluntary),
-                callback = () => ConfirmSettlement(memoryPoints)
+                data = new CommonOverPanelData(settlement, failedMission),
+                callback = () => ConfirmSettlement(settlement)
             });
     }
 
     /// <summary>玩家确认后清除存档并回到启动菜单</summary>
-    private void ConfirmSettlement(int memoryPoints)
+    private void ConfirmSettlement(MissionSettlementMemory.Result settlement)
     {
         if (_gameSaveData == null)
         {
             return;
         }
 
-        if (memoryPoints > 0)
-        {
-            GlobalInfoManager globalInfo = GlobalInfoManager.GetInstance();
-            globalInfo.AddMemoryPoints(memoryPoints);
-            globalInfo.Save();
-        }
-
+        GlobalInfoManager.GetInstance().RecordSettlement(settlement);
         ReturnToStartMenuInternal(deleteSave: true);
     }
 
