@@ -128,7 +128,7 @@ public class GlobalInfoManager : Singleton<GlobalInfoManager>
         NotifyChanged();
     }
 
-    /// <summary>增加回忆点，数量必须为正数</summary>
+    /// <summary>写入已经包含天赋加成的结算点数。</summary>
     public void AddMemoryPoints(int amount)
     {
         if (amount <= 0)
@@ -137,8 +137,7 @@ public class GlobalInfoManager : Singleton<GlobalInfoManager>
         }
 
         EnsureInitialized();
-        int adjustedAmount = Grow2TalentEffectSystem.GetInstance().ApplyMemoryGainBonus(amount);
-        _data.memoryPoints = checked(_data.memoryPoints + adjustedAmount);
+        _data.memoryPoints = checked(_data.memoryPoints + amount);
         NotifyChanged();
     }
 
@@ -274,18 +273,16 @@ public class GlobalInfoManager : Singleton<GlobalInfoManager>
             return false;
         }
 
-        cfg.Grow2 config = DataTableMananger.GetInstance().Tables.Grow2Table.Get(grow2Id);
+        graph.TryGetNode(grow2Id, out cfg.Grow2 config);
         _data.memoryPoints -= config.MemoryPointCost;
         if (_data.unlockedGrow2TalentIds == null)
         {
             _data.unlockedGrow2TalentIds = new List<int>();
         }
 
-        if (!_data.unlockedGrow2TalentIds.Contains(grow2Id))
-        {
-            _data.unlockedGrow2TalentIds.Add(grow2Id);
-        }
-
+        _data.unlockedGrow2TalentIds.Add(grow2Id);
+        Save();
+        PlayerPrefs.Save();
         NotifyChanged();
         return true;
     }

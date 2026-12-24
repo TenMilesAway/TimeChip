@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using cfg;
 
 /// <summary>
-/// 根据本局已完成任务，汇总游戏结算时可获得的回忆点数。
+/// 以结算时的日期和任务记录计算时光点数，开局当月不计入。
 /// </summary>
 public static class MissionSettlementMemory
 {
@@ -44,20 +44,10 @@ public static class MissionSettlementMemory
         return total;
     }
 
-    /// <summary>
-    /// 将结算回忆点写入全局成长数据（含 Grow2 回忆加成）。
-    /// </summary>
-    public static void GrantForCompletedMissions(IReadOnlyList<string> completedMissionIds)
+    public static int CalculateForRun(PlayerInfoData player)
     {
-        int total = SumForCompletedMissions(completedMissionIds);
-        if (total <= 0)
-        {
-            return;
-        }
-
-        GlobalInfoManager globalInfo = GlobalInfoManager.GetInstance();
-        globalInfo.Init();
-        globalInfo.AddMemoryPoints(total);
-        globalInfo.Save();
+        int months = (player.currentAge - PlayerInfoManager.NewGameStartingAge) * 12 + player.currentMonth - 1;
+        int basePoints = System.Math.Max(0, months) + SumForCompletedMissions(player.completedMissionIds);
+        return Grow2TalentEffectSystem.GetInstance().ApplyMemoryGainBonus(basePoints);
     }
 }

@@ -4,99 +4,99 @@
     "name": "时光回响",
     "branch": "通用",
     "prerequisiteId": 0,
-    "memoryPointCost": 30,
-    "effect": "MemoryGainPct",
-    "effectValue": 2,
-    "effectDesc": "获得回忆点数+2%"
+    "memoryPointCost": 24,
+    "effect": "TimeEcho",
+    "effectValue": 100,
+    "effectDesc": "每次零工报酬+100，时光点数+2%"
   },
   {
     "id": 1002,
     "name": "健壮",
     "branch": "健康",
     "prerequisiteId": 1001,
-    "memoryPointCost": 45,
+    "memoryPointCost": 30,
     "effect": "Health",
     "effectValue": 1,
-    "effectDesc": "基础零工健康消耗-1"
+    "effectDesc": "健康消耗减少1点"
   },
   {
     "id": 1003,
     "name": "多金",
     "branch": "经营",
     "prerequisiteId": 1001,
-    "memoryPointCost": 45,
+    "memoryPointCost": 30,
     "effect": "WorkIncome",
-    "effectValue": 10,
-    "effectDesc": "零工收益+10"
+    "effectValue": 30,
+    "effectDesc": "每次零工报酬+30"
   },
   {
     "id": 1004,
     "name": "探索",
     "branch": "探索",
     "prerequisiteId": 1001,
-    "memoryPointCost": 45,
+    "memoryPointCost": 30,
     "effect": "CommunityRandomPct",
-    "effectValue": 1,
-    "effectDesc": "社区随机事件概率小幅提升"
+    "effectValue": 3,
+    "effectDesc": "社区随机事件概率增加3个百分点"
   },
   {
     "id": 1005,
     "name": "健壮II",
     "branch": "健康",
     "prerequisiteId": 1002,
-    "memoryPointCost": 75,
+    "memoryPointCost": 45,
     "effect": "HealthFree",
-    "effectValue": 2,
-    "effectDesc": "2%概率不消耗健康值"
+    "effectValue": 8,
+    "effectDesc": "8%概率免除健康消耗"
   },
   {
     "id": 1006,
     "name": "多金II",
     "branch": "经营",
     "prerequisiteId": 1003,
-    "memoryPointCost": 75,
+    "memoryPointCost": 45,
     "effect": "ShopDiscount",
     "effectValue": 10,
-    "effectDesc": "便利店价格-10"
+    "effectDesc": "商店价格减少10模拟币"
   },
   {
     "id": 1007,
     "name": "探索II",
     "branch": "探索",
     "prerequisiteId": 1004,
-    "memoryPointCost": 75,
+    "memoryPointCost": 45,
     "effect": "FishRarePct",
-    "effectValue": 1,
-    "effectDesc": "钓鱼获得稀有鱼概率小幅提升"
+    "effectValue": 15,
+    "effectDesc": "稀有鱼的抽取权重增加15%"
   },
   {
     "id": 1008,
     "name": "健壮III",
     "branch": "健康",
     "prerequisiteId": 1005,
-    "memoryPointCost": 120,
+    "memoryPointCost": 60,
     "effect": "Health",
     "effectValue": 1,
-    "effectDesc": "基础零工健康消耗-1"
+    "effectDesc": "健康消耗再减少1点"
   },
   {
     "id": 1009,
     "name": "多金III",
     "branch": "经营",
     "prerequisiteId": 1006,
-    "memoryPointCost": 120,
+    "memoryPointCost": 60,
     "effect": "MissionReward",
-    "effectValue": 10,
-    "effectDesc": "家具店价格-10"
+    "effectValue": 50,
+    "effectDesc": "任务中的模拟币奖励+50"
   },
   {
     "id": 1010,
     "name": "探索III",
     "branch": "探索",
     "prerequisiteId": 1007,
-    "memoryPointCost": 120,
+    "memoryPointCost": 60,
     "effect": "LotteryLuck",
-    "effectValue": 5,
-    "effectDesc": "抽奖获得高品阶奖励小幅提升"
+    "effectValue": 15,
+    "effectDesc": "高品质物品的抽奖权重增加15%"
   }
 ]

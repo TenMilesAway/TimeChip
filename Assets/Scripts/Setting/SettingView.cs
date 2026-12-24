@@ -177,7 +177,7 @@ public class SettingView : UIBasePanel
             {
                 data = new CommonChooseData(
                     "主动结档",
-                    "确认后将结算本局回忆点数并删除当前存档，是否继续?",
+                    "确认后将结算本局时光点数并删除当前存档，是否继续?",
                     OnConfirmVoluntaryGameOver,
                     null,
                     "确认结档",

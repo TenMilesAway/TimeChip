@@ -57,8 +57,6 @@ public class WorkItem : MonoBehaviour
         gameObject.SetActive(true);
         _txtTitle.text = workConfig.Name;
         _txtDetail.text = workConfig.Desc;
-        _txtCoin.text = $"+{workConfig.CoinReward}";
-        _txtHealth.text = $"-{workConfig.HealthCost}";
         SetIconAsync(workConfig, _iconRequestVersion);
         RefreshWorkState();
     }
@@ -70,6 +68,10 @@ public class WorkItem : MonoBehaviour
             return;
         }
 
+        WorkBuffResult result = BuffSystem.GetInstance().CalculateWorkResult(_workConfig);
+        int healthCost = Grow2TalentEffectSystem.GetInstance().GetHealthCostPreview(result.HealthCost);
+        _txtCoin.text = $"+{result.CoinReward}";
+        _txtHealth.text = $"-{healthCost}";
         bool workedThisTurn = PlayerInfoManager.GetInstance().WorkedThisTurn;
         bool canAccept = _isUnlocked && !workedThisTurn;
         _txtTip.gameObject.SetActive(!canAccept);

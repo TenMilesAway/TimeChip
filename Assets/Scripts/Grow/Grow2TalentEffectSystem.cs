@@ -8,6 +8,8 @@ using UnityEngine;
 /// </summary>
 public sealed class Grow2TalentEffectSystem : Singleton<Grow2TalentEffectSystem>
 {
+    public const int TimeEchoTalentId = 1001;
+    private const int TimeEchoMemoryGainPct = 2;
     private const int FishRareRarityThreshold = 3;
     /// <summary>抽奖「高品阶」：物品品质（level）严格大于该阈值。</summary>
     private const int LotteryHighTierItemLevelThreshold = 3;
@@ -73,7 +75,7 @@ public sealed class Grow2TalentEffectSystem : Singleton<Grow2TalentEffectSystem>
         }
 
         int bonus = Mathf.RoundToInt(baseAmount * (_memoryGainPct / 100f));
-        return baseAmount + Mathf.Max(0, bonus);
+        return baseAmount + Mathf.Max(1, bonus);
     }
 
     public int ApplyShopPriceDiscount(int priceAfterBuffs)
@@ -174,7 +176,7 @@ public sealed class Grow2TalentEffectSystem : Singleton<Grow2TalentEffectSystem>
         for (int i = 0; i < rewards.Count; i++)
         {
             CommonRewardItemData reward = rewards[i];
-            if (reward == null || reward.itemCount <= 0)
+            if (reward == null || reward.itemId != BasePropertyId.SimulationCoin || reward.itemCount <= 0)
             {
                 continue;
             }
@@ -194,6 +196,11 @@ public sealed class Grow2TalentEffectSystem : Singleton<Grow2TalentEffectSystem>
 
         switch (effectType)
         {
+            case "TimeEcho":
+                // 时光回响保留原来的点数加成，零工加成由天赋表配置。
+                _memoryGainPct += TimeEchoMemoryGainPct;
+                _workIncomeFlat += effectValue;
+                break;
             case "MemoryGainPct":
                 _memoryGainPct += effectValue;
                 break;

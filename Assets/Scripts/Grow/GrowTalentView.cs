@@ -73,6 +73,12 @@ public class GrowTalentView : UIBasePanel
         globalInfoManager.GlobalInfoChanged += OnGlobalInfoChanged;
         InitializeItems();
         RefreshAll();
+        int firstTalentId = Grow2TalentEffectSystem.TimeEchoTalentId;
+        if (_selectedItem == null && _itemMap.TryGetValue(firstTalentId, out GrowItem2 firstTalent) &&
+            globalInfoManager.CanUnlockGrow2Talent(firstTalentId, _graph))
+        {
+            OnItemDetailClicked(firstTalent);
+        }
     }
 
     protected override void HideHandle()
@@ -242,7 +248,8 @@ public class GrowTalentView : UIBasePanel
 
         if (_txtDetail != null)
         {
-            _txtDetail.text = showHidden ? HiddenText : config.EffectDesc;
+            string hint = unlocked ? "已点亮" : canUnlock ? "长按下方按钮点亮" : $"还差{config.MemoryPointCost - globalInfo.MemoryPoints}点";
+            _txtDetail.text = showHidden ? "先点亮前置天赋" : $"{config.EffectDesc}\n{hint}";
         }
 
         if (_txtNeedPoint != null)

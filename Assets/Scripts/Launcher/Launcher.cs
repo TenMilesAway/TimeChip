@@ -780,61 +780,57 @@ public class Launcher : SingletonMono<Launcher>
             GameSaveData.CurrentSchemaVersion);
     }
 
-    /// <summary>设置内主动结档：结算回忆点、展示结束面板并删除存档</summary>
+    /// <summary>主动结档和任务失败共用同一份结算结果。</summary>
     public void RequestVoluntaryGameOver()
+    {
+        ShowSettlement(true);
+    }
+
+    /// <summary>任务失败时展示游戏结束面板，等待玩家确认返回</summary>
+    private void ShowGameOverPanel()
+    {
+        ShowSettlement(false);
+    }
+
+    private void ShowSettlement(bool voluntary)
     {
         if (_gameSaveData == null)
         {
             return;
         }
 
-        List<string> completedMissionIds =
-            PlayerInfoManager.GetInstance().GetSnapshot().completedMissionIds;
-        int memoryPoints = MissionSettlementMemory.SumForCompletedMissions(completedMissionIds);
-        MissionSettlementMemory.GrantForCompletedMissions(completedMissionIds);
-
+        PlayerInfoData player = PlayerInfoManager.GetInstance().GetSnapshot();
+        int memoryPoints = MissionSettlementMemory.CalculateForRun(player);
         UIManager.GetInstance().OpenPanel(
             GlobalDefine.CommonOverPanel,
             UILayer.System,
             new OpenUIParam
             {
-                data = new CommonOverPanelData(memoryPoints, isVoluntarySettlement: true),
-                callback = () => ReturnToStartMenuInternal(deleteSave: true, grantMemory: false)
-            });
-    }
-
-    /// <summary>任务失败时展示游戏结束面板，等待玩家确认返回</summary>
-    private void ShowGameOverPanel()
-    {
-        List<string> completedMissionIds =
-            PlayerInfoManager.GetInstance().GetSnapshot().completedMissionIds;
-        int memoryPoints = MissionSettlementMemory.SumForCompletedMissions(completedMissionIds);
-
-        UIManager.GetInstance().OpenPanel(
-            GlobalDefine.CommonOverPanel,
-            UILayer.System,
-            new OpenUIParam
-            {
-                data = new CommonOverPanelData(memoryPoints, isVoluntarySettlement: false),
-                callback = ReturnToStartMenu
+                data = new CommonOverPanelData(memoryPoints, voluntary),
+                callback = () => ConfirmSettlement(memoryPoints)
             });
     }
 
     /// <summary>玩家确认后清除存档并回到启动菜单</summary>
-    private void ReturnToStartMenu()
+    private void ConfirmSettlement(int memoryPoints)
     {
+        if (_gameSaveData == null)
+        {
+            return;
+        }
+
+        if (memoryPoints > 0)
+        {
+            GlobalInfoManager globalInfo = GlobalInfoManager.GetInstance();
+            globalInfo.AddMemoryPoints(memoryPoints);
+            globalInfo.Save();
+        }
+
         ReturnToStartMenuInternal(deleteSave: true);
     }
 
-    private void ReturnToStartMenuInternal(bool deleteSave, bool grantMemory = true)
+    private void ReturnToStartMenuInternal(bool deleteSave)
     {
-        if (deleteSave && grantMemory)
-        {
-            List<string> completedMissionIds =
-                PlayerInfoManager.GetInstance().GetSnapshot().completedMissionIds;
-            MissionSettlementMemory.GrantForCompletedMissions(completedMissionIds);
-        }
-
         PlayerInfoManager.GetInstance().TurnCompleted -= SaveAfterTurnCompleted;
         MissionAPI.Shutdown();
         Grow2TalentEffectSystem.GetInstance().Clear();
