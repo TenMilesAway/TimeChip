@@ -43,6 +43,9 @@ public sealed class PlayerInfoData
     /// <summary>社区中心初级礼盒概率判定序号，每次提交物资独立掷骰</summary>
     public int communityCentrePrimaryGiftBoxRollSerial;
 
+    /// <summary>背包道具使用效果随机序号，每掷骰一次递增，避免同回合重复开箱得到相同结果</summary>
+    public int inventoryUseEffectSerial;
+
     /// <summary>玩家持有的转盘币数量</summary>
     public int wheelCoins;
 
@@ -197,6 +200,10 @@ public sealed class PlayerInfoData
 
     /// <summary>玩家已经完成的任务 ID</summary>
     public List<string> completedMissionIds = new List<string>();
+    public AchievementTotals achievementTotals = new AchievementTotals();
+    public List<int> fishSpeciesThisMonth = new List<int>();
+    public KitchenProgress kitchen = new KitchenProgress();
+    public int nextStoryMonth; // 从开局一月算起。0 表示本局尚未抽过故事。
 
     /// <summary>已完成 select 任务的选项索引（用于 missionSelect: 条件）</summary>
     public List<PlayerMissionSelectOutcome> completedMissionSelectOutcomes =
@@ -273,6 +280,14 @@ public sealed class PlayerInfoData
 
     /// <summary>当月神秘转盘奖励</summary>
     public List<PlayerMysteryWheelReward> mysteryWheelRewards = new List<PlayerMysteryWheelReward>();
+
+    // 同一轮的六个位置跨月固定，只有抽中珍藏才进入下一轮。
+    public int boxLotteryRound;
+    public int openedBoxMask;
+    public List<CommonRewardItemData> boxLotteryRewards = new List<CommonRewardItemData>();
+
+    public int fishCatchCount;
+    public int starBoardVersion;
 
     /// <summary>时光星阵已翻开的卡牌奖励</summary>
     public List<PlayerCardLotteryItem> cardLotteryItems = new List<PlayerCardLotteryItem>();
@@ -529,6 +544,8 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
     private const int CureService2PriceIncrease = 30;
     public const int MaxWorkLevel = 5;
     public const int NewGameStartingAge = 22;
+    public bool IsFirstTurn =>
+        _data.currentAge == NewGameStartingAge && _data.currentMonth == 1;
     public bool IsSpringFestivalMonth => _data.currentAge > NewGameStartingAge && _data.currentMonth == 1;
     public const int AugustFestivalMonth = 8;
     public const int AugustLanternRiddleSlotCount = 4;
@@ -574,6 +591,20 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
 
     /// <summary>获取玩家当前持有的星阵币数量</summary>
     public int CardCoins { get { return _data.cardCoins; } }
+    internal KitchenProgress Kitchen => _data.kitchen;
+
+    internal void CheckAchievements()
+    {
+        AchievementProgress.CheckLoaded(_data, Satisfaction);
+    }
+
+    private static AchievementTotals Career => GlobalInfoManager.GetInstance().SettledAchievements;
+    public int FishCatchCount => _data.fishCatchCount;
+    public bool HasCaughtFish => _data.fishCatchCount > 0 || _data.fishRecords?.Count > 0;
+    public int OpenedCardCount => _data.cardLotteryItems.Count;
+    public int BoxLotteryRound => _data.boxLotteryRound;
+    public bool IsBoxOpen(int index) => index >= 0 && index < SpecialLottery.BoxCount &&
+        (_data.openedBoxMask & (1 << index)) != 0;
 
     /// <summary>玩家是否已解锁神秘转盘</summary>
     public bool HasUnlockedMysteryWheelLottery { get { return _data.hasObtainedWheelCoin; } }
@@ -765,6 +796,24 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
         return true;
     }
 
+    internal void OpenCanteen()
+    {
+        KitchenOrderTurnService.EnsureCurrentTurnOrders(this);
+        if (_data.kitchen.opened) return;
+        // 兼容等级制之前的当月订单，仅替换还未交付且尚未解锁的菜，保留已上菜数和报酬。
+        foreach (PlayerKitchenOrder order in _data.kitchenOrders)
+        {
+            if (order == null || order.isCompleted) continue;
+            for (int i = order.deliveredDishCount; i < order.RequiredDishCount; i++)
+                if (!_data.kitchen.CanMake(order.requiredDishItemIds[i]))
+                    order.requiredDishItemIds[i] = KitchenProgress.Menu[i % 2];
+        }
+
+        _data.kitchen.opened = true;
+        foreach (int item in new[] { 7104, 7124, 7108, 7122 }) AddItem(item, 2);
+        CommonTipView.Show("开张啦！冰箱里备好了四份家常菜的食材");
+    }
+
     public bool HasCurrentTurnKitchenOrders()
     {
         return _data.kitchenOrderRefreshAge == _data.currentAge &&
@@ -829,7 +878,7 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
         orderJustCompleted = false;
         completionRewards = null;
         simulationCoinDisplayStart = null;
-        if (_data.kitchenOrders == null ||
+        if (!HasCurrentTurnKitchenOrders() ||
             orderIndex < 0 ||
             orderIndex >= _data.kitchenOrders.Count)
         {
@@ -859,10 +908,17 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
         }
 
         order.deliveredDishCount++;
+        _data.kitchen.Serve(willCompleteOrder, consumeItemId != requiredDishId);
+        MissionAPI.Broadcast(new MissionMessage(MissionEventType.KitchenServe, 1, requiredDishId.ToString()));
         if (willCompleteOrder)
         {
             CompleteKitchenOrder(order);
-            orderJustCompleted = completionRewards != null && completionRewards.Count > 0;
+            orderJustCompleted = true;
+            _data.achievementTotals.orders++;
+            AchievementProgress.Check("KitchenOrderCount", Career.orders + _data.achievementTotals.orders);
+            if (_data.kitchenOrders.TrueForAll(row => row != null && row.isCompleted))
+                AchievementProgress.Discover("FullDiningRoom");
+            MissionAPI.Broadcast(new MissionMessage(MissionEventType.KitchenOrder));
         }
 
         NotifyPlayerInfoChanged();
@@ -1429,6 +1485,7 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
     {
         _data = initialData == null ? new PlayerInfoData() : CreateCopy(initialData);
         NormalizeData();
+        KitchenBackgroundWork.UseStation(_data.kitchen.station);
         if (_data.turnRandomSeed == 0)
         {
             _data.turnRandomSeed = CreateInitialTurnRandomSeed();
@@ -1564,6 +1621,14 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
             return;
         }
 
+        // 没有刷新最大尺寸的渔获同样计入钓鱼里程碑。
+        _data.fishCatchCount++;
+        AchievementProgress.Check("FishCatchCount", Career.catches + _data.fishCatchCount);
+        if (!_data.fishSpeciesThisMonth.Contains(fishId))
+        {
+            _data.fishSpeciesThisMonth.Add(fishId);
+            if (_data.fishSpeciesThisMonth.Count == 3) AchievementProgress.Discover("ThreeSpecies");
+        }
         if (_data.fishRecords == null)
         {
             _data.fishRecords = new List<PlayerFishRecord>();
@@ -1577,12 +1642,11 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
                 continue;
             }
 
-            if (lengthCm <= record.maxLengthCm)
+            if (lengthCm > record.maxLengthCm)
             {
-                return;
+                record.maxLengthCm = lengthCm;
+                AchievementProgress.CheckMedals(_data);
             }
-
-            record.maxLengthCm = lengthCm;
             NotifyPlayerInfoChanged();
             return;
         }
@@ -1593,6 +1657,7 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
             maxLengthCm = lengthCm,
             claimedChestMask = 0
         });
+        AchievementProgress.CheckMedals(_data);
         NotifyPlayerInfoChanged();
     }
 
@@ -1745,6 +1810,12 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
     {
         _data.completedMissionIds = CreateMissionIdCopy(missionIds);
         NotifyPlayerInfoChanged();
+    }
+
+    internal int NextStoryMonth
+    {
+        get => _data.nextStoryMonth;
+        set => _data.nextStoryMonth = value;
     }
 
     /// <summary>判断指定任务是否已经完成。</summary>
@@ -1900,11 +1971,23 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
     /// <param name="amount">模拟币变化量, 正数增加, 负数减少</param>
     public void AddSimulationCoins(int amount)
     {
+        if (amount > 0) RecordIncome(amount);
         SetValue(ref _data.simulationCoins, Mathf.Max(0, _data.simulationCoins + amount));
         if (amount > 0)
         {
             MissionAPI.Broadcast(new MissionMessage(MissionEventType.Coin, amount));
         }
+    }
+
+    private void RecordIncome(int amount)
+    {
+        _data.achievementTotals.income += amount;
+        AchievementProgress.Check("SimulationCoinTotal", Career.income + _data.achievementTotals.income);
+    }
+
+    internal void RefundSimulationCoins(int amount)
+    {
+        if (amount > 0) SetValue(ref _data.simulationCoins, _data.simulationCoins + amount);
     }
 
     /// <summary>尝试消耗指定数量的模拟币</summary>
@@ -1934,6 +2017,16 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
     public void AdvanceNormalLotteryDrawSerial()
     {
         SetValue(ref _data.normalLotteryDrawSerial, _data.normalLotteryDrawSerial + 1);
+        AchievementProgress.Check("NormalLotteryCount", Career.draws + _data.normalLotteryDrawSerial);
+    }
+
+    /// <summary>获取下一次背包使用效果掷骰使用的序号</summary>
+    public int InventoryUseEffectSerial => _data.inventoryUseEffectSerial;
+
+    /// <summary>背包道具使用效果掷骰后推进序号</summary>
+    public void AdvanceInventoryUseEffectSerial()
+    {
+        SetValue(ref _data.inventoryUseEffectSerial, _data.inventoryUseEffectSerial + 1);
     }
 
     /// <summary>获取指定奖池自上次获得大奖以来的抽奖次数</summary>
@@ -1984,9 +2077,9 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
     }
 
     /// <summary>神秘转盘抽奖成功提交后推进序号，保证下一次随机键不同</summary>
-    public void AdvanceMysteryWheelDrawSerial()
+    public void AdvanceMysteryWheelDrawSerial(int drawCount = 1)
     {
-        SetValue(ref _data.mysteryWheelDrawSerial, _data.mysteryWheelDrawSerial + 1);
+        SetValue(ref _data.mysteryWheelDrawSerial, _data.mysteryWheelDrawSerial + drawCount);
     }
 
     /// <summary>按指定数值增加或减少转盘币, 转盘币不会低于零</summary>
@@ -2078,6 +2171,7 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
             _data.communityCentreExperience = 0;
         }
 
+        AchievementProgress.Check("CommunityCentreLevel", _data.communityCentreLevel);
         NotifyPlayerInfoChanged();
         return adjustedAmount;
     }
@@ -2546,6 +2640,49 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
         return true;
     }
 
+    public List<CommonRewardItemData> GetBoxLotteryRewards()
+    {
+        return CopyBoxRewards(_data.boxLotteryRewards);
+    }
+
+    public void SetBoxLotteryRewards(List<CommonRewardItemData> rewards)
+    {
+        _data.boxLotteryRewards = CopyBoxRewards(rewards);
+        _data.openedBoxMask = 0;
+    }
+
+    public void OpenBox(int index, bool isTreasure)
+    {
+        if (index < 0 || index >= _data.boxLotteryRewards.Count || IsBoxOpen(index)) return;
+        if (isTreasure)
+        {
+            _data.boxLotteryRound++;
+            _data.openedBoxMask = 0;
+            _data.boxLotteryRewards.Clear();
+        }
+        else
+        {
+            _data.openedBoxMask |= 1 << index;
+        }
+    }
+
+    private static List<CommonRewardItemData> CopyBoxRewards(List<CommonRewardItemData> source)
+    {
+        var copy = new List<CommonRewardItemData>();
+        if (source == null) return copy;
+        foreach (CommonRewardItemData reward in source)
+        {
+            if (reward == null || reward.itemId <= 0 || reward.itemCount <= 0)
+            {
+                copy.Clear();
+                break;
+            }
+
+            copy.Add(new CommonRewardItemData { itemId = reward.itemId, itemCount = reward.itemCount });
+        }
+        return copy;
+    }
+
     /// <summary>获取指定星阵卡牌已保存的奖励。</summary>
     public bool TryGetCardLotteryItemAt(int index, out int itemId, out int amount)
     {
@@ -2588,7 +2725,7 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
     /// <summary>判断时光星阵附加奖励是否已初始化。</summary>
     public bool HasCardLotteryAdditionRewards(int expectedCount)
     {
-        return expectedCount > 0 &&
+        return expectedCount > 0 && _data.starBoardVersion >= 1 &&
             _data.cardLotteryAdditionRewards != null &&
             _data.cardLotteryAdditionRewards.Count == expectedCount;
     }
@@ -2619,8 +2756,17 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
             });
         }
 
+        // 旧版星阵货币数量过高。替换尚未领取的连线奖励，已领取的展示及记录保留。
+        foreach (int index in _data.claimedCardLotteryAdditionIndices)
+        {
+            if (index >= 0 && index < additionRewards.Count &&
+                index < _data.cardLotteryAdditionRewards.Count)
+            {
+                additionRewards[index] = _data.cardLotteryAdditionRewards[index];
+            }
+        }
         _data.cardLotteryAdditionRewards = additionRewards;
-        _data.claimedCardLotteryAdditionIndices = new List<int>();
+        _data.starBoardVersion = 1;
         NotifyPlayerInfoChanged();
     }
 
@@ -2646,13 +2792,25 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
         return true;
     }
 
+    public bool IsStarLineComplete(int index)
+    {
+        if (index < 0 || index >= SpecialLottery.LineCount) return false;
+        for (int i = 0; i < SpecialLottery.Side; i++)
+        {
+            if (FindCardLotteryItem(SpecialLottery.CardOnLine(index, i)) == null) return false;
+        }
+
+        return true;
+    }
+
     /// <summary>领取一次星阵附加奖励；已经领取时返回 false。</summary>
     public bool TryClaimCardLotteryAdditionReward(
         int index,
         out int itemId,
         out int amount)
     {
-        if (!TryGetCardLotteryAdditionRewardAt(index, out itemId, out amount) ||
+        if (!IsStarLineComplete(index) ||
+            !TryGetCardLotteryAdditionRewardAt(index, out itemId, out amount) ||
             _data.claimedCardLotteryAdditionIndices.Contains(index))
         {
             itemId = 0;
@@ -2786,6 +2944,7 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
             AddBaseProperty(baseConfig.Id);
         }
 
+        AchievementProgress.Check("ConveniencePurchaseCount", Career.purchases + ++_data.achievementTotals.purchases);
         return ConveniencePurchaseResult.Success;
     }
 
@@ -3076,6 +3235,8 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
         }
 
         _data.unlockedHomeIds.Add(homeId);
+        AchievementProgress.Check("HomeUnlockCount", _data.unlockedHomeIds.Count);
+        AchievementProgress.Check("HomeSatisfaction", Mathf.FloorToInt(Satisfaction));
         NotifyPlayerInfoChanged();
         return true;
     }
@@ -3090,6 +3251,7 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
         }
 
         _data.workedThisTurn = true;
+        AchievementProgress.Check("WorkCount", Career.work + ++_data.achievementTotals.work);
         NotifyPlayerInfoChanged();
         return true;
     }
@@ -3110,6 +3272,9 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
             _data.currentAge++;
         }
 
+        _data.fishSpeciesThisMonth.Clear();
+        _data.kitchen.burnedThisMonth = false;
+        AchievementProgress.Check("AgeReached", _data.currentAge);
         _data.turnRandomSeed = CreateNextTurnRandomSeed(_data.turnRandomSeed);
         _data.vendingMachineRefreshAge = _data.currentAge;
         _data.vendingMachineRefreshMonth = _data.currentMonth;
@@ -3153,6 +3318,7 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
         }
         if (coins > 0)
         {
+            RecordIncome(coins);
             _data.simulationCoins += coins;
             rewards.Add(new CommonRewardItemData { itemId = BasePropertyId.SimulationCoin, itemCount = coins });
             MissionAPI.Broadcast(new MissionMessage(MissionEventType.Coin, coins));
@@ -3319,9 +3485,13 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
         _data.wheelCoins = Mathf.Max(0, _data.wheelCoins);
         _data.boxCoins = Mathf.Max(0, _data.boxCoins);
         _data.cardCoins = Mathf.Max(0, _data.cardCoins);
+        _data.fishCatchCount = Mathf.Max(0, _data.fishCatchCount);
+        _data.boxLotteryRound = Mathf.Max(0, _data.boxLotteryRound);
+        _data.openedBoxMask &= (1 << SpecialLottery.BoxCount) - 1;
+        _data.boxLotteryRewards ??= new List<CommonRewardItemData>();
         _data.hasObtainedWheelCoin |= _data.wheelCoins > 0;
         _data.hasObtainedBoxCoin |= _data.boxCoins > 0;
-        _data.hasObtainedCardCoin |= _data.cardCoins > 0;
+        _data.hasObtainedCardCoin |= _data.cardCoins > 0 || _data.cardLotteryItems?.Count > 0;
         _data.hasObtainedScratchTicket |= HasStoredScratchTicket(_data) ||
             (_data.completedMissionIds != null &&
              _data.completedMissionIds.Contains("3006"));
@@ -3581,6 +3751,7 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
             mysteryWheelDrawSerial = source.mysteryWheelDrawSerial,
             communityCentrePrimaryGiftBoxRollSerial =
                 source.communityCentrePrimaryGiftBoxRollSerial,
+            inventoryUseEffectSerial = source.inventoryUseEffectSerial,
             wheelCoins = source.wheelCoins,
             boxCoins = source.boxCoins,
             cardCoins = source.cardCoins,
@@ -3634,6 +3805,11 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
             activeBuffs = CreateActiveBuffCopy(source.activeBuffs),
             activeMissions = CreateMissionCopy(source.activeMissions),
             completedMissionIds = CreateMissionIdCopy(source.completedMissionIds),
+            achievementTotals = source.achievementTotals?.Copy() ?? new AchievementTotals(),
+            fishSpeciesThisMonth = source.fishSpeciesThisMonth == null
+                ? new List<int>() : new List<int>(source.fishSpeciesThisMonth),
+            kitchen = source.kitchen?.Copy() ?? new KitchenProgress(),
+            nextStoryMonth = source.nextStoryMonth,
             completedMissionSelectOutcomes =
                 CreateMissionSelectOutcomeCopy(source.completedMissionSelectOutcomes),
             randomMissionOfferGenerated = source.randomMissionOfferGenerated,
@@ -3658,6 +3834,11 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
             fishStoreBaitRefreshMonth = source.fishStoreBaitRefreshMonth,
             mysteryWheelAge = source.mysteryWheelAge,
             mysteryWheelMonth = source.mysteryWheelMonth,
+            boxLotteryRewards = CopyBoxRewards(source.boxLotteryRewards),
+            boxLotteryRound = source.boxLotteryRound,
+            openedBoxMask = source.openedBoxMask,
+            fishCatchCount = source.fishCatchCount,
+            starBoardVersion = source.starBoardVersion,
             mysteryWheelRewards = CreateMysteryWheelRewardCopy(source.mysteryWheelRewards),
             cardLotteryItems = CreateCardLotteryItemCopy(source.cardLotteryItems),
             cardLotteryAdditionRewards = CreateCardLotteryAdditionRewardCopy(
@@ -4073,7 +4254,7 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
         return copy;
     }
 
-    private static List<PlayerCardLotteryItem> CreateCardLotteryItemCopy(
+    internal static List<PlayerCardLotteryItem> CreateCardLotteryItemCopy(
         List<PlayerCardLotteryItem> source)
     {
         List<PlayerCardLotteryItem> copy = new List<PlayerCardLotteryItem>();
@@ -4099,7 +4280,7 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
         return copy;
     }
 
-    private static List<PlayerCardLotteryAdditionReward> CreateCardLotteryAdditionRewardCopy(
+    internal static List<PlayerCardLotteryAdditionReward> CreateCardLotteryAdditionRewardCopy(
         List<PlayerCardLotteryAdditionReward> source)
     {
         List<PlayerCardLotteryAdditionReward> copy =

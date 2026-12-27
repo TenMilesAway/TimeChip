@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f262818b55b0f4418296bad0176bdab, type: 3}
+  m_Name: "4"
+  m_EditorClassIdentifier:
+  <DialogueName>k__BackingField: "4"
+  <Text>k__BackingField: "柜台后贴着张发白的照片。小小的狐小满坐在桥上，脚还够不着水面。"
+  <Choices>k__BackingField:
+  - <Text>k__BackingField: "下次替她看看"
+    <NextDialogue>k__BackingField: {fileID: 11400000, guid: 9702c24ef6ac5dd6bd9d77f546d6bce2, type: 2}
+  - <Text>k__BackingField: "问问照片的故事"
+    <NextDialogue>k__BackingField: {fileID: 11400000, guid: 011a6d18cdaf5130ab7e6313c79a6268, type: 2}
+  <DialogueType>k__BackingField: 1
+  <Speaker>k__BackingField: 5
+  <SpeakerExpressionPath>k__BackingField:
+  <BindSelectTarget>k__BackingField: 0
+  <SelectTargetIndex>k__BackingField: 0
+  <Reward>k__BackingField:
+  <IsStartingDialogue>k__BackingField: 0

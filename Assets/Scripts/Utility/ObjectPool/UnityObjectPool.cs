@@ -53,6 +53,12 @@ public class UnityObjectPool : IObjectPool<Object>, IDisposable
 
     public Object Get(Vector3 vec = default)
     {
+        // A recycled UI child can be destroyed along with its parent between sessions.
+        while (_objects.Count > 0 && _objects.Peek() == null)
+        {
+            _objects.Dequeue();
+        }
+
         Object item = _objects.Count == 0 ? CreateObject() : _objects.Dequeue();
 
         if (item != null) DequeueHandle(item, vec);

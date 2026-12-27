@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f262818b55b0f4418296bad0176bdab, type: 3}
+  m_Name: "1"
+  m_EditorClassIdentifier:
+  <DialogueName>k__BackingField: "1"
+  <Text>k__BackingField: "换班的第一周，我先在书桌上睡着了两次。"
+  <Choices>k__BackingField:
+  - <Text>k__BackingField: "Next Dialogue"
+    <NextDialogue>k__BackingField: {fileID: 11400000, guid: 2a3d8fd4019053bd8c90bd773de795d5, type: 2}
+  <DialogueType>k__BackingField: 0
+  <Speaker>k__BackingField: 5
+  <SpeakerExpressionPath>k__BackingField:
+  <BindSelectTarget>k__BackingField: 0
+  <SelectTargetIndex>k__BackingField: 0
+  <Reward>k__BackingField:
+  <IsStartingDialogue>k__BackingField: 1

@@ -334,13 +334,14 @@ public class FishInventoryView : UIBasePanel
 
         PlayerInfoManager playerInfoManager = PlayerInfoManager.GetInstance();
         string randomKey =
-            $"Inventory.UseEffect.{itemConfig.Id}.{playerInfoManager.GetItemCount(itemConfig.Id)}";
+            $"Inventory.UseEffect.{itemConfig.Id}.{playerInfoManager.InventoryUseEffectSerial}";
         if (!TryDrawUseEffect(itemConfig.UseEffect, randomKey, out CommonRewardItemData reward))
         {
             Debug.LogError($"背包道具使用效果配置无效: [{itemConfig.Id}], [{itemConfig.UseEffect}]", this);
             return;
         }
 
+        playerInfoManager.AdvanceInventoryUseEffectSerial();
         _isUsingSelectedItem = true;
         _btnUse.interactable = false;
 

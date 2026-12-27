@@ -1,0 +1,995 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0202a3095b7477a4091d56344f0af6b3, type: 3}
+  m_Name: "BranchDumplingsGraph"
+  m_EditorClassIdentifier:
+  <FileName>k__BackingField: BranchDumplings
+  <Groups>k__BackingField:
+  - <ID>k__BackingField: 4aca374e-6ae6-5270-96e7-50aef0753489
+    <Name>k__BackingField: "13000_厨房里下小雨"
+    <Position>k__BackingField: {x: -70, y: -130}
+  - <ID>k__BackingField: 3813c156-6c3a-5354-a93c-40f7eacc2826
+    <Name>k__BackingField: "13001_三张报修单"
+    <Position>k__BackingField: {x: -70, y: 1860}
+  - <ID>k__BackingField: 46e22c1d-276e-5776-b9ee-46f5f60de192
+    <Name>k__BackingField: "13002_楼上也有一把伞"
+    <Position>k__BackingField: {x: -70, y: 3300}
+  - <ID>k__BackingField: 21896a7d-212c-5e96-ba63-79cf42f04e4f
+    <Name>k__BackingField: "13003_盆底的小字"
+    <Position>k__BackingField: {x: -70, y: 4190}
+  - <ID>k__BackingField: 1b7a22e4-a773-5b21-abab-84f47b1a6672
+    <Name>k__BackingField: "13004_这回水找着家了"
+    <Position>k__BackingField: {x: -70, y: 5080}
+  - <ID>k__BackingField: a25a16d7-1353-575c-96c5-66b0550d26a7
+    <Name>k__BackingField: "13005_饺子开会"
+    <Position>k__BackingField: {x: -70, y: 6520}
+  - <ID>k__BackingField: 1fcbf350-222b-55a7-883e-79f70f137fab
+    <Name>k__BackingField: "13005_尾声"
+    <Position>k__BackingField: {x: -70, y: 7410}
+  - <ID>k__BackingField: c59caff8-c557-52c2-a720-fcac4c864af8
+    <Name>k__BackingField: "13006_门后那条围裙"
+    <Position>k__BackingField: {x: -70, y: 8300}
+  - <ID>k__BackingField: 5557ea54-f24d-50da-a5d6-3e5e255756b1
+    <Name>k__BackingField: "13006_尾声"
+    <Position>k__BackingField: {x: -70, y: 9190}
+  - <ID>k__BackingField: 636ceaa2-a217-5cd8-8560-5e4b274487ed
+    <Name>k__BackingField: "13007_今年还来吗"
+    <Position>k__BackingField: {x: -70, y: 10080}
+  - <ID>k__BackingField: 32185758-3893-59dd-8fdf-bd0dccb3933c
+    <Name>k__BackingField: "13007_尾声"
+    <Position>k__BackingField: {x: -70, y: 10970}
+  <Nodes>k__BackingField:
+  - <ID>k__BackingField: d12d0c7e-40d0-5605-8941-9dd372b3251f
+    <Name>k__BackingField: "1"
+    <Text>k__BackingField: "滴答。滴答。女儿抱着一把小伞，站在厨房门口。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: 298fc524-6ee3-59a3-8e3c-c0241e9258aa
+    <GroupID>k__BackingField: 4aca374e-6ae6-5270-96e7-50aef0753489
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 5
+    <SpeakerExpressionPath>k__BackingField:
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 0, y: 550.0}
+  - <ID>k__BackingField: 298fc524-6ee3-59a3-8e3c-c0241e9258aa
+    <Name>k__BackingField: "2"
+    <Text>k__BackingField: "爸爸，天气预报说今天晴，咱家厨房同意了吗？"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: b1b1c431-7251-587d-8c5f-9319a3289d8b
+    <GroupID>k__BackingField: 4aca374e-6ae6-5270-96e7-50aef0753489
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 2
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_daughter_oh]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 440, y: 550.0}
+  - <ID>k__BackingField: b1b1c431-7251-587d-8c5f-9319a3289d8b
+    <Name>k__BackingField: "3"
+    <Text>k__BackingField: "墙角又湿了。楼上说他家没漏，楼下刚刚来问，是不是咱家漏了。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: b13230bb-3c73-51bc-b276-7533252c8d47
+    <GroupID>k__BackingField: 4aca374e-6ae6-5270-96e7-50aef0753489
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 1
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_girlfriend_worry]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 880, y: 550.0}
+  - <ID>k__BackingField: b13230bb-3c73-51bc-b276-7533252c8d47
+    <Name>k__BackingField: "4"
+    <Text>k__BackingField: "这下好了。咱家一户，坐了两边的被告席。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: ec3545eb-f918-5235-94c7-3ed0edf34d61
+    <GroupID>k__BackingField: 4aca374e-6ae6-5270-96e7-50aef0753489
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 0
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_me_sweat]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 1320, y: 550.0}
+  - <ID>k__BackingField: ec3545eb-f918-5235-94c7-3ed0edf34d61
+    <Name>k__BackingField: "5"
+    <Text>k__BackingField: "先把盆放这儿。你说，咱们先找谁？"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "请社区一起查"
+      <NodeID>k__BackingField: 7617d26b-ffdf-563a-9167-e92aff3c7ca5
+    - <Text>k__BackingField: "先去楼上问问"
+      <NodeID>k__BackingField: c0561904-16cd-5d58-9382-e242ac3a0513
+    - <Text>k__BackingField: "先借个大盆"
+      <NodeID>k__BackingField: 1d79f9b7-e64a-57b0-a7cd-f9b98e1886ec
+    <GroupID>k__BackingField: 4aca374e-6ae6-5270-96e7-50aef0753489
+    <DialogueType>k__BackingField: 1
+    <Speaker>k__BackingField: 1
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_girlfriend_think]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 1760, y: 550.0}
+  - <ID>k__BackingField: 7617d26b-ffdf-563a-9167-e92aff3c7ca5
+    <Name>k__BackingField: "6"
+    <Text>k__BackingField: "我去找鹿伯安。三家碰个头，总比隔着天花板猜强。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: ab3c0313-f971-5782-9cb8-8b270f8f6c99
+    <GroupID>k__BackingField: 4aca374e-6ae6-5270-96e7-50aef0753489
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 0
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_me_think]
+    <BindSelectTarget>k__BackingField: 1
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 2200, y: 0}
+  - <ID>k__BackingField: ab3c0313-f971-5782-9cb8-8b270f8f6c99
+    <Name>k__BackingField: "7"
+    <Text>k__BackingField: "我负责看盆。还差两格就满啦！"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField:
+    <GroupID>k__BackingField: 4aca374e-6ae6-5270-96e7-50aef0753489
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 2
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_daughter_smile]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 2640, y: 0}
+  - <ID>k__BackingField: c0561904-16cd-5d58-9382-e242ac3a0513
+    <Name>k__BackingField: "8"
+    <Text>k__BackingField: "我带块干毛巾上去。先问问人家墙角干不干。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: f279bb92-f468-5f8b-8d28-55b0bfe904dc
+    <GroupID>k__BackingField: 4aca374e-6ae6-5270-96e7-50aef0753489
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 0
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_me_smile]
+    <BindSelectTarget>k__BackingField: 1
+    <SelectTargetIndex>k__BackingField: 1
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 2200, y: 550}
+  - <ID>k__BackingField: f279bb92-f468-5f8b-8d28-55b0bfe904dc
+    <Name>k__BackingField: "9"
+    <Text>k__BackingField: "等一下，鞋套！可别再给人踩一地小梅花。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField:
+    <GroupID>k__BackingField: 4aca374e-6ae6-5270-96e7-50aef0753489
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 1
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_girlfriend_smile]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 2640, y: 550}
+  - <ID>k__BackingField: 1d79f9b7-e64a-57b0-a7cd-f9b98e1886ec
+    <Name>k__BackingField: "10"
+    <Text>k__BackingField: "先保住咱家的地板。我去借个大的。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: 31f4cbff-d6d9-50d7-b4cf-57f9a54e7848
+    <GroupID>k__BackingField: 4aca374e-6ae6-5270-96e7-50aef0753489
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 0
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_me_happy]
+    <BindSelectTarget>k__BackingField: 1
+    <SelectTargetIndex>k__BackingField: 2
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 2200, y: 1100}
+  - <ID>k__BackingField: 31f4cbff-d6d9-50d7-b4cf-57f9a54e7848
+    <Name>k__BackingField: "11"
+    <Text>k__BackingField: "能坐进去划船的那种吗？"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: 69955770-30ca-58fa-ab7e-fe98e294ecff
+    <GroupID>k__BackingField: 4aca374e-6ae6-5270-96e7-50aef0753489
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 2
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_daughter_what]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 2640, y: 1100}
+  - <ID>k__BackingField: 69955770-30ca-58fa-ab7e-fe98e294ecff
+    <Name>k__BackingField: "12"
+    <Text>k__BackingField: "……咱们争取不让它通航。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField:
+    <GroupID>k__BackingField: 4aca374e-6ae6-5270-96e7-50aef0753489
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 0
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_me_sweat]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 3080, y: 1100}
+  - <ID>k__BackingField: f07bb28d-d2a3-5b8e-9326-f28f46657fb0
+    <Name>k__BackingField: "1"
+    <Text>k__BackingField: "楼上报的是墙湿，楼下报的是水声。你报的……室内阵雨？"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: 6cb76b2c-e9d3-500b-8f82-a2dce0df1ce3
+    <GroupID>k__BackingField: 3813c156-6c3a-5354-a93c-40f7eacc2826
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 7
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[lu_boan_confused]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 0, y: 2265.0}
+  - <ID>k__BackingField: 6cb76b2c-e9d3-500b-8f82-a2dce0df1ce3
+    <Name>k__BackingField: "2"
+    <Text>k__BackingField: "最后四个字，是我闺女加的。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: 63ccfe0b-d9ae-5fc7-9ce7-a890b212381f
+    <GroupID>k__BackingField: 3813c156-6c3a-5354-a93c-40f7eacc2826
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 0
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_me_shy]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 440, y: 2265.0}
+  - <ID>k__BackingField: 63ccfe0b-d9ae-5fc7-9ce7-a890b212381f
+    <Name>k__BackingField: "3"
+    <Text>k__BackingField: "我约了维修师傅。咱楼里白天上班的人多，谁方便等他开门？"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "挨户约个时间"
+      <NodeID>k__BackingField: 3a3a6e6f-f7b7-5882-9fe1-6f264c50a450
+    - <Text>k__BackingField: "先查我家这一段"
+      <NodeID>k__BackingField: e7d2eb02-51c8-5e91-8d9f-499102b6d308
+    <GroupID>k__BackingField: 3813c156-6c3a-5354-a93c-40f7eacc2826
+    <DialogueType>k__BackingField: 1
+    <Speaker>k__BackingField: 4
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[xiong_dashan_normal]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 880, y: 2265.0}
+  - <ID>k__BackingField: 3a3a6e6f-f7b7-5882-9fe1-6f264c50a450
+    <Name>k__BackingField: "4"
+    <Text>k__BackingField: "我去敲门。有上夜班的，咱也问问几点方便。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: dcb7c6bc-e4aa-5cfc-b42a-c55f215c58cf
+    <GroupID>k__BackingField: 3813c156-6c3a-5354-a93c-40f7eacc2826
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 0
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_me_smile]
+    <BindSelectTarget>k__BackingField: 1
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 1320, y: 1990}
+  - <ID>k__BackingField: dcb7c6bc-e4aa-5cfc-b42a-c55f215c58cf
+    <Name>k__BackingField: "5"
+    <Text>k__BackingField: "我留个电话，谁临时有事，跟我说一声就行。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField:
+    <GroupID>k__BackingField: 3813c156-6c3a-5354-a93c-40f7eacc2826
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 7
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[lu_boan_happy]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 1760, y: 1990}
+  - <ID>k__BackingField: e7d2eb02-51c8-5e91-8d9f-499102b6d308
+    <Name>k__BackingField: "6"
+    <Text>k__BackingField: "我家白天能留人，让师傅先来我这儿。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: bad55c14-1380-5fa1-987d-7155495c3c14
+    <GroupID>k__BackingField: 3813c156-6c3a-5354-a93c-40f7eacc2826
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 0
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_me_think]
+    <BindSelectTarget>k__BackingField: 1
+    <SelectTargetIndex>k__BackingField: 1
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 1320, y: 2540}
+  - <ID>k__BackingField: bad55c14-1380-5fa1-987d-7155495c3c14
+    <Name>k__BackingField: "7"
+    <Text>k__BackingField: "成。其他两家的情况我再去问。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField:
+    <GroupID>k__BackingField: 3813c156-6c3a-5354-a93c-40f7eacc2826
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 4
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[xiong_dashan_normal]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 1760, y: 2540}
+  - <ID>k__BackingField: ca3751e4-6ed4-55ab-9d79-e8a7d04a8b6a
+    <Name>k__BackingField: "1"
+    <Text>k__BackingField: "门一开，对方也举着一块干毛巾。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: 42b0244d-f9ca-5e19-b6f6-a6843c320968
+    <GroupID>k__BackingField: 46e22c1d-276e-5776-b9ee-46f5f60de192
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 5
+    <SpeakerExpressionPath>k__BackingField:
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 0, y: 3430}
+  - <ID>k__BackingField: 42b0244d-f9ca-5e19-b6f6-a6843c320968
+    <Name>k__BackingField: "2"
+    <Text>k__BackingField: "原来上回他们还没搬进来，墙角就湿过。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: 2f110661-f682-58b3-bbbc-230115ba8d56
+    <GroupID>k__BackingField: 46e22c1d-276e-5776-b9ee-46f5f60de192
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 1
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_girlfriend_oh]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 440, y: 3430}
+  - <ID>k__BackingField: 2f110661-f682-58b3-bbbc-230115ba8d56
+    <Name>k__BackingField: "3"
+    <Text>k__BackingField: "咱们家的水，难道是自己爬楼梯的？"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: c7651b6e-a51e-50c2-b8cd-87be218d2363
+    <GroupID>k__BackingField: 46e22c1d-276e-5776-b9ee-46f5f60de192
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 2
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_daughter_what]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 880, y: 3430}
+  - <ID>k__BackingField: c7651b6e-a51e-50c2-b8cd-87be218d2363
+    <Name>k__BackingField: "4"
+    <Text>k__BackingField: "先把几家发现水印的时间写在一张纸上吧。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField:
+    <GroupID>k__BackingField: 46e22c1d-276e-5776-b9ee-46f5f60de192
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 0
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_me_think]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 1320, y: 3430}
+  - <ID>k__BackingField: edfcc9e1-074a-5df6-93d3-e0f1d853eef0
+    <Name>k__BackingField: "1"
+    <Text>k__BackingField: "借你可以，别把盆底那行字洗掉了。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: 83b422ce-1600-5967-b7e2-9ba6205f397b
+    <GroupID>k__BackingField: 21896a7d-212c-5e96-ba63-79cf42f04e4f
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 6
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[hu_xiaoman_avatar]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 0, y: 4320}
+  - <ID>k__BackingField: 83b422ce-1600-5967-b7e2-9ba6205f397b
+    <Name>k__BackingField: "2"
+    <Text>k__BackingField: "翻过来一看，「二单元，公用，包饺子专用」。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: e81283f2-d063-549f-a31e-117c921f3f34
+    <GroupID>k__BackingField: 21896a7d-212c-5e96-ba63-79cf42f04e4f
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 5
+    <SpeakerExpressionPath>k__BackingField:
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 440, y: 4320}
+  - <ID>k__BackingField: e81283f2-d063-549f-a31e-117c921f3f34
+    <Name>k__BackingField: "3"
+    <Text>k__BackingField: "有没有别的？我怕往后大家吃饺子都想起我家屋顶。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: 2120c9b3-b50b-5ec8-891c-695421ab9c80
+    <GroupID>k__BackingField: 21896a7d-212c-5e96-ba63-79cf42f04e4f
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 0
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_me_sweat]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 880, y: 4320}
+  - <ID>k__BackingField: 2120c9b3-b50b-5ec8-891c-695421ab9c80
+    <Name>k__BackingField: "4"
+    <Text>k__BackingField: "逗你的。接水的在门口。这只干净的，等你们修好了再来借。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField:
+    <GroupID>k__BackingField: 21896a7d-212c-5e96-ba63-79cf42f04e4f
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 6
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[hu_xiaoman_happy]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 1320, y: 4320}
+  - <ID>k__BackingField: a67492fb-9748-5ce9-a09e-4fbbb847f8b1
+    <Name>k__BackingField: "1"
+    <Text>k__BackingField: "师傅找到啦！是公共管道的接头渗水。三户都看过了，已经修好了。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: fc8da99d-d80b-53dc-a82d-ad67b0c9441a
+    <GroupID>k__BackingField: 1b7a22e4-a773-5b21-abab-84f47b1a6672
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 4
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[xiong_dashan_happy]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 0, y: 5485.0}
+  - <ID>k__BackingField: fc8da99d-d80b-53dc-a82d-ad67b0c9441a
+    <Name>k__BackingField: "2"
+    <Text>k__BackingField: "楼下托我捎句话。他上次敲门嗓门大了点，怪不好意思的。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: e06b9a64-211a-5840-b532-c2b1c0a4936c
+    <GroupID>k__BackingField: 1b7a22e4-a773-5b21-abab-84f47b1a6672
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 7
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[lu_boan_avatar]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 440, y: 5485.0}
+  - <ID>k__BackingField: e06b9a64-211a-5840-b532-c2b1c0a4936c
+    <Name>k__BackingField: "3"
+    <Text>k__BackingField: "咱们也猜错过人家呀。周末请大家来吃顿饺子吧。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: c50a4131-a5a6-5029-9d93-4b21725dd215
+    <GroupID>k__BackingField: 1b7a22e4-a773-5b21-abab-84f47b1a6672
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 1
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_girlfriend_happy]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 880, y: 5485.0}
+  - <ID>k__BackingField: c50a4131-a5a6-5029-9d93-4b21725dd215
+    <Name>k__BackingField: "4"
+    <Text>k__BackingField: "盆我送来！对了，有两位邻居得守夜班，赶不上饭点。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "留两份，轮流送"
+      <NodeID>k__BackingField: 578a1ad7-052c-579d-b9ab-c0dbb81345e0
+    - <Text>k__BackingField: "改到大家有空那天"
+      <NodeID>k__BackingField: 656c580f-5485-50be-a01a-7fa9879ac275
+    <GroupID>k__BackingField: 1b7a22e4-a773-5b21-abab-84f47b1a6672
+    <DialogueType>k__BackingField: 1
+    <Speaker>k__BackingField: 6
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[hu_xiaoman_avatar]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 1320, y: 5485.0}
+  - <ID>k__BackingField: 578a1ad7-052c-579d-b9ab-c0dbb81345e0
+    <Name>k__BackingField: "5"
+    <Text>k__BackingField: "先问问他们爱吃什么馅儿。我去借饭盒，大家轮着送。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: 57b0ea1a-e189-574c-a07b-9a766092632a
+    <GroupID>k__BackingField: 1b7a22e4-a773-5b21-abab-84f47b1a6672
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 0
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_me_smile]
+    <BindSelectTarget>k__BackingField: 1
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 1760, y: 5210}
+  - <ID>k__BackingField: 57b0ea1a-e189-574c-a07b-9a766092632a
+    <Name>k__BackingField: "6"
+    <Text>k__BackingField: "一个韭菜，一个白菜。你猜我为什么连饭盒都备好了？"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField:
+    <GroupID>k__BackingField: 1b7a22e4-a773-5b21-abab-84f47b1a6672
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 6
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[hu_xiaoman_happy]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 2200, y: 5210}
+  - <ID>k__BackingField: 656c580f-5485-50be-a01a-7fa9879ac275
+    <Name>k__BackingField: "7"
+    <Text>k__BackingField: "不急着这周吃。人凑齐了，馅儿才好拌。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: 3cbc32f4-2f3b-51ab-b01f-9d71b9016406
+    <GroupID>k__BackingField: 1b7a22e4-a773-5b21-abab-84f47b1a6672
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 1
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_girlfriend_smile]
+    <BindSelectTarget>k__BackingField: 1
+    <SelectTargetIndex>k__BackingField: 1
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 1760, y: 5760}
+  - <ID>k__BackingField: 3cbc32f4-2f3b-51ab-b01f-9d71b9016406
+    <Name>k__BackingField: "8"
+    <Text>k__BackingField: "那我有时间练习包兔子啦！"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField:
+    <GroupID>k__BackingField: 1b7a22e4-a773-5b21-abab-84f47b1a6672
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 2
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_daughter_yeah]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 2200, y: 5760}
+  - <ID>k__BackingField: a79c2834-8d5e-52ca-bf80-823c6d4dd193
+    <Name>k__BackingField: "1"
+    <Text>k__BackingField: "维修回执上，三家都签了字。厨房那只接水盆终于可以退休了。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: 31f4ad5d-7b90-5052-8fa9-a61f56b175e8
+    <GroupID>k__BackingField: a25a16d7-1353-575c-96c5-66b0550d26a7
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 5
+    <SpeakerExpressionPath>k__BackingField:
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 0, y: 6650}
+  - <ID>k__BackingField: 31f4ad5d-7b90-5052-8fa9-a61f56b175e8
+    <Name>k__BackingField: "2"
+    <Text>k__BackingField: "刚才说在谁家吃来着？楼上说去楼下，楼下说去楼上。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: 1d7449c3-b1ff-592c-a5e3-15c92a384f85
+    <GroupID>k__BackingField: a25a16d7-1353-575c-96c5-66b0550d26a7
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 4
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[xiong_dashan_happy]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 440, y: 6650}
+  - <ID>k__BackingField: 1d7449c3-b1ff-592c-a5e3-15c92a384f85
+    <Name>k__BackingField: "3"
+    <Text>k__BackingField: "那就中间这家吧。正好我家有个小厨师。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField:
+    <GroupID>k__BackingField: a25a16d7-1353-575c-96c5-66b0550d26a7
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 0
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_me_happy]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 880, y: 6650}
+  - <ID>k__BackingField: 8816115b-6fec-5fed-9929-3e3c446782b3
+    <Name>k__BackingField: "1"
+    <Text>k__BackingField: "我包的兔子怎么一下锅，耳朵就游走了？"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: e4c5c5f6-59e6-56f3-998b-801ca654800c
+    <GroupID>k__BackingField: 1fcbf350-222b-55a7-883e-79f70f137fab
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 2
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_daughter_oh]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 0, y: 7540}
+  - <ID>k__BackingField: e4c5c5f6-59e6-56f3-998b-801ca654800c
+    <Name>k__BackingField: "2"
+    <Text>k__BackingField: "巧了，我这碗里刚好多了一对。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: db302918-db31-5541-adb1-3eff001d3206
+    <GroupID>k__BackingField: 1fcbf350-222b-55a7-883e-79f70f137fab
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 4
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[xiong_dashan_normal]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 440, y: 7540}
+  - <ID>k__BackingField: db302918-db31-5541-adb1-3eff001d3206
+    <Name>k__BackingField: "3"
+    <Text>k__BackingField: "别光笑，快趁热吃。谁家还有空盘子？"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: cec4fed4-2741-5c0b-bfaf-f3c0110aa795
+    <GroupID>k__BackingField: 1fcbf350-222b-55a7-883e-79f70f137fab
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 1
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_girlfriend_happy]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 880, y: 7540}
+  - <ID>k__BackingField: cec4fed4-2741-5c0b-bfaf-f3c0110aa795
+    <Name>k__BackingField: "4"
+    <Text>k__BackingField: "楼上往下递，楼下往上送。那晚墙里再没响过滴答声，只有敲门声。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField:
+    <GroupID>k__BackingField: 1fcbf350-222b-55a7-883e-79f70f137fab
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 5
+    <SpeakerExpressionPath>k__BackingField:
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 1320, y: 7540}
+  - <ID>k__BackingField: 733d6e9f-48aa-5884-90a1-e6d6af507ad2
+    <Name>k__BackingField: "1"
+    <Text>k__BackingField: "两只饭盒兜了一圈回来，一盒盛了橘子，另一盒装了刚炸好的丸子。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: b93f5515-e6fd-50da-a0ae-823ab5e5a011
+    <GroupID>k__BackingField: c59caff8-c557-52c2-a720-fcac4c864af8
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 5
+    <SpeakerExpressionPath>k__BackingField:
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 0, y: 8430}
+  - <ID>k__BackingField: b93f5515-e6fd-50da-a0ae-823ab5e5a011
+    <Name>k__BackingField: "2"
+    <Text>k__BackingField: "爸爸，多了一把椅子。熊叔叔的围裙也还在门后。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: 94519a04-6a52-5ab2-ba56-7722890f9d2a
+    <GroupID>k__BackingField: c59caff8-c557-52c2-a720-fcac4c864af8
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 2
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_daughter_what]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 440, y: 8430}
+  - <ID>k__BackingField: 94519a04-6a52-5ab2-ba56-7722890f9d2a
+    <Name>k__BackingField: "3"
+    <Text>k__BackingField: "坏了，他去楼下给夜班的邻居换岗了。说让人家回来吃口热乎的。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: c13a635e-7390-5c44-ad0e-b9bedd5f99f3
+    <GroupID>k__BackingField: c59caff8-c557-52c2-a720-fcac4c864af8
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 7
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[lu_boan_confused]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 880, y: 8430}
+  - <ID>k__BackingField: c13a635e-7390-5c44-ad0e-b9bedd5f99f3
+    <Name>k__BackingField: "4"
+    <Text>k__BackingField: "这算什么一个都不少。你们把锅看好，我下去一趟。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField:
+    <GroupID>k__BackingField: c59caff8-c557-52c2-a720-fcac4c864af8
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 0
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_me_oh]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 1320, y: 8430}
+  - <ID>k__BackingField: 29a4f5c5-cfba-5042-9090-6c1669c6b332
+    <Name>k__BackingField: "1"
+    <Text>k__BackingField: "我下去的时候，怎么已经有三个人抢着替班了？"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: 0835423a-4abf-57ca-a263-6753cd34e235
+    <GroupID>k__BackingField: 5557ea54-f24d-50da-a5d6-3e5e255756b1
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 4
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[xiong_dashan_confused]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 0, y: 9320}
+  - <ID>k__BackingField: 0835423a-4abf-57ca-a263-6753cd34e235
+    <Name>k__BackingField: "2"
+    <Text>k__BackingField: "因为我们有个小管家，拿着擀面杖，一家一家点的名。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: 6dcddfd5-e082-56b1-aad2-edee6a0227e2
+    <GroupID>k__BackingField: 5557ea54-f24d-50da-a5d6-3e5e255756b1
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 1
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_girlfriend_happy]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 440, y: 9320}
+  - <ID>k__BackingField: 6dcddfd5-e082-56b1-aad2-edee6a0227e2
+    <Name>k__BackingField: "3"
+    <Text>k__BackingField: "齐啦！最后一锅，谁也不许再去忙了！"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: 7427baf5-77e1-5790-9ba2-f9fbd8e7e4aa
+    <GroupID>k__BackingField: 5557ea54-f24d-50da-a5d6-3e5e255756b1
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 2
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_daughter_yeah]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 880, y: 9320}
+  - <ID>k__BackingField: 7427baf5-77e1-5790-9ba2-f9fbd8e7e4aa
+    <Name>k__BackingField: "4"
+    <Text>k__BackingField: "鹿伯安擀皮，狐小满拌馅。熊大山包的那只，怎么看都像扳手。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: a6d1752a-6f6e-5472-add9-f448254f6a30
+    <GroupID>k__BackingField: 5557ea54-f24d-50da-a5d6-3e5e255756b1
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 5
+    <SpeakerExpressionPath>k__BackingField:
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 1320, y: 9320}
+  - <ID>k__BackingField: a6d1752a-6f6e-5472-add9-f448254f6a30
+    <Name>k__BackingField: "5"
+    <Text>k__BackingField: "就这热闹劲儿，跟过年似的。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: 576840d8-4eb1-5579-9ea1-56f3065aee95
+    <GroupID>k__BackingField: 5557ea54-f24d-50da-a5d6-3e5e255756b1
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 0
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_me_happy]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 1760, y: 9320}
+  - <ID>k__BackingField: 576840d8-4eb1-5579-9ea1-56f3065aee95
+    <Name>k__BackingField: "6"
+    <Text>k__BackingField: "那可说好了，真过年的时候，还来你家！"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField:
+    <GroupID>k__BackingField: 5557ea54-f24d-50da-a5d6-3e5e255756b1
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 4
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[xiong_dashan_happy]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 2200, y: 9320}
+  - <ID>k__BackingField: 39e1b4d2-adf5-532a-8efc-a1220cf91164
+    <Name>k__BackingField: "1"
+    <Text>k__BackingField: "新年头一天，门口传来三声熟悉的敲门声。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: 4b7d0523-9541-5f4a-9cff-88033dc0be71
+    <GroupID>k__BackingField: 636ceaa2-a217-5cd8-8560-5e4b274487ed
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 5
+    <SpeakerExpressionPath>k__BackingField:
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 0, y: 10210}
+  - <ID>k__BackingField: 4b7d0523-9541-5f4a-9cff-88033dc0be71
+    <Name>k__BackingField: "2"
+    <Text>k__BackingField: "没漏水！我来问问，今年还缺不缺包饺子的人？"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: 888ef395-e1d0-5f7c-b7c1-c5adcdd91162
+    <GroupID>k__BackingField: 636ceaa2-a217-5cd8-8560-5e4b274487ed
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 4
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[xiong_dashan_happy]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 440, y: 10210}
+  - <ID>k__BackingField: 888ef395-e1d0-5f7c-b7c1-c5adcdd91162
+    <Name>k__BackingField: "3"
+    <Text>k__BackingField: "缺！上次我的兔子耳朵掉了，这回熊叔叔教我捏牢点！"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField:
+    <GroupID>k__BackingField: 636ceaa2-a217-5cd8-8560-5e4b274487ed
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 2
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_daughter_happy]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 880, y: 10210}
+  - <ID>k__BackingField: a2b57ed8-e294-558b-a625-8a0d84e0f62b
+    <Name>k__BackingField: "1"
+    <Text>k__BackingField: "第一个饺子谁包的？怎么一头大一头小呀。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: 3d8c1146-2ae7-54e6-a9e6-c45115b7c554
+    <GroupID>k__BackingField: 32185758-3893-59dd-8fdf-bd0dccb3933c
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 6
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[hu_xiaoman_happy]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 0, y: 11100}
+  - <ID>k__BackingField: 3d8c1146-2ae7-54e6-a9e6-c45115b7c554
+    <Name>k__BackingField: "2"
+    <Text>k__BackingField: "我包的。它这个造型，有个特别好的寓意。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: e841345a-95a9-523c-97db-eae085bdc40c
+    <GroupID>k__BackingField: 32185758-3893-59dd-8fdf-bd0dccb3933c
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 0
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_me_shy]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 440, y: 11100}
+  - <ID>k__BackingField: e841345a-95a9-523c-97db-eae085bdc40c
+    <Name>k__BackingField: "3"
+    <Text>k__BackingField: "说来听听？"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: 712eaa98-91a0-5c21-99e6-f9570737dfe8
+    <GroupID>k__BackingField: 32185758-3893-59dd-8fdf-bd0dccb3933c
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 1
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_girlfriend_doubt]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 880, y: 11100}
+  - <ID>k__BackingField: 712eaa98-91a0-5c21-99e6-f9570737dfe8
+    <Name>k__BackingField: "4"
+    <Text>k__BackingField: "一头装去年的好事，一头给今年腾点地方。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField: ad1d4299-4f2b-5aba-a975-98a86a0a4e44
+    <GroupID>k__BackingField: 32185758-3893-59dd-8fdf-bd0dccb3933c
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 0
+    <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_me_happy]
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 1320, y: 11100}
+  - <ID>k__BackingField: ad1d4299-4f2b-5aba-a975-98a86a0a4e44
+    <Name>k__BackingField: "5"
+    <Text>k__BackingField: "窗外响起鞭炮。桌上的饺子没一个长得一样，筷子却同时伸进了锅里。"
+    <Choices>k__BackingField:
+    - <Text>k__BackingField: "Next Dialogue"
+      <NodeID>k__BackingField:
+    <GroupID>k__BackingField: 32185758-3893-59dd-8fdf-bd0dccb3933c
+    <DialogueType>k__BackingField: 0
+    <Speaker>k__BackingField: 5
+    <SpeakerExpressionPath>k__BackingField:
+    <BindSelectTarget>k__BackingField: 0
+    <SelectTargetIndex>k__BackingField: 0
+    <Reward>k__BackingField:
+    <Position>k__BackingField: {x: 1760, y: 11100}
+  <OldGroupNames>k__BackingField:
+  - "13000_厨房里下小雨"
+  - "13001_三张报修单"
+  - "13002_楼上也有一把伞"
+  - "13003_盆底的小字"
+  - "13004_这回水找着家了"
+  - "13005_饺子开会"
+  - "13005_尾声"
+  - "13006_门后那条围裙"
+  - "13006_尾声"
+  - "13007_今年还来吗"
+  - "13007_尾声"
+  <OldUngroupedNodeNames>k__BackingField: []
+  <OldGroupedNodeNames>k__BackingField:
+    list:
+    - Key: "13000_厨房里下小雨"
+      Value:
+      - "1"
+      - "2"
+      - "3"
+      - "4"
+      - "5"
+      - "6"
+      - "7"
+      - "8"
+      - "9"
+      - "10"
+      - "11"
+      - "12"
+    - Key: "13001_三张报修单"
+      Value:
+      - "1"
+      - "2"
+      - "3"
+      - "4"
+      - "5"
+      - "6"
+      - "7"
+    - Key: "13002_楼上也有一把伞"
+      Value:
+      - "1"
+      - "2"
+      - "3"
+      - "4"
+    - Key: "13003_盆底的小字"
+      Value:
+      - "1"
+      - "2"
+      - "3"
+      - "4"
+    - Key: "13004_这回水找着家了"
+      Value:
+      - "1"
+      - "2"
+      - "3"
+      - "4"
+      - "5"
+      - "6"
+      - "7"
+      - "8"
+    - Key: "13005_饺子开会"
+      Value:
+      - "1"
+      - "2"
+      - "3"
+    - Key: "13005_尾声"
+      Value:
+      - "1"
+      - "2"
+      - "3"
+      - "4"
+    - Key: "13006_门后那条围裙"
+      Value:
+      - "1"
+      - "2"
+      - "3"
+      - "4"
+    - Key: "13006_尾声"
+      Value:
+      - "1"
+      - "2"
+      - "3"
+      - "4"
+      - "5"
+      - "6"
+    - Key: "13007_今年还来吗"
+      Value:
+      - "1"
+      - "2"
+      - "3"
+    - Key: "13007_尾声"
+      Value:
+      - "1"
+      - "2"
+      - "3"
+      - "4"
+      - "5"

@@ -155,7 +155,7 @@ public class HomeItemDetail : UIBasePanel
             !playerInfoManager.TryConsumeItem(FurnitureDiscountCouponItemId, couponsToUse))
         {
             CommonTipView.Show("家具折扣券不足，购买已取消");
-            playerInfoManager.AddSimulationCoins(purchaseCost);
+            playerInfoManager.RefundSimulationCoins(purchaseCost);
             return;
         }
 

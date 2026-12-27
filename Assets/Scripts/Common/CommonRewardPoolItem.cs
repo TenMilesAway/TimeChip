@@ -48,13 +48,21 @@ public class CommonRewardPoolItem : MonoBehaviour
             _txtProb.gameObject.SetActive(!isGrandPrize);
             if (!isGrandPrize)
             {
+                // 同时给「珍藏 100%」和连线状态留足一格的宽度。
+                _txtProb.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 100f);
+                _txtProb.resizeTextForBestFit = true;
+                _txtProb.resizeTextMinSize = 11;
+                _txtProb.resizeTextMaxSize = 14;
                 _txtProb.text = probabilityText;
             }
         }
 
         _imgIcon.sprite = icon;
         _imgIcon.SetNativeSize();
-        _imgIcon.rectTransform.localScale = Vector3.one * iconScale;
+        Vector2 size = _imgIcon.rectTransform.rect.size;
+        float bound = Mathf.Max(size.x, size.y);
+        _imgIcon.rectTransform.localScale = Vector3.one *
+            (bound > 0 ? Mathf.Min(iconScale, 72f / bound) : iconScale);
 
         cfg.Tables tables = DataTableMananger.GetInstance().Tables;
         _btnDetail.interactable = tables.ItemTable.GetOrDefault(itemId) != null ||

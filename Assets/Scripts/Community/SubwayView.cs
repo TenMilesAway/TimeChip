@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 public class SubwayView : UIBasePanel
 {
-    private const int FishLocationId = 2;
+    internal const int FishLocationId = 2;
     private const int PortLocationId = 3;
     private const string FishingUnlockEffectType = "UnlockFishing";
     private const string PortUnlockEffectType = "UnlockPort";
@@ -78,7 +78,7 @@ public class SubwayView : UIBasePanel
         base.InitHandle(param);
         if (_isUiReady)
         {
-            InitializeLocations();
+            InitializeLocations(param?.data is int id ? id : 0);
         }
     }
 
@@ -124,7 +124,7 @@ public class SubwayView : UIBasePanel
         return GlobalDefine.SubwayView;
     }
 
-    private void InitializeLocations()
+    private void InitializeLocations(int stationId)
     {
         _locations.Clear();
         IReadOnlyList<cfg.Subway> configurations = DataTableMananger.GetInstance()
@@ -158,7 +158,9 @@ public class SubwayView : UIBasePanel
                 SelectLocation);
         }
 
-        SelectLocation(_locations.Count > 0 ? _locations[0] : null);
+        // 支线只代选目的地，解锁、车费和出发确认仍走原地铁流程。
+        var requested = _locations.Find(location => location.Id == stationId);
+        SelectLocation(requested ?? (_locations.Count > 0 ? _locations[0] : null));
     }
 
     private void RefreshLocationStates(PlayerInfoManager playerInfoManager = null)

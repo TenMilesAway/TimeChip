@@ -2,13 +2,10 @@
 public static class KitchenDishFreshnessRules
 {
     public const int StaleDishItemId = 7010;
-    public const float SpoilDelaySeconds = 10f;
-
-    private const int HearthDishIdMin = 7000;
-    private const int HearthDishIdMax = 7009;
+    public const float SpoilDelaySeconds = 15f;
 
     public static bool CanSpoilOnHearth(int itemId)
     {
-        return itemId >= HearthDishIdMin && itemId <= HearthDishIdMax;
+        return KitchenProgress.IsDish(itemId);
     }
 }

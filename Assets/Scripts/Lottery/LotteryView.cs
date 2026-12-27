@@ -5,6 +5,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
+using static SpecialLottery;
 
 public readonly struct ContainerLotteryOffer
 {
@@ -42,7 +43,6 @@ public class LotteryView : UIBasePanel
     [SerializeField] private Button _btnCloseChangeLottery; // 关闭切换抽奖类型界面按钮
     [SerializeField] private Button _btnViewRewardPool;     // 查看奖池
 
-
     [Header("普通抽奖")]
     [FormerlySerializedAs("lotteryBox")]
     [SerializeField] private RectTransform _lotteryBox;     // 抽奖盒子
@@ -72,6 +72,18 @@ public class LotteryView : UIBasePanel
     [SerializeField] private Button _cardButton;            // 抽奖按钮
     [SerializeField] private Text _cardCoinTest;            // 剩余星阵币文本
 
+    [Header("特殊奖池进度")]
+    [SerializeField] private Text _wheelPreview;
+    [SerializeField] private Text _wheelProgress;
+    [SerializeField] private Text _boxTip;
+    [SerializeField] private Text _boxProgress;
+    [SerializeField] private Text _boxHint;
+    [SerializeField] private Text _starHint;
+    [SerializeField] private Text _starProgress;
+    [SerializeField] private Text _starAction;
+    [SerializeField] private Text _modeHint;
+    [SerializeField] private Text _starModeHint;
+
     private Vector3 _lotteryBoxScale;                       // 奖池盒子缩放
     private Vector3 _lotteryButtonScale;                    // 抽奖按钮缩放
     private Vector3 _mysButtonScale;                        // 转盘按钮缩放
@@ -87,14 +99,15 @@ public class LotteryView : UIBasePanel
     private int _pendingGrandPrizeSplitLotteryPoolId;       // 待展示奖励的大奖拆分奖池 ID（0 表示不拆分）
     private int? _pendingSimulationCoinDisplayStart;        // 待展示奖励的模拟币动画起始数量
     private readonly List<CommonRewardItemData> _mysteryWheelRewards =
-        new List<CommonRewardItemData>(MysteryWheelRewardCount);
+        new List<CommonRewardItemData>(WheelSize);
     private readonly List<CommonRewardItemData> _boxRewards =
-        new List<CommonRewardItemData>(BoxRewardCount);
+        new List<CommonRewardItemData>(BoxCount);
     private int _selectedBoxIndex = -1;
+    private int _selectedCardIndex = -1;
+    private List<CommonRewardItemData> _wheelGold;
+    private List<CommonRewardItemData> _boxTreasures;
+    private bool _pendingSpecialPrize;
     private static bool presentingRewardPanel;
-
-    private const int FirstScratchTicketItemId = 8001;
-    private const int LastScratchTicketItemId = 8005;
 
     private const int LotteryPoolId = 1;                    // 奖池 ID
     private const string NormalLotteryGrandPrizeProbabilityId = "Lottery.Normal.GrandPrize";
@@ -104,11 +117,6 @@ public class LotteryView : UIBasePanel
     private const int BoxCoinItemId = BasePropertyId.BoxCoin; // 秘匣币道具 ID
     private const int FiveDrawCount = 5;                    // 五连抽次数
     private const float LotteryDuration = 1f;               // 奖池抽奖间隔
-    private const int MysteryWheelRewardCount = 12;         // 转盘奖品数量
-    private const int BoxRewardCount = 6;                   // 秘匣盒子数量
-    private const int CardLotteryItemCount = 16;            // 星阵卡牌数量
-    private const int CardLotteryAdditionRewardCount = 8;   // 星阵附加奖励数量
-    private const int CardLotteryLineLength = 4;            // 星阵每行、每列卡牌数量
     private const int MysteryWheelMinimumSteps = 24;        // 至少转两圈
     private const float MysteryWheelSlowInterval = 0.16f;   // 转盘最慢间隔
     private const float MysteryWheelFastInterval = 0.035f;  // 转盘最快间隔
@@ -121,8 +129,8 @@ public class LotteryView : UIBasePanel
     private const float MysIconIdleHalfCycleDuration = 1.75f;   // 转盘中心图标呼吸半周期
     private const float LotteryRevealDuration = 0.38f;      // 开箱揭晓演出时长
     private const float MysteryWheelRevealDuration = 0.38f; // 转盘结果揭晓时长
-    private const float BoxRevealDuration = 0.52f;          // 秘匣结果揭晓时长
-    private const float CardRevealDuration = 0.36f;         // 星阵翻牌时长
+    private const float BoxRevealDuration = 0.85f;          // 秘匣结果揭晓时长
+    private const float CardRevealDuration = 0.48f;         // 星阵翻牌时长
 
     protected override void InitHandle(OpenUIParam param)
     {
@@ -199,6 +207,9 @@ public class LotteryView : UIBasePanel
     protected override void OnDestroy()
     {
         DOTween.Kill(this);
+        if (_lotteryBox != null) DOTween.Kill(_lotteryBox);
+        StopBubbleIdleAnimations();
+        StopMysIconIdleAnimations();
         CancelRewardPresentation();
 
         if (_hasRegisteredButtonListener)
@@ -303,6 +314,11 @@ public class LotteryView : UIBasePanel
             _boxLotteryItem[i].Selected += SelectBox;
         }
 
+        for (int i = 0; i < _cardLotteryItems.Length; i++)
+        {
+            int index = i;
+            _cardLotteryItems[i].Bind(() => SelectCard(index));
+        }
         _hasRegisteredButtonListener = true;
     }
 
@@ -433,6 +449,7 @@ public class LotteryView : UIBasePanel
 
     private void OpenRewardPoolPanel()
     {
+        if (_isLotteryInProgress) return;
         if (!TryCreateCurrentRewardPoolPanelData(out CommonRewardPoolPanelData panelData))
         {
             Debug.LogError("无法构建当前奖池展示数据。", this);
@@ -446,14 +463,21 @@ public class LotteryView : UIBasePanel
 
     private bool TryCreateCurrentRewardPoolPanelData(out CommonRewardPoolPanelData panelData)
     {
-        panelData = null;
-        LotteryMode lotteryMode = GetActiveLotteryMode();
-        int lotteryPoolId = GetLotteryPoolIdForMode(lotteryMode);
-        bool applyGrow2TalentWeights = lotteryMode != LotteryMode.Box;
-        return TryCreateWeightedRewardPoolPanelData(
-            lotteryPoolId,
-            applyGrow2TalentWeights,
-            out panelData);
+        switch (GetActiveLotteryMode())
+        {
+            case LotteryMode.MysteryWheel:
+                panelData = WheelPreview();
+                break;
+            case LotteryMode.Box:
+                panelData = BoxPreview();
+                break;
+            case LotteryMode.Card:
+                panelData = CardPreview();
+                break;
+            default:
+                return TryCreateWeightedRewardPoolPanelData(LotteryPoolId, true, out panelData);
+        }
+        return panelData != null && panelData.Entries.Count > 0;
     }
 
     public static bool TryCreateWeightedRewardPoolPanelData(
@@ -471,6 +495,7 @@ public class LotteryView : UIBasePanel
         }
 
         List<LotteryReward> rewards = ParseRewards(lotteryConfig.Rewards);
+        rewards.RemoveAll(item => !IsUnlockedCurrency(item.ItemId));
         if (rewards.Count == 0)
         {
             return false;
@@ -564,21 +589,6 @@ public class LotteryView : UIBasePanel
         }
     }
 
-    private static int GetLotteryPoolIdForMode(LotteryMode lotteryMode)
-    {
-        switch (lotteryMode)
-        {
-            case LotteryMode.MysteryWheel:
-                return MysteryWheelPoolId;
-            case LotteryMode.Box:
-                return BoxLotteryPoolId;
-            case LotteryMode.Card:
-                return CardLotteryPoolId;
-            default:
-                return LotteryPoolId;
-        }
-    }
-
     private LotteryMode GetActiveLotteryMode()
     {
         if (_box.activeSelf)
@@ -607,7 +617,8 @@ public class LotteryView : UIBasePanel
 
         if (!IsLotteryModeUnlocked(lotteryMode))
         {
-            CommonTipView.Show("提升小屋满意度可解锁该高级抽奖");
+            CommonTipView.Show(lotteryMode == LotteryMode.MysteryWheel
+                ? "获得转盘币后解锁" : "去河边钓鱼，获得对应的抽奖币后解锁");
             return;
         }
 
@@ -627,7 +638,6 @@ public class LotteryView : UIBasePanel
             RefreshMysteryWheelRewards();
             PlayIdleAnimationsForActiveMode();
         }
-
         else if (lotteryMode == LotteryMode.Box)
         {
             RefreshBoxLotteryRewards();
@@ -648,6 +658,23 @@ public class LotteryView : UIBasePanel
         _btnChangeMys.interactable = IsLotteryModeUnlocked(LotteryMode.MysteryWheel);
         _btnChangeBox.interactable = IsLotteryModeUnlocked(LotteryMode.Box);
         _btnChangeCard.interactable = IsLotteryModeUnlocked(LotteryMode.Card);
+        PlayerInfoManager player = PlayerInfoManager.GetInstance();
+        int caught = player.FishCatchCount;
+        if (_btnChangeBox.interactable)
+        {
+            string wheel = _btnChangeMys.interactable ? $"转盘币 {player.WheelCoins} 枚" : "礼盒可得转盘币";
+            _modeHint.text = $"{wheel}    秘匣币 {player.BoxCoins} 枚（再钓 {FishUntilBox(caught)} 条 +1）";
+        }
+        else
+        {
+            _modeHint.text = _btnChangeMys.interactable
+                ? $"转盘币 {player.WheelCoins} 枚    每月轮换两格金奖" : "从时光礼盒获得转盘币，解锁神秘转盘";
+        }
+
+        _starModeHint.text = _btnChangeCard.interactable
+            ? $"已点亮 {player.OpenedCardCount}/{CardCount} 格    星阵币 {player.CardCoins} 枚（再钓 {FishUntilStar(caught)} 条 +1）"
+            : caught == 0 ? "钓到首条鱼得秘匣币，第 10 条得星阵币" :
+                $"再钓 {FishUntilStar(caught)} 条鱼可获得星阵币";
     }
 
     private static bool IsLotteryModeUnlocked(LotteryMode lotteryMode)
@@ -666,9 +693,26 @@ public class LotteryView : UIBasePanel
         }
     }
 
-    private static bool IsScratchTicket(int itemId)
+    private static bool ShouldExcludeScratchTicketsFromDraw()
     {
-        return itemId >= FirstScratchTicketItemId && itemId <= LastScratchTicketItemId;
+        PlayerInfoManager playerInfo = PlayerInfoManager.GetInstance();
+        return playerInfo != null && playerInfo.IsFirstTurn;
+    }
+
+    private static void RemoveScratchTicketRewards(List<LotteryReward> rewards)
+    {
+        if (rewards == null)
+        {
+            return;
+        }
+
+        for (int i = rewards.Count - 1; i >= 0; i--)
+        {
+            if (IsScratchTicket(rewards[i].ItemId))
+            {
+                rewards.RemoveAt(i);
+            }
+        }
     }
 
     private static int? ApplyReward(CommonRewardItemData reward)
@@ -784,90 +828,115 @@ public class LotteryView : UIBasePanel
 
     private void RefreshBoxLotteryRewards()
     {
-        if (_boxLotteryItem == null || _boxLotteryItem.Length != BoxRewardCount)
+        _boxButton.interactable = false;
+        cfg.Lottery config = DataTableMananger.GetInstance().Tables.LotteryTable.GetOrDefault(BoxLotteryPoolId);
+        if (_boxLotteryItem == null || _boxLotteryItem.Length != BoxCount ||
+            !TryGetFeatured(config, out _boxTreasures))
         {
-            Debug.LogError($"时光秘匣必须配置 {BoxRewardCount} 个盒子。", this);
-            _boxButton.interactable = false;
+            Debug.LogError("时光秘匣需要六个盒子及有效的珍藏奖励", this);
             return;
         }
 
-        if (!TryDrawUniqueRewards(BoxLotteryPoolId, BoxRewardCount, out List<CommonRewardItemData> rewards))
+        PlayerInfoManager player = PlayerInfoManager.GetInstance();
+        List<CommonRewardItemData> board = player.GetBoxLotteryRewards();
+        if (!IsBoardValid(board, _boxTreasures, BoxCount, 1) ||
+            player.IsBoxOpen(board.FindIndex(p => Matches(_boxTreasures, p))))
         {
-            Debug.LogError($"时光秘匣可用奖励少于 {BoxRewardCount} 个。", this);
-            _boxButton.interactable = false;
-            return;
+            if (!TryBuildBoard(config, _boxTreasures, BoxCount, 1,
+                $"Lottery.Box.{player.BoxLotteryRound}", applyLuck: true, out board))
+            {
+                Debug.LogError("时光秘匣可用奖品不足", this);
+                return;
+            }
+            player.SetBoxLotteryRewards(board);
         }
 
         _boxRewards.Clear();
-        _boxRewards.AddRange(rewards);
-        ResetBoxSelection();
+        _boxRewards.AddRange(board);
+        _selectedBoxIndex = -1;
+        int remaining = 0;
+        for (int i = 0; i < BoxCount; i++)
+        {
+            if (player.IsBoxOpen(i))
+            {
+                _boxLotteryItem[i].ShowOpened(board[i]);
+            }
+            else
+            {
+                _boxLotteryItem[i].ResetPresentation();
+                remaining++;
+            }
+        }
+
+        CommonRewardItemData treasure = board.Find(p => Matches(_boxTreasures, p));
+        _boxTip.text = $"本轮珍藏   <color=#B54A13>{LotteryPresentation.Name(treasure)}</color>";
+        _boxProgress.text = $"第 {player.BoxLotteryRound + 1} 轮     剩余 {remaining} 匣     珍藏概率 " +
+            $"<color=#AB4814>{100f / remaining:0.##}%</color>";
+        _boxHint.text = remaining == 1 ? "最后一匣，必得珍藏！" : "任选一匣，找到珍藏后换新一轮";
+    }
+
+    private CommonRewardPoolPanelData BoxPreview()
+    {
+        // 只展示本轮剩余奖品，不按盒子位置泄露结果。
+        var remaining = new List<CommonRewardItemData>();
+        for (int i = 0; i < _boxRewards.Count; i++)
+        {
+            if (!PlayerInfoManager.GetInstance().IsBoxOpen(i)) remaining.Add(_boxRewards[i]);
+        }
+
+        remaining.Sort((a, b) => a.itemId.CompareTo(b.itemId));
+        var entries = new List<CommonRewardPoolEntry>();
+        foreach (CommonRewardItemData item in remaining)
+        {
+            double probability = 100.0 / remaining.Count;
+            bool treasure = Matches(_boxTreasures, item);
+            var entry = new CommonRewardPoolEntry(item.itemId, item.itemCount, probability,
+                label: treasure ? $"珍藏 {probability:F2}%" : null);
+            if (treasure) entries.Insert(0, entry);
+            else entries.Add(entry);
+        }
+        return new CommonRewardPoolPanelData("剩余秘匣", entries);
     }
 
     private void SelectBox(BoxLotteryItem selectedBox)
     {
-        if (_isLotteryInProgress || _boxRewards.Count != BoxRewardCount)
+        if (_isLotteryInProgress || _boxRewards.Count != BoxCount) return;
+        int index = Array.IndexOf(_boxLotteryItem, selectedBox);
+        if (index < 0 || PlayerInfoManager.GetInstance().IsBoxOpen(index)) return;
+        _selectedBoxIndex = index;
+        for (int i = 0; i < BoxCount; i++)
         {
-            return;
+            _boxLotteryItem[i].SetSelected(i == index);
         }
 
-        for (int i = 0; i < _boxLotteryItem.Length; i++)
-        {
-            bool selected = _boxLotteryItem[i] == selectedBox;
-            _boxLotteryItem[i].SetSelected(selected);
-            if (selected)
-            {
-                _selectedBoxIndex = i;
-            }
-        }
-
+        _boxHint.text = $"已选第 {index + 1} 匣，开启前可以重新选择";
         _boxButton.interactable = true;
-        UiButtonAudio.PlayClick();
     }
 
     private void StartBoxLottery()
     {
         UiButtonAudio.PlayClick();
-        if (_isLotteryInProgress || _selectedBoxIndex < 0 ||
-            _selectedBoxIndex >= _boxRewards.Count)
-        {
-            return;
-        }
-
-        if (!TrySpendLotteryCost(BoxLotteryPoolId))
-        {
-            return;
-        }
-
-        CommonRewardItemData reward = _boxRewards[_selectedBoxIndex];
-        presentingRewardPanel = true;
-        int? simulationCoinDisplayStart = ApplyReward(reward);
-        presentingRewardPanel = false;
-        PreserveSimulationCoinDisplay(simulationCoinDisplayStart);
-        ScheduleRewardPresentation(
-            new List<CommonRewardItemData> { reward },
-            BoxRevealDuration + 0.01f,
-            simulationCoinDisplayStart);
+        PlayerInfoManager player = PlayerInfoManager.GetInstance();
+        int index = _selectedBoxIndex;
+        if (!_box.activeInHierarchy || _isLotteryInProgress || index < 0 || index >= _boxRewards.Count ||
+            player.IsBoxOpen(index) || !TrySpendLotteryCost(BoxLotteryPoolId)) return;
 
         _isLotteryInProgress = true;
         _boxButton.interactable = false;
-
-        _boxLotteryItem[_selectedBoxIndex].PlayDrawAnimation();
+        CommonRewardItemData reward = _boxRewards[index];
+        bool treasure = Matches(_boxTreasures, reward);
+        player.OpenBox(index, treasure);
+        SettleSpecialDraw(new List<CommonRewardItemData> { reward }, treasure);
         GameManager.Audio.Vibrate();
-
-        DOVirtual.DelayedCall(BoxRevealDuration, CompleteBoxLottery)
-            .SetUpdate(true)
-            .SetTarget(this);
-    }
-
-    private void CompleteBoxLottery()
-    {
-        if (!_isLotteryInProgress)
+        _boxLotteryItem[index].PlayDrawAnimation(reward);
+        DOVirtual.DelayedCall(BoxRevealDuration, () =>
         {
-            return;
-        }
-
-        _isLotteryInProgress = false;
-        RefreshBoxLotteryRewards();
+            if (!_isLotteryInProgress) return;
+            _isLotteryInProgress = false;
+            RefreshBoxLotteryRewards();
+            if (treasure) _boxHint.text = "珍藏已到手，新一轮秘匣已就位";
+            PresentPendingRewards();
+        }).SetUpdate(true).SetTarget(this);
     }
 
     private void ResetBoxSelection()
@@ -883,7 +952,6 @@ public class LotteryView : UIBasePanel
             if (_boxLotteryItem[i] != null)
             {
                 _boxLotteryItem[i].ResetPresentation();
-                _boxLotteryItem[i].SetInteractable(true);
             }
         }
 
@@ -894,301 +962,240 @@ public class LotteryView : UIBasePanel
     }
 
     private void RefreshCardLottery()
+    {
+        _cardButton.interactable = false;
+        _selectedCardIndex = -1;
+        PlayerInfoManager player = PlayerInfoManager.GetInstance();
+        if (_cardLotteryItems.Length != CardCount || _cardLotteryRightAdditionItems.Length != Side ||
+            _cardLotteryBottomAdditionItems.Length != Side)
         {
-            if (_cardLotteryItems == null || _cardLotteryItems.Length != CardLotteryItemCount ||
-                _cardLotteryRightAdditionItems == null ||
-                _cardLotteryRightAdditionItems.Length != CardLotteryLineLength ||
-                _cardLotteryBottomAdditionItems == null ||
-                _cardLotteryBottomAdditionItems.Length != CardLotteryLineLength)
+            Debug.LogError("时光星阵需要十六张卡和八个连线奖", this);
+            return;
+        }
+
+        if (!player.HasCardLotteryAdditionRewards(LineCount))
+        {
+            cfg.Lottery config = DataTableMananger.GetInstance().Tables.LotteryTable.GetOrDefault(CardLotteryPoolId);
+            if (!TryGetFeatured(config, out List<CommonRewardItemData> lines) || lines.Count != LineCount)
             {
-                Debug.LogError("时光星阵卡牌或附加奖励栏配置不完整", this);
-                _cardButton.interactable = false;
+                Debug.LogError("时光星阵连线奖配置无效", this);
                 return;
             }
 
-            if (!TryLoadCardLotteryAdditionRewards())
+            Shuffle(lines, "Lottery.Card.Lines");
+            player.SetCardLotteryAdditionRewards(lines);
+            Launcher.Instance?.SaveCurrentGame();
+        }
+
+        for (int i = 0; i < CardCount; i++)
+        {
+            if (player.TryGetCardLotteryItemAt(i, out int itemId, out int amount))
             {
-                _cardButton.interactable = false;
+                _cardLotteryItems[i].SetOpened(new CommonRewardItemData { itemId = itemId, itemCount = amount });
+            }
+            else _cardLotteryItems[i].SetUnopened();
+        }
+
+        for (int i = 0; i < LineCount; i++)
+        {
+            if (!player.TryGetCardLotteryAdditionRewardAt(i, out int id, out int amount) ||
+                !HasRewardPresentation(id))
+            {
+                Debug.LogError($"星阵第 {i + 1} 个连线奖无效", this);
                 return;
             }
 
-            PlayerInfoManager playerInfoManager = PlayerInfoManager.GetInstance();
-            for (int i = 0; i < _cardLotteryItems.Length; i++)
-            {
-                if (_cardLotteryItems[i] == null)
-                {
-                    Debug.LogError($"时光星阵第 {i + 1} 张卡牌未配置", this);
-                    _cardButton.interactable = false;
-                    return;
-                }
+            GetLineItem(i).SetData(new CommonRewardItemData { itemId = id, itemCount = amount },
+                player.HasClaimedCardLotteryAdditionReward(i));
+        }
 
-                if (playerInfoManager.TryGetCardLotteryItemAt(i, out int itemId, out int amount))
+        // 兼容更新前已点亮全盘的存档。
+        if (player.OpenedCardCount == CardCount &&
+            GlobalInfoManager.GetInstance().TryCompleteStarAchievement() > 0)
+        {
+            Launcher.Instance?.SaveCurrentGame();
+        }
+
+        RefreshStarStatus();
+    }
+
+    private CardLotteryAdditionItem GetLineItem(int line)
+    {
+        return line < Side ? _cardLotteryRightAdditionItems[line] : _cardLotteryBottomAdditionItems[line - Side];
+    }
+
+    private void SelectCard(int index)
+    {
+        if (_isLotteryInProgress ||
+            PlayerInfoManager.GetInstance().TryGetCardLotteryItemAt(index, out _, out _)) return;
+
+        _selectedCardIndex = _selectedCardIndex == index ? -1 : index;
+        RefreshStarStatus();
+    }
+
+    private void RefreshStarStatus()
+    {
+        PlayerInfoManager player = PlayerInfoManager.GetInstance();
+        bool full = player.OpenedCardCount == CardCount;
+        bool selected = _selectedCardIndex >= 0;
+        for (int i = 0; i < CardCount; i++)
+        {
+            _cardLotteryItems[i].SetSelected(i == _selectedCardIndex);
+        }
+
+        int lines = 0;
+        int ready = 0;
+        for (int i = 0; i < LineCount; i++)
+        {
+            if (player.HasClaimedCardLotteryAdditionReward(i)) lines++;
+            bool highlighted = selected &&
+                (i == _selectedCardIndex / Side || i == Side + _selectedCardIndex % Side);
+            GetLineItem(i).SetHighlighted(highlighted);
+            if (!highlighted) continue;
+
+            int missing = 0;
+            for (int offset = 0; offset < Side; offset++)
+            {
+                if (!player.TryGetCardLotteryItemAt(CardOnLine(i, offset), out _, out _)) missing++;
+            }
+            if (missing == 1) ready++;
+        }
+
+        int points = FullBoardAchievement?.TimePoint ?? 0;
+        _starProgress.text = $"已点亮\n<size=30>{player.OpenedCardCount}/{CardCount}</size>\n连线 {lines}/{LineCount}\n" +
+            (full ? "满天星光" : $"全开 +{points} 点");
+        _starAction.text = full ? "×1 兑换秘匣币" : selected ? "×1 点亮此格" : "×1 随机点亮";
+        _starAction.fontSize = full ? 26 : 30;
+        _starHint.text = full ? "星阵已点亮，可用 1 枚星阵币兑换 2 枚秘匣币" :
+            ready == 2 ? "这一格可以同时连成两条线！" :
+            ready == 1 ? "点亮这一格，即可领取连线奖！" :
+            selected ? "已选中此格，再点一次取消" : "任选一格，横竖连线有奖，进度跨局保留";
+        _cardButton.interactable = true;
+    }
+
+    private List<LotteryReward> GetRemainingStars()
+    {
+        cfg.Lottery config = DataTableMananger.GetInstance().Tables.LotteryTable.GetOrDefault(CardLotteryPoolId);
+        return RemainingStars(config, PlayerInfoManager.GetInstance());
+    }
+
+    private CommonRewardPoolPanelData CardPreview()
+    {
+        PlayerInfoManager player = PlayerInfoManager.GetInstance();
+        var entries = new List<CommonRewardPoolEntry>();
+        if (player.OpenedCardCount < CardCount)
+        {
+            List<LotteryReward> prizes = GetRemainingStars();
+            long[] weights = GetWeights(prizes, true);
+            long total = Total(weights);
+            for (int i = 0; i < prizes.Count; i++)
+            {
+                entries.Add(new CommonRewardPoolEntry(prizes[i].ItemId, prizes[i].ItemCount,
+                    weights[i] * 100.0 / total));
+            }
+        }
+
+        for (int i = 0; i < LineCount; i++)
+        {
+            if (!player.TryGetCardLotteryAdditionRewardAt(i, out int id, out int count)) continue;
+            string line = i < Side ? $"第{i + 1}行" : $"第{i - Side + 1}列";
+            if (player.HasClaimedCardLotteryAdditionReward(i)) line += " 已领";
+            entries.Add(new CommonRewardPoolEntry(id, count, 0, label: line));
+        }
+
+        return new CommonRewardPoolPanelData("星阵与连线奖", entries);
+    }
+
+    private void StartCardLottery()
+    {
+        UiButtonAudio.PlayClick();
+        if (!_card.activeInHierarchy || _isLotteryInProgress) return;
+        PlayerInfoManager player = PlayerInfoManager.GetInstance();
+        if (player.OpenedCardCount == CardCount)
+        {
+            if (UIManager.GetInstance().HasActiveOrQueuedRewardPanel ||
+                !TrySpendLotteryCost(CardLotteryPoolId)) return;
+            SettleSpecialDraw(new List<CommonRewardItemData>
+            {
+                new CommonRewardItemData { itemId = BasePropertyId.BoxCoin, itemCount = 2 }
+            }, false);
+            PresentPendingRewards();
+            return;
+        }
+
+        int index = _selectedCardIndex;
+        if (index < 0)
+        {
+            var unopened = new List<int>();
+            for (int i = 0; i < CardCount; i++)
+            {
+                if (!player.TryGetCardLotteryItemAt(i, out _, out _)) unopened.Add(i);
+            }
+
+            index = unopened[TurnRandom.Range($"Lottery.Card.Select.{unopened.Count}", 0, unopened.Count)];
+        }
+
+        if (player.TryGetCardLotteryItemAt(index, out _, out _)) return;
+        List<LotteryReward> prizes = GetRemainingStars();
+        if (prizes.Count < CardCount - player.OpenedCardCount)
+        {
+            Debug.LogError("时光星阵剩余奖品不足", this);
+            return;
+        }
+
+        int roll = Pick(GetWeights(prizes, true), $"Lottery.Card.{player.OpenedCardCount}.{index}");
+        var prize = new CommonRewardItemData { itemId = prizes[roll].ItemId, itemCount = prizes[roll].ItemCount };
+        if (!TrySpendLotteryCost(CardLotteryPoolId)) return;
+        if (!player.TrySetCardLotteryItem(index, prize, CardCount))
+        {
+            player.AddCardCoins(1);
+            return;
+        }
+
+        _isLotteryInProgress = true;
+        _cardButton.interactable = false;
+        var rewards = new List<CommonRewardItemData> { prize };
+        var lines = new List<int>();
+        for (int line = 0; line < LineCount; line++)
+        {
+            if (!player.TryClaimCardLotteryAdditionReward(line, out int id, out int amount)) continue;
+            rewards.Add(new CommonRewardItemData { itemId = id, itemCount = amount });
+            lines.Add(line);
+        }
+
+        int points = GlobalInfoManager.GetInstance().TryCompleteStarAchievement();
+        SettleSpecialDraw(rewards, lines.Count > 0);
+        _cardLotteryItems[index].PlayRevealAnimation(prize);
+        GameManager.Audio.Vibrate();
+        Sequence reveal = DOTween.Sequence().SetUpdate(true).SetTarget(this);
+        reveal.AppendInterval(CardRevealDuration);
+        if (lines.Count > 0)
+        {
+            reveal.AppendCallback(() =>
+            {
+                _starHint.text = points > 0 ? $"达成「满天星光」  时光点数 +{points}" :
+                    lines.Count == 2 ? "双线点亮！获得两份连线奖" : "连线成功！获得额外奖励";
+                foreach (int line in lines)
                 {
-                    _cardLotteryItems[i].SetOpened(new CommonRewardItemData
+                    GetLineItem(line).SetObtained(true);
+                    for (int i = 0; i < Side; i++)
                     {
-                        itemId = itemId,
-                        itemCount = amount
-                    });
+                        _cardLotteryItems[CardOnLine(line, i)].PlayLinePulse(i);
+                    }
                 }
-                else
-                {
-                    _cardLotteryItems[i].SetUnopened();
-                }
-            }
-
-            for (int i = 0; i < CardLotteryLineLength; i++)
-            {
-                if (_cardLotteryRightAdditionItems[i] == null ||
-                    _cardLotteryBottomAdditionItems[i] == null)
-                {
-                    Debug.LogError($"时光星阵第 {i + 1} 个附加奖励栏未配置", this);
-                    _cardButton.interactable = false;
-                    return;
-                }
-
-                if (!TryGetCardLotteryAdditionReward(i, out CommonRewardItemData rightReward) ||
-                    !TryGetCardLotteryAdditionReward(
-                        CardLotteryLineLength + i,
-                        out CommonRewardItemData bottomReward))
-                {
-                    _cardButton.interactable = false;
-                    return;
-                }
-
-                _cardLotteryRightAdditionItems[i].SetData(
-                    rightReward,
-                    playerInfoManager.HasClaimedCardLotteryAdditionReward(i));
-                _cardLotteryBottomAdditionItems[i].SetData(
-                    bottomReward,
-                    playerInfoManager.HasClaimedCardLotteryAdditionReward(
-                        CardLotteryLineLength + i));
-            }
-
-            _cardButton.interactable = HasUnopenedCardLotteryItem();
+                GameManager.Audio.Vibrate();
+            });
+            reveal.AppendInterval(0.7f);
         }
-
-        private bool TryLoadCardLotteryAdditionRewards()
+        reveal.OnComplete(() =>
         {
-            PlayerInfoManager playerInfoManager = PlayerInfoManager.GetInstance();
-            if (!playerInfoManager.HasCardLotteryAdditionRewards(CardLotteryAdditionRewardCount))
-            {
-                cfg.Lottery lotteryConfig = DataTableMananger.GetInstance().Tables.LotteryTable
-                    .GetOrDefault(CardLotteryPoolId);
-                if (lotteryConfig == null ||
-                    !TryParseAdditionRewards(
-                        lotteryConfig.AdditionRewards,
-                        out List<CommonRewardItemData> additionRewards) ||
-                    additionRewards.Count != CardLotteryAdditionRewardCount)
-                {
-                    Debug.LogError($"时光星阵附加奖励配置无效: [{CardLotteryPoolId}]", this);
-                    return false;
-                }
-
-                ShuffleCardLotteryAdditionRewards(additionRewards);
-                playerInfoManager.SetCardLotteryAdditionRewards(additionRewards);
-            }
-
-            return true;
-        }
-
-        private static void ShuffleCardLotteryAdditionRewards(List<CommonRewardItemData> rewards)
-        {
-            for (int i = rewards.Count - 1; i > 0; i--)
-            {
-                int randomIndex = TurnRandom.Range(
-                    $"Lottery.Card.AdditionShuffle.{i}",
-                    0,
-                    i + 1);
-                CommonRewardItemData temporaryReward = rewards[i];
-                rewards[i] = rewards[randomIndex];
-                rewards[randomIndex] = temporaryReward;
-            }
-        }
-
-        private bool TryGetCardLotteryAdditionReward(
-            int index,
-            out CommonRewardItemData reward)
-        {
-            reward = null;
-            if (!PlayerInfoManager.GetInstance().TryGetCardLotteryAdditionRewardAt(
-                    index,
-                    out int itemId,
-                    out int amount))
-            {
-                Debug.LogError($"时光星阵附加奖励不存在: [{index}]", this);
-                return false;
-            }
-
-            reward = new CommonRewardItemData { itemId = itemId, itemCount = amount };
-            return true;
-        }
-
-        private void StartCardLottery()
-        {
-            UiButtonAudio.PlayClick();
-            if (_isLotteryInProgress || !TryGetRandomUnopenedCardIndex(out int cardIndex))
-            {
-                return;
-            }
-
-            if (!TryDrawReward(
-                    CardLotteryPoolId,
-                    $"Lottery.Card.{cardIndex}",
-                    out CommonRewardItemData cardReward))
-            {
-                Debug.LogError($"时光星阵奖励配置无效: [{CardLotteryPoolId}]", this);
-                return;
-            }
-
-            if (!TrySpendLotteryCost(CardLotteryPoolId) ||
-                !PlayerInfoManager.GetInstance().TrySetCardLotteryItem(
-                    cardIndex,
-                    cardReward,
-                    CardLotteryItemCount))
-            {
-                return;
-            }
-
-            List<CommonRewardItemData> rewards = new List<CommonRewardItemData> { cardReward };
-            rewards.AddRange(ClaimCompletedCardLotteryAdditionRewards());
-            presentingRewardPanel = true;
-            int? simulationCoinDisplayStart = ApplyRewards(rewards);
-            presentingRewardPanel = false;
-            PreserveSimulationCoinDisplay(simulationCoinDisplayStart);
-            ScheduleRewardPresentation(
-                rewards,
-                CardRevealDuration + 0.01f,
-                simulationCoinDisplayStart);
-
-            _isLotteryInProgress = true;
-            _cardButton.interactable = false;
-            _cardLotteryItems[cardIndex].PlayRevealAnimation(cardReward);
-            GameManager.Audio.Vibrate();
-
-            DOVirtual.DelayedCall(CardRevealDuration, CompleteCardLottery)
-                .SetUpdate(true)
-                .SetTarget(this);
-        }
-
-        private bool TryGetRandomUnopenedCardIndex(out int cardIndex)
-        {
-            List<int> unopenedIndices = new List<int>();
-            PlayerInfoManager playerInfoManager = PlayerInfoManager.GetInstance();
-            for (int i = 0; i < CardLotteryItemCount; i++)
-            {
-                if (!playerInfoManager.TryGetCardLotteryItemAt(i, out _, out _))
-                {
-                    unopenedIndices.Add(i);
-                }
-            }
-
-            if (unopenedIndices.Count == 0)
-            {
-                cardIndex = -1;
-                return false;
-            }
-
-            cardIndex = unopenedIndices[TurnRandom.Range(
-                $"Lottery.Card.Select.{unopenedIndices.Count}",
-                0,
-                unopenedIndices.Count)];
-            return true;
-        }
-
-        private List<CommonRewardItemData> ClaimCompletedCardLotteryAdditionRewards()
-        {
-            List<CommonRewardItemData> claimedRewards = new List<CommonRewardItemData>();
-            for (int row = 0; row < CardLotteryLineLength; row++)
-            {
-                if (IsCardLotteryLineComplete(row, true))
-                {
-                    TryClaimCardLotteryAdditionReward(row, claimedRewards);
-                }
-            }
-
-            for (int column = 0; column < CardLotteryLineLength; column++)
-            {
-                if (IsCardLotteryLineComplete(column, false))
-                {
-                    TryClaimCardLotteryAdditionReward(
-                        CardLotteryLineLength + column,
-                        claimedRewards);
-                }
-            }
-
-            return claimedRewards;
-        }
-
-        private bool IsCardLotteryLineComplete(int lineIndex, bool isRow)
-        {
-            PlayerInfoManager playerInfoManager = PlayerInfoManager.GetInstance();
-            for (int offset = 0; offset < CardLotteryLineLength; offset++)
-            {
-                int cardIndex = isRow
-                    ? lineIndex * CardLotteryLineLength + offset
-                    : offset * CardLotteryLineLength + lineIndex;
-                if (!playerInfoManager.TryGetCardLotteryItemAt(cardIndex, out _, out _))
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        private void TryClaimCardLotteryAdditionReward(
-            int additionIndex,
-            List<CommonRewardItemData> claimedRewards)
-        {
-            if (PlayerInfoManager.GetInstance().TryClaimCardLotteryAdditionReward(
-                    additionIndex,
-                    out int itemId,
-                    out int amount))
-            {
-                SetCardLotteryAdditionObtained(additionIndex);
-                claimedRewards.Add(new CommonRewardItemData
-                {
-                    itemId = itemId,
-                    itemCount = amount
-                });
-            }
-        }
-
-        private void SetCardLotteryAdditionObtained(int additionIndex)
-        {
-            if (additionIndex < CardLotteryLineLength)
-            {
-                _cardLotteryRightAdditionItems[additionIndex].SetObtained(true);
-                return;
-            }
-
-            _cardLotteryBottomAdditionItems[additionIndex - CardLotteryLineLength]
-                .SetObtained(true);
-        }
-
-        private bool HasUnopenedCardLotteryItem()
-        {
-            for (int i = 0; i < CardLotteryItemCount; i++)
-            {
-                if (!PlayerInfoManager.GetInstance().TryGetCardLotteryItemAt(i, out _, out _))
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        private void CompleteCardLottery()
-        {
-            if (!_isLotteryInProgress)
-            {
-                return;
-            }
-
             _isLotteryInProgress = false;
-            _cardButton.interactable = HasUnopenedCardLotteryItem();
-        }
+            _selectedCardIndex = -1;
+            RefreshStarStatus();
+            if (points > 0) CommonTipView.Show($"达成「满天星光」，时光点数 +{points}");
+            PresentPendingRewards();
+        });
+    }
 
     public static bool TryDrawReward(
         int lotteryPoolId,
@@ -1210,6 +1217,12 @@ public class LotteryView : UIBasePanel
         }
 
         List<LotteryReward> rewards = ParseRewards(lotteryConfig.Rewards);
+        rewards.RemoveAll(item => !IsUnlockedCurrency(item.ItemId));
+        if (ShouldExcludeScratchTicketsFromDraw())
+        {
+            RemoveScratchTicketRewards(rewards);
+        }
+
         if (rewards.Count == 0)
         {
             return false;
@@ -1512,63 +1525,6 @@ public class LotteryView : UIBasePanel
             reward.itemCount == grandItemCount;
     }
 
-    private bool TryDrawUniqueRewards(
-        int lotteryPoolId,
-        int drawCount,
-        out List<CommonRewardItemData> rewards)
-    {
-        rewards = new List<CommonRewardItemData>(drawCount);
-
-        cfg.Lottery lotteryConfig = DataTableMananger.GetInstance().Tables.LotteryTable
-            .GetOrDefault(lotteryPoolId);
-        if (lotteryConfig == null)
-        {
-            return false;
-        }
-
-        List<LotteryReward> candidates = ParseRewards(lotteryConfig.Rewards);
-        candidates.RemoveAll(reward => !HasRewardPresentation(reward.ItemId));
-        if (candidates.Count < drawCount)
-        {
-            return false;
-        }
-
-        for (int i = 0; i < drawCount; i++)
-        {
-            long totalWeight = 0;
-            for (int j = 0; j < candidates.Count; j++)
-            {
-                totalWeight += candidates[j].Weight;
-            }
-
-            long randomValue = TurnRandom.Range(
-                $"Lottery.Box.{PlayerInfoManager.GetInstance().CurrentAge}." +
-                $"{PlayerInfoManager.GetInstance().CurrentMonth}.{i}",
-                totalWeight);
-            long accumulatedWeight = 0;
-            int selectedIndex = candidates.Count - 1;
-            for (int j = 0; j < candidates.Count; j++)
-            {
-                accumulatedWeight += candidates[j].Weight;
-                if (randomValue < accumulatedWeight)
-                {
-                    selectedIndex = j;
-                    break;
-                }
-            }
-
-            LotteryReward selectedReward = candidates[selectedIndex];
-            rewards.Add(new CommonRewardItemData
-            {
-                itemId = selectedReward.ItemId,
-                itemCount = selectedReward.ItemCount
-            });
-            candidates.RemoveAt(selectedIndex);
-        }
-
-        return true;
-    }
-
     private bool TrySpendLotteryCost(int lotteryPoolId, int drawCount = 1)
     {
         if (drawCount <= 0)
@@ -1662,187 +1618,89 @@ public class LotteryView : UIBasePanel
         return costs.Count > 0;
     }
 
-    private static bool TryParseAdditionRewards(
-        string rewardConfig,
-        out List<CommonRewardItemData> rewards)
-    {
-        rewards = new List<CommonRewardItemData>();
-        if (string.IsNullOrWhiteSpace(rewardConfig))
-        {
-            return false;
-        }
-
-        string[] entries = rewardConfig.Split(new[] { '&' }, StringSplitOptions.RemoveEmptyEntries);
-        for (int i = 0; i < entries.Length; i++)
-        {
-            string[] values = entries[i].Split(',');
-            if (values.Length != 2 ||
-                !int.TryParse(values[0], out int itemId) ||
-                !int.TryParse(values[1], out int itemCount) ||
-                itemId <= 0 || itemCount <= 0)
-            {
-                return false;
-            }
-
-            rewards.Add(new CommonRewardItemData { itemId = itemId, itemCount = itemCount });
-        }
-
-        return rewards.Count > 0;
-    }
-
-    private static List<LotteryReward> ParseRewards(string rewardConfig)
-    {
-        List<LotteryReward> rewards = new List<LotteryReward>();
-        string[] rewardEntries = rewardConfig.Split(new[] { '&' }, StringSplitOptions.RemoveEmptyEntries);
-
-        for (int i = 0; i < rewardEntries.Length; i++)
-        {
-            string[] values = rewardEntries[i].Split(',');
-
-            if (values.Length != 3 ||
-                !int.TryParse(values[0], out int itemId) ||
-                !int.TryParse(values[1], out int itemCount) ||
-                !int.TryParse(values[2], out int weight) ||
-                itemId <= 0 || itemCount <= 0 || weight <= 0)
-            {
-                continue;
-            }
-
-            rewards.Add(new LotteryReward(itemId, itemCount, weight));
-        }
-
-        return rewards;
-    }
-
     private void RefreshMysteryWheelRewards()
     {
-        if (_mysLotteryItems == null || _mysLotteryItems.Length != MysteryWheelRewardCount)
+        if (!_mys.activeSelf || _isLotteryInProgress) return;
+        if (_mysLotteryItems == null || _mysLotteryItems.Length != WheelSize ||
+            !TryLoadMonthlyMysteryWheelRewards())
         {
-            Debug.LogError($"神秘转盘必须配置 {MysteryWheelRewardCount} 个奖品格。", this);
-            _mysButton.interactable = false;
-            _mysFiveButton.interactable = false;
+            Debug.LogError("神秘转盘需要十二格奖品，其中两格为金奖", this);
+            _mysButton.interactable = _mysFiveButton.interactable = false;
             return;
         }
 
-        if (!TryLoadMonthlyMysteryWheelRewards())
+        var names = new List<string>();
+        for (int i = 0; i < WheelSize; i++)
         {
-            _mysButton.interactable = false;
-            _mysFiveButton.interactable = false;
-            return;
-        }
-
-        for (int i = 0; i < _mysLotteryItems.Length; i++)
-        {
-            if (_mysLotteryItems[i] == null)
-            {
-                Debug.LogError($"神秘转盘第 {i + 1} 个奖品格未配置。", this);
-                _mysButton.interactable = false;
-                _mysFiveButton.interactable = false;
-                return;
-            }
-
+            CommonRewardItemData reward = _mysteryWheelRewards[i];
+            bool gold = Matches(_wheelGold, reward);
+            if (gold) names.Add(LotteryPresentation.Name(reward));
             _mysLotteryItems[i].gameObject.SetActive(true);
-            _mysLotteryItems[i].SetData(_mysteryWheelRewards[i]);
+            _mysLotteryItems[i].SetData(reward, gold);
         }
 
+        _wheelPreview.text = "本月金奖    " + string.Join("  /  ", names);
+        RefreshWheelProgress();
         ClearMysteryWheelHighlights();
-        _mysButton.interactable = true;
-        _mysFiveButton.interactable = true;
+        _mysButton.interactable = _mysFiveButton.interactable = !_isLotteryInProgress;
+    }
+
+    private void RefreshWheelProgress()
+    {
+        PlayerInfoManager player = PlayerInfoManager.GetInstance();
+        int misses = player.GetLotteryGrandPrizeProgress(MysteryWheelPoolId);
+        _wheelProgress.text = misses >= Guarantee - 1
+            ? "<color=#A64710>下一抽必得金奖</color>    本月两格随机出一份"
+            : $"最多再转 <color=#B24911>{Guarantee - misses}</color> 次必得金奖    保底跨月保留";
     }
 
     private bool TryLoadMonthlyMysteryWheelRewards()
     {
-        cfg.Lottery lotteryConfig = DataTableMananger.GetInstance().Tables.LotteryTable
-            .GetOrDefault(MysteryWheelPoolId);
-        if (lotteryConfig == null)
+        cfg.Lottery config = DataTableMananger.GetInstance().Tables.LotteryTable.GetOrDefault(MysteryWheelPoolId);
+        if (!TryGetFeatured(config, out _wheelGold)) return false;
+        PlayerInfoManager player = PlayerInfoManager.GetInstance();
+        var board = new List<CommonRewardItemData>();
+        if (player.HasMonthlyMysteryWheelRewards(WheelSize))
         {
-            Debug.LogError($"神秘转盘配置不存在: [{MysteryWheelPoolId}]", this);
-            return false;
-        }
-
-        List<LotteryReward> candidates = ParseRewards(lotteryConfig.Rewards);
-        candidates.RemoveAll(reward => !HasRewardPresentation(reward.ItemId));
-        if (candidates.Count < MysteryWheelRewardCount)
-        {
-            Debug.LogError($"神秘转盘可用奖励少于 {MysteryWheelRewardCount} 个。", this);
-            return false;
-        }
-
-        PlayerInfoManager playerInfoManager = PlayerInfoManager.GetInstance();
-        List<CommonRewardItemData> rewards = new List<CommonRewardItemData>(MysteryWheelRewardCount);
-        if (playerInfoManager.HasMonthlyMysteryWheelRewards(MysteryWheelRewardCount))
-        {
-            for (int i = 0; i < MysteryWheelRewardCount; i++)
+            for (int i = 0; i < WheelSize; i++)
             {
-                if (!playerInfoManager.TryGetMonthlyMysteryWheelRewardAt(
-                        i, out int itemId, out int itemCount) ||
-                    !HasRewardPresentation(itemId))
-                {
-                    rewards.Clear();
-                    break;
-                }
-
-                rewards.Add(new CommonRewardItemData { itemId = itemId, itemCount = itemCount });
+                if (!player.TryGetMonthlyMysteryWheelRewardAt(i, out int id, out int count)) break;
+                board.Add(new CommonRewardItemData { itemId = id, itemCount = count });
             }
         }
 
-        if (rewards.Count != MysteryWheelRewardCount)
+        if (!IsBoardValid(board, _wheelGold, WheelSize, GoldCount))
         {
-            rewards = SelectMysteryWheelRewards(candidates);
-            playerInfoManager.SetMonthlyMysteryWheelRewards(rewards);
+            if (!TryBuildBoard(config, _wheelGold, WheelSize, GoldCount, "Lottery.Wheel", applyLuck: false, out board))
+                return false;
+            player.SetMonthlyMysteryWheelRewards(board);
         }
 
         _mysteryWheelRewards.Clear();
-        _mysteryWheelRewards.AddRange(rewards);
+        _mysteryWheelRewards.AddRange(board);
         return true;
     }
 
-    private static List<CommonRewardItemData> SelectMysteryWheelRewards(
-        List<LotteryReward> candidates)
+    private CommonRewardPoolPanelData WheelPreview()
     {
-        List<LotteryReward> pool = new List<LotteryReward>(candidates);
-        List<CommonRewardItemData> selectedRewards =
-            new List<CommonRewardItemData>(MysteryWheelRewardCount);
-        for (int i = 0; i < MysteryWheelRewardCount; i++)
+        PlayerInfoManager player = PlayerInfoManager.GetInstance();
+        int misses = player.GetLotteryGrandPrizeProgress(MysteryWheelPoolId);
+        long[] weights = WheelWeights(_mysteryWheelRewards, _wheelGold, misses);
+        long total = Total(weights);
+        var entries = new List<CommonRewardPoolEntry>();
+        for (int i = 0; i < weights.Length; i++)
         {
-            long totalWeight = 0;
-            for (int j = 0; j < pool.Count; j++)
-            {
-                totalWeight += pool[j].Weight;
-            }
-
-            long randomValue = TurnRandom.Range(
-                $"Lottery.MysteryWheel.{i}",
-                totalWeight);
-            long accumulatedWeight = 0;
-            int selectedIndex = pool.Count - 1;
-            for (int j = 0; j < pool.Count; j++)
-            {
-                accumulatedWeight += pool[j].Weight;
-                if (randomValue < accumulatedWeight)
-                {
-                    selectedIndex = j;
-                    break;
-                }
-            }
-
-            LotteryReward selectedReward = pool[selectedIndex];
-            selectedRewards.Add(new CommonRewardItemData
-            {
-                itemId = selectedReward.ItemId,
-                itemCount = selectedReward.ItemCount
-            });
-            pool.RemoveAt(selectedIndex);
+            if (weights[i] == 0) continue;
+            CommonRewardItemData prize = _mysteryWheelRewards[i];
+            double probability = 100.0 * weights[i] / total;
+            bool gold = Matches(_wheelGold, prize);
+            var entry = new CommonRewardPoolEntry(prize.itemId, prize.itemCount, probability,
+                label: gold ? $"金奖 {probability:F2}%" : null);
+            if (gold) entries.Insert(0, entry);
+            else entries.Add(entry);
         }
 
-        return selectedRewards;
-    }
-
-    private static bool HasRewardPresentation(int itemId)
-    {
-        cfg.Tables tables = DataTableMananger.GetInstance().Tables;
-        return tables.BaseTable.GetOrDefault(itemId) != null ||
-            tables.ItemTable.GetOrDefault(itemId) != null;
+        return new CommonRewardPoolPanelData("本次转盘概率", entries);
     }
 
     private void StartMysteryWheelLottery()
@@ -1858,55 +1716,54 @@ public class LotteryView : UIBasePanel
     private void StartMysteryWheelLottery(int drawCount)
     {
         UiButtonAudio.PlayClick();
-        if (_isLotteryInProgress || _mysteryWheelRewards.Count != MysteryWheelRewardCount)
-        {
-            return;
-        }
+        if (!_mys.activeInHierarchy || _isLotteryInProgress || _mysteryWheelRewards.Count != WheelSize ||
+            (drawCount != 1 && drawCount != FiveDrawCount)) return;
 
-        PlayerInfoManager playerInfoManager = PlayerInfoManager.GetInstance();
-        List<CommonRewardItemData> rewards = new List<CommonRewardItemData>(drawCount);
+        PlayerInfoManager player = PlayerInfoManager.GetInstance();
+        int misses = player.GetLotteryGrandPrizeProgress(MysteryWheelPoolId);
+        var rewards = new List<CommonRewardItemData>(drawCount);
         int selectedIndex = 0;
+        bool wonGold = false;
+        // 单抽与五连使用相同序列。五连里每一抽都可能触发或重置保底。
         for (int i = 0; i < drawCount; i++)
         {
-            selectedIndex = TurnRandom.Range(
-                $"Lottery.MysteryWheel.Draw.{playerInfoManager.MysteryWheelDrawSerial}.{i}",
-                0,
-                MysteryWheelRewardCount);
-            rewards.Add(_mysteryWheelRewards[selectedIndex]);
+            int serial = player.MysteryWheelDrawSerial + i;
+            long[] weights = WheelWeights(_mysteryWheelRewards, _wheelGold, misses);
+            int index = Pick(weights, $"Lottery.Wheel.Draw.{serial}");
+            CommonRewardItemData reward = _mysteryWheelRewards[index];
+            rewards.Add(reward);
+            bool gold = Matches(_wheelGold, reward);
+            misses = gold ? 0 : misses + 1;
+            if (!wonGold || gold) selectedIndex = index;
+            wonGold |= gold;
         }
 
-        if (!TrySpendLotteryCost(MysteryWheelPoolId, drawCount))
-        {
-            return;
-        }
-
-        playerInfoManager.AdvanceMysteryWheelDrawSerial();
-
-        MissionAPI.Broadcast(new MissionMessage(MissionEventType.MysteryWheelLottery));
-        presentingRewardPanel = true;
-        int? simulationCoinDisplayStart = ApplyRewards(rewards);
-        presentingRewardPanel = false;
-        PreserveSimulationCoinDisplay(simulationCoinDisplayStart);
-        if (drawCount > 1)
-        {
-            PresentRewards(rewards, simulationCoinDisplayStart);
-            return;
-        }
-
-        ScheduleRewardPresentation(
-            rewards,
-            GetMysteryWheelAnimationDuration(selectedIndex) + MysteryWheelRevealDuration + 0.01f,
-            simulationCoinDisplayStart);
-
+        if (!TrySpendLotteryCost(MysteryWheelPoolId, drawCount)) return;
         _isLotteryInProgress = true;
-        _mysButton.interactable = false;
-        _mysFiveButton.interactable = false;
+        _mysButton.interactable = _mysFiveButton.interactable = false;
+        player.AdvanceMysteryWheelDrawSerial(drawCount);
+        player.SetLotteryGrandPrizeProgress(MysteryWheelPoolId, misses);
+        MissionAPI.Broadcast(new MissionMessage(MissionEventType.MysteryWheelLottery));
         DOTween.Kill(this);
         StopMysIconIdleAnimations();
         ClearMysteryWheelHighlights();
         PlayMysteryWheelButtonClickAnimation();
         GameManager.Audio.Vibrate();
 
+        if (drawCount == FiveDrawCount)
+        {
+            // 五连同时展示全部落点，按实际奖品次数结算。
+            for (int i = 0; i < WheelSize; i++)
+            {
+                if (rewards.Contains(_mysteryWheelRewards[i])) _mysLotteryItems[i].PlayRewardRevealAnimation();
+            }
+            _wheelProgress.text = $"五连抽中 {rewards.FindAll(p => Matches(_wheelGold, p)).Count} 份金奖";
+            SettleSpecialDraw(rewards, wonGold);
+            DOVirtual.DelayedCall(0.9f, CompleteMysteryWheelReward).SetUpdate(true).SetTarget(this);
+            return;
+        }
+
+        SettleSpecialDraw(rewards, wonGold);
         PlayMysteryWheelAnimation(selectedIndex);
     }
 
@@ -1916,7 +1773,7 @@ public class LotteryView : UIBasePanel
         Sequence sequence = DOTween.Sequence().SetUpdate(true).SetTarget(this);
         for (int i = 0; i < stepCount; i++)
         {
-            int currentIndex = i % MysteryWheelRewardCount;
+            int currentIndex = i % WheelSize;
             int stepIndex = i;
             float progress = stepCount <= 1 ? 1f : (float)i / (stepCount - 1);
             float speedMultiplier = Mathf.Sin(progress * Mathf.PI);
@@ -1934,23 +1791,6 @@ public class LotteryView : UIBasePanel
         }
 
         sequence.OnComplete(() => CompleteMysteryWheelLottery(selectedIndex));
-    }
-
-    private static float GetMysteryWheelAnimationDuration(int selectedIndex)
-    {
-        int stepCount = MysteryWheelMinimumSteps + selectedIndex + 1;
-        float duration = 0f;
-        for (int i = 0; i < stepCount; i++)
-        {
-            float progress = stepCount <= 1 ? 1f : (float)i / (stepCount - 1);
-            float speedMultiplier = Mathf.Sin(progress * Mathf.PI);
-            duration += Mathf.Lerp(
-                MysteryWheelSlowInterval,
-                MysteryWheelFastInterval,
-                speedMultiplier);
-        }
-
-        return duration;
     }
 
     private void CompleteMysteryWheelLottery(int selectedIndex)
@@ -1980,7 +1820,33 @@ public class LotteryView : UIBasePanel
         _isLotteryInProgress = false;
         _mysButton.interactable = true;
         _mysFiveButton.interactable = true;
+        if (PlayerInfoManager.GetInstance().HasMonthlyMysteryWheelRewards(WheelSize))
+            RefreshWheelProgress();
+        else
+            RefreshMysteryWheelRewards();
         PlayMysteryWheelIdleAnimation();
+        PresentPendingRewards();
+    }
+
+    // 扣币、标记进度与发奖在演出前一起落盘。切页、跳过或读档都不会再次发奖。
+    private void SettleSpecialDraw(List<CommonRewardItemData> rewards, bool special)
+    {
+        int? start;
+        presentingRewardPanel = true;
+        try
+        {
+            start = ApplyRewards(rewards);
+        }
+        finally
+        {
+            presentingRewardPanel = false;
+        }
+
+        Launcher.Instance?.SaveCurrentGame();
+        PreserveSimulationCoinDisplay(start);
+        _pendingSpecialPrize = special;
+        _pendingRewards = rewards;
+        _pendingSimulationCoinDisplayStart = start;
     }
 
     private void ScheduleRewardPresentation(
@@ -2024,11 +1890,14 @@ public class LotteryView : UIBasePanel
             _rewardPresentationCoroutine = null;
         }
 
-        PresentRewards(rewards, simulationCoinDisplayStart, grandPrizeSplitLotteryPoolId);
+        bool special = _pendingSpecialPrize;
+        _pendingSpecialPrize = false;
+        PresentRewards(rewards, simulationCoinDisplayStart, grandPrizeSplitLotteryPoolId, special);
     }
 
     private void CancelRewardPresentation()
     {
+        _pendingSpecialPrize = false;
         if (_rewardPresentationCoroutine != null)
         {
             StopCoroutine(_rewardPresentationCoroutine);
@@ -2058,7 +1927,8 @@ public class LotteryView : UIBasePanel
     private static void PresentRewards(
         List<CommonRewardItemData> rewards,
         int? simulationCoinDisplayStart = null,
-        int grandPrizeSplitLotteryPoolId = 0)
+        int grandPrizeSplitLotteryPoolId = 0,
+        bool specialPrize = false)
     {
         if (grandPrizeSplitLotteryPoolId > 0 &&
             TrySeparateGrandPrizeRewards(
@@ -2092,7 +1962,7 @@ public class LotteryView : UIBasePanel
             data = rewards,
             rewardsAlreadyGranted = true,
             simulationCoinDisplayStart = simulationCoinDisplayStart,
-            isGrandPrizePresentation = isGrandPrizePresentation
+            isGrandPrizePresentation = specialPrize || isGrandPrizePresentation
         });
     }
 
@@ -2522,7 +2392,7 @@ public class LotteryView : UIBasePanel
     private void RestoreAnimationState()
     {
         if (!_hasCachedAnimationState) return;
-
+        DOTween.Kill(_lotteryBox);
         _lotteryBox.localRotation = Quaternion.Euler(0f, 0f, _lotteryBoxRotation);
         _lotteryBox.localScale = _lotteryBoxScale;
         _normalButton.transform.localScale = _lotteryButtonScale;
@@ -2545,21 +2415,6 @@ public class LotteryView : UIBasePanel
         MysteryWheel,
         Box,
         Card
-    }
-
-    private readonly struct LotteryReward
-    {
-        public readonly int ItemId;
-        public readonly int ItemCount;
-        public readonly int Weight;
-
-        public LotteryReward(int itemId, int itemCount, int weight)
-        {
-            ItemId = itemId;
-            ItemCount = itemCount;
-            Weight = weight;
-        }
-
     }
 
     private readonly struct LotteryCost

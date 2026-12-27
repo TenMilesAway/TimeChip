@@ -6,13 +6,37 @@ using UnityEngine;
 /// <summary>厨房砧板/灶台状态与后台切菜、烹饪进度（关闭 KitchenView 后仍继续）。</summary>
 public static class KitchenBackgroundWork
 {
-    public const float CutDurationSeconds = 10f;
-    public const float CookDurationSeconds = 20f;
+    public const float CutDurationSeconds = 3f;
+    public const float CookDurationSeconds = 7f;
     public const int HearthMaterialSlotCount = 4;
 
     public static event Action WorkstationChanged;
 
-    public static KitchenWorkstationState Workstation { get; } = new KitchenWorkstationState();
+    public static KitchenWorkstationState Workstation { get; private set; } = new KitchenWorkstationState();
+    private static bool _resumePending;
+
+    internal static void ResetSession()
+    {
+        KitchenBackgroundWorkRunner.StopSession();
+        Workstation = new KitchenWorkstationState();
+        _resumePending = false;
+    }
+
+    internal static void UseStation(KitchenWorkstationState saved)
+    {
+        ResetSession();
+        Workstation = saved;
+        _resumePending = true;
+    }
+
+    // 保存实际已完成的秒数。离线不烧糊，换局不沿用上一局的食物和协程。
+    internal static void Resume()
+    {
+        if (!_resumePending) return;
+        _resumePending = false;
+        if (Workstation.Cutting || Workstation.Cooking || Workstation.HearthDishItemId > 0)
+            Runner.Restore(Workstation);
+    }
 
     public static bool IsCuttingInProgress => Runner != null && Runner.IsCuttingInProgress;
 
@@ -53,7 +77,7 @@ public static class KitchenBackgroundWork
 
     public static bool TryStartCooking(cfg.Kitchen recipe, List<int> cookMaterialInputs)
     {
-        if (recipe == null ||
+        if (recipe == null || !PlayerInfoManager.GetInstance().Kitchen.CanMake(recipe.OutputItemId) ||
             cookMaterialInputs == null ||
             cookMaterialInputs.Count < KitchenCookRecipeCatalog.MinCookMaterialCount ||
             IsCookingInProgress)
@@ -119,8 +143,24 @@ public sealed class KitchenWorkstationState
 {
     public int CutMatLeftItemId;
     public int CutMatRightItemId;
-    public readonly int[] HearthMatSlotItemIds = new int[KitchenBackgroundWork.HearthMaterialSlotCount];
+    public int[] HearthMatSlotItemIds = new int[KitchenBackgroundWork.HearthMaterialSlotCount];
     public int HearthDishItemId;
+    public bool Cutting;
+    public bool Cooking;
+    public float CutSeconds;
+    public float CookSeconds;
+    public float SpoilSeconds;
+    public bool UsedRiverFish;
+
+    public KitchenWorkstationState Copy()
+    {
+        var copy = (KitchenWorkstationState)MemberwiseClone();
+        copy.HearthMatSlotItemIds = new int[KitchenBackgroundWork.HearthMaterialSlotCount];
+        if (HearthMatSlotItemIds != null)
+            Array.Copy(HearthMatSlotItemIds, copy.HearthMatSlotItemIds,
+                Mathf.Min(HearthMatSlotItemIds.Length, copy.HearthMatSlotItemIds.Length));
+        return copy;
+    }
 }
 
 public sealed class KitchenBackgroundWorkRunner : MonoBehaviour
@@ -150,6 +190,33 @@ public sealed class KitchenBackgroundWorkRunner : MonoBehaviour
         DontDestroyOnLoad(host);
         _instance = host.AddComponent<KitchenBackgroundWorkRunner>();
         return _instance;
+    }
+
+    internal static void StopSession()
+    {
+        if (_instance == null) return;
+        _instance.StopAllCoroutines();
+        _instance._cutCoroutine = _instance._cookCoroutine = _instance._dishSpoilCoroutine = null;
+        _instance.IsCuttingInProgress = _instance.IsCookingInProgress = _instance.IsDishSpoilInProgress = false;
+        _instance.CuttingElapsedSeconds = _instance.CookingElapsedSeconds = _instance.DishSpoilElapsedSeconds = 0f;
+        _instance._cookOutputOverrideItemId = 0;
+    }
+
+    internal void Restore(KitchenWorkstationState state)
+    {
+        if (state.Cutting && KitchenCutRecipeCatalog.TryGetRecipeForInput(state.CutMatLeftItemId, out var cut))
+        {
+            CuttingElapsedSeconds = Mathf.Clamp(state.CutSeconds, 0, KitchenBackgroundWork.CutDurationSeconds);
+            _cutCoroutine = StartCoroutine(RunCuttingRoutine(cut));
+        }
+        if (state.Cooking && KitchenCookRecipeCatalog.HasMinimumCookMaterials(state.HearthMatSlotItemIds, out var placed))
+        {
+            CookingElapsedSeconds = Mathf.Clamp(state.CookSeconds, 0, KitchenBackgroundWork.CookDurationSeconds);
+            bool valid = KitchenCookRecipeCatalog.TryMatchCookRecipe(state.HearthMatSlotItemIds, out var recipe, out var aligned);
+            _cookOutputOverrideItemId = valid ? 0 : KitchenCookRecipeCatalog.MishmashDishItemId;
+            _cookCoroutine = StartCoroutine(RunCookingRoutine(recipe, valid ? aligned : placed));
+        }
+        else StartDishSpoilTimerIfNeeded();
     }
 
     public void StartCutting(cfg.Kitchen recipe)
@@ -203,11 +270,13 @@ public sealed class KitchenBackgroundWorkRunner : MonoBehaviour
     private IEnumerator RunCuttingRoutine(cfg.Kitchen recipe)
     {
         IsCuttingInProgress = true;
+        KitchenBackgroundWork.Workstation.Cutting = true;
         KitchenBackgroundWork.RaiseChanged();
 
         while (CuttingElapsedSeconds < KitchenBackgroundWork.CutDurationSeconds)
         {
             CuttingElapsedSeconds += Time.deltaTime;
+            KitchenBackgroundWork.Workstation.CutSeconds = CuttingElapsedSeconds;
             KitchenBackgroundWork.RaiseChanged();
             yield return null;
         }
@@ -221,6 +290,8 @@ public sealed class KitchenBackgroundWorkRunner : MonoBehaviour
             inputs,
             $"Kitchen.Cut.{playerInfoManager.CurrentAge}.{playerInfoManager.CurrentMonth}.{inputItemId}");
 
+        state.Cutting = false;
+        state.CutSeconds = 0;
         state.CutMatLeftItemId = 0;
         state.CutMatRightItemId = outputItemId;
         IsCuttingInProgress = false;
@@ -233,11 +304,13 @@ public sealed class KitchenBackgroundWorkRunner : MonoBehaviour
     private IEnumerator RunCookingRoutine(cfg.Kitchen recipe, List<int> cookMaterialInputs)
     {
         IsCookingInProgress = true;
+        KitchenBackgroundWork.Workstation.Cooking = true;
         KitchenBackgroundWork.RaiseChanged();
 
         while (CookingElapsedSeconds < KitchenBackgroundWork.CookDurationSeconds)
         {
             CookingElapsedSeconds += Time.deltaTime;
+            KitchenBackgroundWork.Workstation.CookSeconds = CookingElapsedSeconds;
             KitchenBackgroundWork.RaiseChanged();
             yield return null;
         }
@@ -254,7 +327,7 @@ public sealed class KitchenBackgroundWorkRunner : MonoBehaviour
             outputItemId = KitchenRecipeResolver.ResolveOutputItemId(
                 recipe,
                 cookMaterialInputs,
-                $"Kitchen.Cook.{playerInfoManager.CurrentAge}.{playerInfoManager.CurrentMonth}.{recipe.Id}");
+                $"Kitchen.Cook.{playerInfoManager.CurrentAge}.{playerInfoManager.CurrentMonth}.{recipe.Id}.{playerInfoManager.Kitchen.cookSerial++}");
         }
 
         _cookOutputOverrideItemId = 0;
@@ -264,6 +337,11 @@ public sealed class KitchenBackgroundWorkRunner : MonoBehaviour
             state.HearthMatSlotItemIds[i] = 0;
         }
 
+        var kitchen = PlayerInfoManager.GetInstance().Kitchen;
+        state.UsedRiverFish = cookMaterialInputs.Contains(7107) && kitchen.handCutFish > 0;
+        if (state.UsedRiverFish) kitchen.handCutFish--;
+        state.Cooking = false;
+        state.CookSeconds = state.SpoilSeconds = 0;
         state.HearthDishItemId = outputItemId;
         IsCookingInProgress = false;
         CookingElapsedSeconds = 0f;
@@ -300,7 +378,7 @@ public sealed class KitchenBackgroundWorkRunner : MonoBehaviour
     private IEnumerator RunDishSpoilRoutine()
     {
         IsDishSpoilInProgress = true;
-        DishSpoilElapsedSeconds = 0f;
+        DishSpoilElapsedSeconds = KitchenBackgroundWork.Workstation.SpoilSeconds;
         KitchenBackgroundWork.RaiseChanged();
 
         while (DishSpoilElapsedSeconds < KitchenDishFreshnessRules.SpoilDelaySeconds)
@@ -317,6 +395,7 @@ public sealed class KitchenBackgroundWorkRunner : MonoBehaviour
             }
 
             DishSpoilElapsedSeconds += Time.deltaTime;
+            state.SpoilSeconds = DishSpoilElapsedSeconds;
             KitchenBackgroundWork.RaiseChanged();
             yield return null;
         }

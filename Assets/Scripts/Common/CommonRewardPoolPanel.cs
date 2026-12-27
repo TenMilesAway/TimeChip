@@ -9,22 +9,25 @@ public sealed class CommonRewardPoolEntry
     public int ItemCount { get; }
     public double ProbabilityPercent { get; }
     public bool IsGrandPrize { get; }
+    private readonly string _label;
 
     public CommonRewardPoolEntry(
         int itemId,
         int itemCount,
         double probabilityPercent,
-        bool isGrandPrize = false)
+        bool isGrandPrize = false,
+        string label = null)
     {
         ItemId = itemId;
         ItemCount = itemCount;
         ProbabilityPercent = probabilityPercent;
         IsGrandPrize = isGrandPrize;
+        _label = label;
     }
 
     public string GetProbabilityDisplayText()
     {
-        return ProbabilityPercent.ToString("F2") + "%";
+        return _label ?? (ProbabilityPercent.ToString("F2") + "%");
     }
 }
 

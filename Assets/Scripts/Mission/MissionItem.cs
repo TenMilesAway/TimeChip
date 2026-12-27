@@ -25,6 +25,9 @@ public class MissionItem : MonoBehaviour
     {
         _requestVersion++;
         gameObject.SetActive(false);
+        // 剧情没有期限，较长的篇名可以用到右侧的日期位置。
+        _txtTitle.horizontalOverflow = missionConfig.Message == StoryMissions.Message
+            ? HorizontalWrapMode.Overflow : HorizontalWrapMode.Wrap;
         _txtTitle.text = missionConfig.Name;
         // 同一委托本局只记一次时光点数，再次接取时不显示额外奖励。
         int points = missionConfig.SettlementMemoryPoint;
@@ -186,9 +189,9 @@ public class MissionItem : MonoBehaviour
             return;
         }
 
-        Sprite icon = await GameManager.Resource.LoadResource<Sprite>(
-            itemConfig.Icon,
-            GetInstanceID().ToString());
+        string portrait = StoryMissions.Portrait(missionConfig);
+        string iconPath = portrait == null ? itemConfig.Icon : DialogueView.NormalizeExpressionReference(portrait);
+        Sprite icon = await GameManager.Resource.LoadResource<Sprite>(iconPath, GetInstanceID().ToString());
         if (requestVersion != _requestVersion)
         {
             return;
@@ -196,16 +199,17 @@ public class MissionItem : MonoBehaviour
 
         if (icon == null)
         {
-            Debug.LogError($"任务图标加载失败: [{missionConfig.Id}], [{itemConfig.Icon}]", this);
+            Debug.LogError($"任务图标加载失败: [{missionConfig.Id}], [{iconPath}]", this);
             gameObject.SetActive(true);
             return;
         }
 
         _imgIcon.sprite = icon;
         _imgIcon.SetNativeSize();
-        _imgIcon.rectTransform.localScale = Vector3.one *
-            (itemConfig.RewardScale / ScaleDivisor) *
-            (scaleConfig.ScaleValue / ScaleDivisor);
+        float scale = portrait == null
+            ? itemConfig.RewardScale / ScaleDivisor * (scaleConfig.ScaleValue / ScaleDivisor)
+            : 120f / Mathf.Max(1f, Mathf.Max(_imgIcon.rectTransform.rect.width, _imgIcon.rectTransform.rect.height));
+        _imgIcon.rectTransform.localScale = Vector3.one * scale;
         gameObject.SetActive(true);
     }
 

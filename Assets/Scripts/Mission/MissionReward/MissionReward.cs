@@ -5,6 +5,7 @@ using RedSaw.MissionSystem;
 public class MissionRewardCommon : MissionReward
 {
     public List<CommonRewardItemData> rewards;
+    public bool grantBeforePanel;
 
     public override void ApplyReward()
     {
@@ -15,13 +16,18 @@ public class MissionRewardCommon : MissionReward
 
         // 任务原型可能复用，保留表中数值，每次领取单独计算天赋收益。
         Grow2TalentEffectSystem talents = Grow2TalentEffectSystem.GetInstance();
+        var items = rewards.ConvertAll(reward => new CommonRewardItemData
+        {
+            itemId = reward.itemId,
+            itemCount = talents.GetMissionRewardCount(reward.itemId, reward.itemCount)
+        });
+
+        // 领取支线后会立即存档，避免在弹窗加载期间退出而丢失已领物品。
+        if (grantBeforePanel) LotteryView.GrantRewards(items);
         UIManager.GetInstance().QueueRewardPanel(new OpenUIParam
         {
-            data = rewards.ConvertAll(reward => new CommonRewardItemData
-            {
-                itemId = reward.itemId,
-                itemCount = talents.GetMissionRewardCount(reward.itemId, reward.itemCount)
-            })
+            data = items,
+            rewardsAlreadyGranted = grantBeforePanel
         });
     }
 

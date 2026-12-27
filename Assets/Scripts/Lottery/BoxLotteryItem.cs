@@ -5,9 +5,15 @@ using UnityEngine.UI;
 
 public class BoxLotteryItem : MonoBehaviour
 {
+    private readonly LotteryPresentation _prize = new LotteryPresentation();
+
     [SerializeField] private GameObject _goSelected; // 选中后展示的 GO
     [SerializeField] private Button _btnSelect;      // 选中按钮
-    [SerializeField, Min(0f)] private float _selectedRiseOffset = 28f;
+    [SerializeField, Min(0f)] private float _selectedRiseOffset = 20f;
+    [SerializeField] private Image _openedIcon;
+    [SerializeField] private Text _openedName;
+    private Image _lid;
+    private int _openedId;
 
     private RectTransform _rectTransform;
     private Vector2 _defaultAnchoredPosition;
@@ -23,6 +29,7 @@ public class BoxLotteryItem : MonoBehaviour
 
     private void OnDestroy()
     {
+        _prize.Clear();
         DOTween.Kill(this);
 
         if (_btnSelect != null)
@@ -33,6 +40,7 @@ public class BoxLotteryItem : MonoBehaviour
 
     public void SetSelected(bool selected)
     {
+        if (_openedId > 0) return;
         DOTween.Kill(this);
         _goSelected.SetActive(selected);
 
@@ -47,33 +55,48 @@ public class BoxLotteryItem : MonoBehaviour
             .SetTarget(this);
     }
 
-    public void SetInteractable(bool interactable)
-    {
-        _btnSelect.interactable = interactable;
-    }
-
-    public void PlayDrawAnimation()
+    public void PlayDrawAnimation(CommonRewardItemData reward)
     {
         DOTween.Kill(this);
-
         DOTween.Sequence()
-            .Append(transform.DOScale(_defaultScale * 0.94f, 0.08f))
-            .Append(transform.DOScale(_defaultScale * 1.18f, 0.18f).SetEase(Ease.OutBack))
-            .Append(transform.DOScale(_defaultScale * 1.08f, 0.12f))
-            .Append(_rectTransform.DOAnchorPos(
-                _defaultAnchoredPosition + Vector2.up * (_selectedRiseOffset + 12f),
-                0.1f))
-            .Append(_rectTransform.DOAnchorPos(
-                _defaultAnchoredPosition + Vector2.up * _selectedRiseOffset,
-                0.18f).SetEase(Ease.OutBounce))
+            .Append(transform.DOScale(_defaultScale * 0.91f, 0.1f))
+            .Append(transform.DOScale(_defaultScale * 1.12f, 0.15f).SetEase(Ease.OutBack))
+            .Append(transform.DOScaleX(0f, 0.12f))
+            .AppendCallback(() => Reveal(reward))
+            .Append(transform.DOScale(_defaultScale, 0.22f).SetEase(Ease.OutBack))
+            .Join(_rectTransform.DOAnchorPos(_defaultAnchoredPosition, 0.2f))
             .SetUpdate(true)
             .SetTarget(this);
+    }
+
+    public void ShowOpened(CommonRewardItemData reward)
+    {
+        DOTween.Kill(this);
+        CachePresentationState();
+        _rectTransform.anchoredPosition = _defaultAnchoredPosition;
+        transform.localScale = _defaultScale;
+        Reveal(reward);
+    }
+
+    private void Reveal(CommonRewardItemData reward)
+    {
+        _openedId = reward.itemId;
+        _goSelected.SetActive(false);
+        _lid.color = new Color(1f, 1f, 1f, 0.12f);
+        _openedName.text = LotteryPresentation.Name(reward);
+        _openedName.gameObject.SetActive(true);
+        _prize.ShowIcon(_openedIcon, reward.itemId, 108f);
     }
 
     public void ResetPresentation()
     {
         DOTween.Kill(this);
         CachePresentationState();
+        _openedId = 0;
+        _prize.Clear();
+        _openedIcon.enabled = false;
+        _openedName.gameObject.SetActive(false);
+        _lid.color = Color.white;
         _goSelected.SetActive(false);
         _rectTransform.anchoredPosition = _defaultAnchoredPosition;
         transform.localScale = _defaultScale;
@@ -86,6 +109,7 @@ public class BoxLotteryItem : MonoBehaviour
             return;
         }
 
+        _lid = GetComponent<Image>();
         _rectTransform = transform as RectTransform;
         _defaultAnchoredPosition = _rectTransform.anchoredPosition;
         _defaultScale = transform.localScale;
@@ -93,6 +117,11 @@ public class BoxLotteryItem : MonoBehaviour
 
     private void Select()
     {
+        if (_openedId > 0)
+        {
+            LotteryPresentation.OpenDetail(_openedId);
+            return;
+        }
         UiButtonAudio.PlayClick();
         Selected?.Invoke(this);
     }

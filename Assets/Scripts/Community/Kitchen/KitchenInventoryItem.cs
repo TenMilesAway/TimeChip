@@ -114,7 +114,10 @@ public class KitchenInventoryItem : MonoBehaviour, IPointerDownHandler
         _txtNum.text = $"×{amount}";
         if (_txtType != null)
         {
-            _txtType.text = type;
+            _txtType.resizeTextMaxSize = _txtType.fontSize;
+            _txtType.resizeTextMinSize = 11;
+            _txtType.resizeTextForBestFit = true;
+            _txtType.text = KitchenProgress.Name(itemId);
         }
     }
 

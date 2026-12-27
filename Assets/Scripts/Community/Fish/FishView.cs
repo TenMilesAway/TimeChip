@@ -300,6 +300,7 @@ public class FishView : UIBasePanel
         _collectPage = 1;
         _goCollect.SetActive(true);
         RefreshCollectPage();
+        MissionAPI.Broadcast(new MissionMessage(MissionEventType.FishAlbum));
     }
 
     private void OnClickCloseCollect()
@@ -655,6 +656,7 @@ public class FishView : UIBasePanel
         GameManager.Audio.Play(AudioDefine.SFXClick);
         Close();
         UIManager.GetInstance().OpenPanel(GlobalDefine.CommunityView);
+        MissionAPI.TryStartStory(StoryMissions.Fishing);
     }
 
     private void OnClickInventory()
@@ -1258,7 +1260,13 @@ public class FishView : UIBasePanel
             .SetLoops(2, LoopType.Yoyo)
             .SetTarget(_imgFishProgress.transform);
         GameManager.Audio.Play(AudioDefine.SFXGetReward);
-        PlayerInfoManager.GetInstance().RecordCaughtFish(caughtFish.Id, fishSizeCm);
+        PlayerInfoManager player = PlayerInfoManager.GetInstance();
+        player.RecordCaughtFish(caughtFish.Id, fishSizeCm);
+        if (_wasTreasureCaught && PlayerInfoManager.GetFishMedalLevel(caughtFish, fishSizeCm) >= 3)
+            AchievementProgress.Discover("TreasureCatch");
+        SpecialLottery.AddFishingRewards(rewards, player.FishCatchCount, _wasTreasureCaught);
+        // 收杆时就结算，避免切走页面打断庆祝动画导致漏发。
+        LotteryView.GrantRewards(rewards);
         MissionAPI.Broadcast(new MissionMessage(
             MissionEventType.FishCatch,
             1,
@@ -1278,7 +1286,8 @@ public class FishView : UIBasePanel
         EndCatchGameWithCooldown();
         UIManager.GetInstance().QueueRewardPanel(new OpenUIParam
         {
-            data = rewards
+            data = rewards,
+            rewardsAlreadyGranted = true
         });
     }
 

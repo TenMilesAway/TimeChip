@@ -42,6 +42,8 @@ public class MainMenuMissionItem : MonoBehaviour
         }
 
         EnsureGoButton();
+        _txtTitle.resizeTextMaxSize = _txtTitle.fontSize;
+        _txtTitle.resizeTextForBestFit = missionConfig.Message == StoryMissions.Message;
         _txtTitle.text = missionConfig.Name;
         string missionDescription = MissionAPI.ResolveMissionDescription(missionConfig, mission.id);
         _txtDes.text = missionDescription;

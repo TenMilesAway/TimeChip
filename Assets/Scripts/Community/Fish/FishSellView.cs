@@ -154,6 +154,7 @@ public class FishSellView : MonoBehaviour
 
             int simulationCoinDisplayStart = playerInfo.SimulationCoins;
             playerInfo.AddSimulationCoins(totalCoin);
+            MissionAPI.Broadcast(new MissionMessage(MissionEventType.FishSale));
             MainMenuView mainMenuView = UIManager.GetInstance()
                 .GetOpeningPanel(GlobalDefine.MainMenuView) as MainMenuView;
             if (mainMenuView != null)

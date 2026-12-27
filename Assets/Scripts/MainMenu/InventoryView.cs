@@ -480,7 +480,8 @@ public class InventoryView : UIBasePanel
                 await Task.Yield();
             }
 
-            string randomKey = $"Inventory.UseEffect.{itemConfig.Id}.{availableAmount - i}";
+            string randomKey =
+                $"Inventory.UseEffect.{itemConfig.Id}.{playerInfoManager.InventoryUseEffectSerial}";
             if (!TryDrawUseEffect(useEffectRewards, totalWeight, randomKey, out UseEffectReward reward))
             {
                 Debug.LogError($"背包道具使用效果计算失败: [{itemConfig.Id}]", this);
@@ -488,6 +489,7 @@ public class InventoryView : UIBasePanel
                 break;
             }
 
+            playerInfoManager.AdvanceInventoryUseEffectSerial();
             if (!playerInfoManager.TryConsumeItem(itemConfig.Id))
             {
                 Debug.LogError($"背包道具消耗失败: [{itemConfig.Id}]", this);
@@ -597,9 +599,16 @@ public class InventoryView : UIBasePanel
 
             playerInfoManager.ChangeHealth(-healthCost);
             CommonTipView.Show($"喝下{itemConfig.Name}，健康值 -{healthCost}");
-            string randomKey = $"Inventory.Drink.{itemConfig.Id}.{availableAmount - i}";
-            if (!TryDrawUseEffect(drinkBuffs, drinkBuffWeight, randomKey, out UseEffectReward buffReward) ||
-                !TryAddDrinkBuff(buffReward.ItemId))
+            string randomKey =
+                $"Inventory.Drink.{itemConfig.Id}.{playerInfoManager.InventoryUseEffectSerial}";
+            if (!TryDrawUseEffect(drinkBuffs, drinkBuffWeight, randomKey, out UseEffectReward buffReward))
+            {
+                Debug.LogError($"饮料 BUFF 抽取失败: [{itemConfig.Id}]", this);
+                continue;
+            }
+
+            playerInfoManager.AdvanceInventoryUseEffectSerial();
+            if (!TryAddDrinkBuff(buffReward.ItemId))
             {
                 Debug.LogError($"饮料 BUFF 发放失败: [{itemConfig.Id}]", this);
             }

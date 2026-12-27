@@ -33,12 +33,14 @@ public static class KitchenFridgeInventory
     public static void CollectOwnedCuttingBoardItems(List<KitchenFridgeEntry> result)
     {
         CollectOwnedItems(result, includeIngredients: true, includeDishes: false, includeFish: true);
+        result.RemoveAll(entry => !KitchenCutRecipeCatalog.TryGetRecipeForInput(entry.Item.Id, out _));
     }
 
-    /// <summary>灶台面板下方储物：厨房食材，以及类别 6 的鱼。</summary>
+    /// <summary>整鱼和整块鸡肉都需要先处理，避免把有价值的鱼直接下锅。</summary>
     public static void CollectOwnedHearthPanelItems(List<KitchenFridgeEntry> result)
     {
-        CollectOwnedItems(result, includeIngredients: true, includeDishes: false, includeFish: true);
+        CollectOwnedItems(result, includeIngredients: true, includeDishes: false);
+        result.RemoveAll(entry => KitchenCutRecipeCatalog.TryGetRecipeForInput(entry.Item.Id, out _));
     }
 
     public static void CollectOwnedItems(

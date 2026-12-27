@@ -806,7 +806,7 @@ public class DialogueView : UIBasePanel
         }
     }
 
-    private static string NormalizeExpressionReference(string expressionPath)
+    internal static string NormalizeExpressionReference(string expressionPath)
     {
         if (expressionPath.Contains(".spriteatlasv2[") && expressionPath.EndsWith("]"))
         {

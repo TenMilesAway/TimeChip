@@ -24,14 +24,47 @@ public static class MissionDialogueService
     private static bool scratchGuidePending;
     private static System.Action pendingScratchGuide;
 
+    private static int session;
+
+    // 结束一局时丢弃上一局的排队请求和异步加载结果，否则读档后的选项可能再也弹不出来。
+    internal static void EndSession()
+    {
+        session++;
+        DialogueQueue.Clear();
+        isLoadingDialogue = isPlayingDialogue = isPlayingGuide = false;
+        deferScratchGuide = scratchGuidePending = false;
+        pendingScratchGuide = null;
+        UIManager ui = UIManager.GetInstance();
+        ui.RewardPanelsSettled -= OnRewardPanelsSettled;
+        ui.RewardPanelsSettled -= ResumeStoryDialogue;
+    }
+
+    private static void ResumeStoryDialogue()
+    {
+        UIManager.GetInstance().RewardPanelsSettled -= ResumeStoryDialogue;
+        PlayNextDialogue();
+    }
+
     public static void TryPlayStartDialogue(cfg.Mission missionConfig)
     {
         EnqueueDialogue(missionConfig, missionConfig?.DialogueStart, "开始");
     }
 
-    public static void TryPlayEndDialogue(cfg.Mission missionConfig)
+    public static void TryPlayEndDialogue(cfg.Mission missionConfig, cfg.Achievement achievement = null)
     {
-        EnqueueDialogue(missionConfig, missionConfig?.DialogueEnd, "结束");
+        if (achievement == null)
+        {
+            EnqueueDialogue(missionConfig, missionConfig?.DialogueEnd, "结束");
+            return;
+        }
+
+        void ShowEnding(bool played)
+        {
+            CommonTipView.Show($"达成「{achievement.Name}」，时光点数 +{achievement.TimePoint}");
+        }
+
+        if (string.IsNullOrEmpty(missionConfig.DialogueEnd)) ShowEnding(false);
+        else EnqueueStandaloneDialogue(missionConfig, missionConfig.DialogueEnd, "结束", ShowEnding);
     }
 
     public static bool TryPlayOneOffDialogue(
@@ -125,6 +158,16 @@ public static class MissionDialogueService
 
         while (DialogueQueue.Count > 0)
         {
+            // 月初时光币和上章物品先领完，再让玩家选择下一步。
+            if (DialogueQueue.Peek().MissionConfig?.Message == StoryMissions.Message &&
+                UIManager.GetInstance().HasActiveOrQueuedRewardPanel)
+            {
+                UIManager.GetInstance().RewardPanelsSettled -= ResumeStoryDialogue;
+                UIManager.GetInstance().RewardPanelsSettled += ResumeStoryDialogue;
+                return;
+            }
+
+            int requestSession = session;
             DialogueRequest request = DialogueQueue.Dequeue();
             if (string.IsNullOrEmpty(request.DialogueConfig))
             {
@@ -145,6 +188,7 @@ public static class MissionDialogueService
 
             isLoadingDialogue = true;
             DSDialogueContainerSO container = await LoadContainerAsync(fileName);
+            if (requestSession != session) return;
             isLoadingDialogue = false;
             if (container == null)
             {
@@ -192,10 +236,13 @@ public static class MissionDialogueService
                             : selectTargetIndex => MissionAPI.TryApplyMissionSelectTarget(
                                 request.MissionConfig.Id.ToString(),
                                 selectTargetIndex),
-                        onCompleted = () => OnDialogueCompleted(request)
+                        onCompleted = () =>
+                        {
+                            if (requestSession == session) OnDialogueCompleted(request);
+                        }
                     }
                 });
-            if (dialogueView != null)
+            if (requestSession != session || dialogueView != null)
             {
                 return;
             }

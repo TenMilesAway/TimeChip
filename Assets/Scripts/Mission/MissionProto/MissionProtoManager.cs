@@ -60,6 +60,24 @@ public class MissionProtoManager : Singleton<MissionProtoManager>
             return false;
         }
 
+        if (missionConfig.Message == StoryMissions.Message)
+        {
+            // 固定行动写在 target。选择型行动由对话确定，并随任务存入 resolvedSelectTarget。
+            string action = string.IsNullOrEmpty(resolvedItemTarget) ? missionConfig.Target : resolvedItemTarget;
+            if (!Enum.TryParse(action, out MissionEventType type) || type.ToString() != action ||
+                !TryCreateRewards(missionConfig.Reward, out MissionReward[] storyRewards, grantBeforePanel: true))
+            {
+                Debug.LogError($"[支线] 行动或奖励配置无效 [{missionConfig.Id}] {action}");
+                return false;
+            }
+
+            missionProto = new MissionPrototype<MissionMessage>(
+                missionConfig.Id.ToString(),
+                new MissionRequire<MissionMessage>[] { new MissionRequireStoryAction(type) },
+                storyRewards, listenType: (int)type);
+            return true;
+        }
+
         bool isItemMission = missionConfig.Message == "Item";
         bool isFishCatchMission = missionConfig.Message == "FishCatch";
         bool hasResolvedItemTarget = !string.IsNullOrWhiteSpace(resolvedItemTarget);
@@ -339,7 +357,8 @@ public class MissionProtoManager : Singleton<MissionProtoManager>
 
     private static bool TryCreateRewards(
         string rewardText,
-        out MissionReward[] missionRewards)
+        out MissionReward[] missionRewards,
+        bool grantBeforePanel = false)
     {
         missionRewards = null;
         if (!MissionRewardCommon.TryParseRewards(
@@ -372,7 +391,8 @@ public class MissionProtoManager : Singleton<MissionProtoManager>
         {
             new MissionRewardCommon
             {
-                rewards = rewards
+                rewards = rewards,
+                grantBeforePanel = grantBeforePanel
             }
         };
         return true;

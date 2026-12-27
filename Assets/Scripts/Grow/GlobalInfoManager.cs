@@ -15,11 +15,43 @@ public sealed class GlobalInfoData
     public int completedRunCount;
     public bool firstIllnessExcluded;
 
+    // 只保留星阵本身。已发放的道具与模拟币仍属于领取时的那局。
+    public StarBoardProgress stars = new StarBoardProgress();
+    public bool starAchievementGranted;
+    public AchievementTotals settledAchievements = new AchievementTotals();
+    public List<int> earnedAchievementIds = new List<int>();
+    public int lastOpeningStoryId;
+    public List<int> storyAchievementIds = new List<int>();
+
     /// <summary>各成长卡牌的全局状态</summary>
     public List<GrowCardData> growCards = new List<GrowCardData>();
 
     /// <summary>已解锁的 Grow2 天赋 ID</summary>
     public List<int> unlockedGrow2TalentIds = new List<int>();
+}
+
+[Serializable]
+public sealed class StarBoardProgress
+{
+    public int version;
+    public int coins;
+    public bool unlocked;
+    public List<PlayerCardLotteryItem> cards = new List<PlayerCardLotteryItem>();
+    public List<PlayerCardLotteryAdditionReward> lines = new List<PlayerCardLotteryAdditionReward>();
+    public List<int> claimed = new List<int>();
+
+    public StarBoardProgress Copy()
+    {
+        return new StarBoardProgress
+        {
+            version = version,
+            coins = coins,
+            unlocked = unlocked,
+            cards = PlayerInfoManager.CreateCardLotteryItemCopy(cards),
+            lines = PlayerInfoManager.CreateCardLotteryAdditionRewardCopy(lines),
+            claimed = claimed == null ? new List<int>() : new List<int>(claimed)
+        };
+    }
 }
 
 /// <summary>
@@ -69,6 +101,123 @@ public class GlobalInfoManager : Singleton<GlobalInfoManager>
             EnsureInitialized();
             return _data.firstIllnessExcluded;
         }
+    }
+
+    internal AchievementTotals SettledAchievements
+    {
+        get { EnsureInitialized(); return _data.settledAchievements; }
+    }
+
+    internal int UnlockedTalentCount
+    {
+        get { EnsureInitialized(); return _data.unlockedGrow2TalentIds.Count; }
+    }
+
+    public bool HasAchievement(int id)
+    {
+        EnsureInitialized();
+        return _data.earnedAchievementIds.Contains(id);
+    }
+
+    internal void AwardAchievement(cfg.Achievement entry)
+    {
+        if (HasAchievement(entry.Id)) return;
+        _data.earnedAchievementIds.Add(entry.Id);
+        if (entry.TimePoint > 0) AddMemoryPoints(entry.TimePoint);
+        if (entry.Condition == "GrowUnlockCount")
+            CommonTipView.Show($"达成「{entry.Name}」  时光点数 +{entry.TimePoint}");
+        else
+            AchievementProgress.Announce(entry);
+    }
+
+    internal int LastOpeningStoryId
+    {
+        get { EnsureInitialized(); return _data.lastOpeningStoryId; }
+        set { EnsureInitialized(); _data.lastOpeningStoryId = value; }
+    }
+
+    public bool HasStoryAchievement(int id)
+    {
+        EnsureInitialized();
+        return _data.storyAchievementIds.Contains(id);
+    }
+
+    // 仅在实际领取终章任务时解锁。任务自身的时光点数仍由结档统一计算。
+    internal cfg.Achievement TryUnlockStoryEnding(string completedId)
+    {
+        EnsureInitialized();
+        foreach (cfg.Achievement achievement in DataTableMananger.GetInstance().Tables.AchievementTable.DataList)
+        {
+            if (achievement.Condition != StoryMissions.AchievementCondition ||
+                achievement.Target != completedId || HasStoryAchievement(achievement.Id)) continue;
+
+            _data.storyAchievementIds.Add(achievement.Id);
+            if (achievement.TimePoint > 0) AddMemoryPoints(achievement.TimePoint);
+            return achievement;
+        }
+        return null;
+    }
+
+    public bool StarAchievementGranted
+    {
+        get { EnsureInitialized(); return _data.starAchievementGranted; }
+    }
+
+    public int StarProgress
+    {
+        get { EnsureInitialized(); return _data.stars.cards?.Count ?? 0; }
+    }
+
+    // 存档管理器传入独立快照。旧存档优先保留已翻开更多格子的一方。
+    public void RememberStarBoard(PlayerInfoData player)
+    {
+        EnsureInitialized();
+        if (player == null || !player.hasObtainedCardCoin || (player.cardLotteryItems?.Count ?? 0) < StarProgress)
+        {
+            return;
+        }
+
+        _data.stars = new StarBoardProgress
+        {
+            version = player.starBoardVersion,
+            coins = player.cardCoins,
+            unlocked = true,
+            cards = player.cardLotteryItems,
+            lines = player.cardLotteryAdditionRewards,
+            claimed = player.claimedCardLotteryAdditionIndices
+        }.Copy();
+    }
+
+    public void RestoreStarBoard(PlayerInfoData player)
+    {
+        EnsureInitialized();
+        if (!_data.stars.unlocked || (player.cardLotteryItems?.Count ?? 0) > StarProgress)
+        {
+            return;
+        }
+
+        StarBoardProgress state = _data.stars.Copy();
+        player.starBoardVersion = state.version;
+        player.hasObtainedCardCoin = true;
+        player.cardCoins = state.coins;
+        player.cardLotteryItems = state.cards;
+        player.cardLotteryAdditionRewards = state.lines;
+        player.claimedCardLotteryAdditionIndices = state.claimed;
+    }
+
+    public int TryCompleteStarAchievement()
+    {
+        EnsureInitialized();
+        cfg.Achievement achievement = SpecialLottery.FullBoardAchievement;
+        if (_data.starAchievementGranted || achievement == null ||
+            PlayerInfoManager.GetInstance().OpenedCardCount != SpecialLottery.CardCount)
+        {
+            return 0;
+        }
+
+        _data.starAchievementGranted = true;
+        AddMemoryPoints(achievement.TimePoint);
+        return achievement.TimePoint;
     }
 
     /// <summary>当前拥有的时光点数</summary>
@@ -321,6 +470,7 @@ public class GlobalInfoManager : Singleton<GlobalInfoManager>
         }
 
         _data.unlockedGrow2TalentIds.Add(grow2Id);
+        AchievementProgress.Check("GrowUnlockCount", _data.unlockedGrow2TalentIds.Count);
         Save();
         PlayerPrefs.Save();
         NotifyChanged();
@@ -447,6 +597,10 @@ public class GlobalInfoManager : Singleton<GlobalInfoManager>
         _data = _data ?? new GlobalInfoData();
         _data.memoryPoints = Mathf.Max(0, _data.memoryPoints);
         _data.completedRunCount = Mathf.Max(0, _data.completedRunCount);
+        _data.stars ??= new StarBoardProgress();
+        _data.settledAchievements ??= new AchievementTotals();
+        _data.earnedAchievementIds ??= new List<int>();
+        _data.storyAchievementIds ??= new List<int>();
         _data.growCards = _data.growCards ?? new List<GrowCardData>();
         NormalizeGrow2Talents();
 
@@ -515,6 +669,12 @@ public class GlobalInfoManager : Singleton<GlobalInfoManager>
             memoryPoints = source.memoryPoints,
             completedRunCount = source.completedRunCount,
             firstIllnessExcluded = source.firstIllnessExcluded,
+            stars = source.stars.Copy(),
+            starAchievementGranted = source.starAchievementGranted,
+            settledAchievements = source.settledAchievements.Copy(),
+            earnedAchievementIds = new List<int>(source.earnedAchievementIds),
+            lastOpeningStoryId = source.lastOpeningStoryId,
+            storyAchievementIds = new List<int>(source.storyAchievementIds),
             growCards = CreateGrowCardCopies(source.growCards),
             unlockedGrow2TalentIds = source.unlockedGrow2TalentIds != null
                 ? new List<int>(source.unlockedGrow2TalentIds)

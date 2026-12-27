@@ -54,10 +54,13 @@ public static class KitchenOrderGenerator
         IReadOnlyList<cfg.KitchenOrder> types,
         string randomKeyPrefix)
     {
+        int level = PlayerInfoManager.GetInstance().Kitchen.Level;
+        // 先开放便餐、家常桌，之后逐级加入时令、盛宴和贵客订单。
+        int Weight(cfg.KitchenOrder type) => type.Id <= level + 1 ? Mathf.Max(0, type.SpawnWeight) : 0;
         int totalWeight = 0;
         for (int i = 0; i < types.Count; i++)
         {
-            totalWeight += Mathf.Max(0, types[i].SpawnWeight);
+            totalWeight += Weight(types[i]);
         }
 
         if (totalWeight <= 0)
@@ -69,7 +72,7 @@ public static class KitchenOrderGenerator
         int roll = TurnRandom.Range($"{randomKeyPrefix}.Type", 0, totalWeight);
         for (int i = 0; i < types.Count; i++)
         {
-            int weight = Mathf.Max(0, types[i].SpawnWeight);
+            int weight = Weight(types[i]);
             if (roll < weight)
             {
                 return types[i];
@@ -104,6 +107,8 @@ public static class KitchenOrderGenerator
     {
         result.Clear();
         List<int> pool = ParseIntPool(orderType.DishPool);
+        KitchenProgress progress = PlayerInfoManager.GetInstance().Kitchen;
+        pool.RemoveAll(dish => !progress.CanMake(dish));
         if (pool.Count == 0)
         {
             Debug.LogError($"订单类别 [{orderType.Id}] 菜品池为空。");

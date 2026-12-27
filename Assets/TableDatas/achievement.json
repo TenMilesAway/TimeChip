@@ -34,7 +34,7 @@
     "level": 1,
     "name": "小有积蓄",
     "desc": "累计获得 10000 模拟币",
-    "lockDes": "无钱我个早餐得撒风",
+    "lockDes": "每次赚到的模拟币都会记在这里",
     "condition": "SimulationCoinTotal",
     "target": "10000",
     "timePoint": 5
@@ -44,7 +44,7 @@
     "level": 2,
     "name": "财源广进",
     "desc": "累计获得 100000 模拟币",
-    "lockDes": "无钱我个口袋内空空",
+    "lockDes": "花出去的模拟币也算在累计收入里",
     "condition": "SimulationCoinTotal",
     "target": "100000",
     "timePoint": 10
@@ -204,7 +204,7 @@
     "level": 1,
     "name": "下厨新手",
     "desc": "完成 5 个厨房订单",
-    "lockDes": "去地铁厨房接几单吧！",
+    "lockDes": "收下餐厅钥匙，来食堂接几单吧！",
     "condition": "KitchenOrderCount",
     "target": "5",
     "timePoint": 3
@@ -214,7 +214,7 @@
     "level": 2,
     "name": "灶台不闲",
     "desc": "完成 20 个厨房订单",
-    "lockDes": "去地铁厨房接几单吧！",
+    "lockDes": "让食堂的熟客再多一些吧！",
     "condition": "KitchenOrderCount",
     "target": "20",
     "timePoint": 8
@@ -224,7 +224,7 @@
     "level": 3,
     "name": "社区厨神",
     "desc": "完成 50 个厨房订单",
-    "lockDes": "去地铁厨房接几单吧！",
+    "lockDes": "把每一桌的菜都上齐吧！",
     "condition": "KitchenOrderCount",
     "target": "50",
     "timePoint": 15
@@ -288,5 +288,185 @@
     "condition": "GrowUnlockCount",
     "target": "5",
     "timePoint": 8
+  },
+  {
+    "id": 30,
+    "level": 3,
+    "name": "满天星光",
+    "desc": "点亮时光星阵全部 16 格",
+    "lockDes": "点亮时光星阵全部 16 格",
+    "condition": "CardLotteryComplete",
+    "target": "16",
+    "timePoint": 30
+  },
+  {
+    "id": 31,
+    "level": 3,
+    "name": "冰箱上的第三张纸",
+    "desc": "全家一起守住了九点后的约定",
+    "lockDes": "那张卷子背面，女儿还写了什么？",
+    "condition": "StoryEnding",
+    "target": "11005",
+    "timePoint": 8
+  },
+  {
+    "id": 32,
+    "level": 3,
+    "name": "最后一个音",
+    "desc": "帮熊大山找回了合奏的伙伴",
+    "lockDes": "仔细听，录音里有几个人？",
+    "condition": "StoryEnding",
+    "target": "12004",
+    "timePoint": 7
+  },
+  {
+    "id": 33,
+    "level": 3,
+    "name": "一个都没少",
+    "desc": "让整栋楼的邻居都吃上了热饺子",
+    "lockDes": "开饭时，谁的围裙还挂在门后？",
+    "condition": "StoryEnding",
+    "target": "13006",
+    "timePoint": 8
+  },
+  {
+    "id": 34,
+    "level": 2,
+    "name": "两份午休",
+    "desc": "和兔安宁一起守住了午休时间",
+    "lockDes": "医务室的午休牌，哪一面朝里？",
+    "condition": "StoryEnding",
+    "target": "14003",
+    "timePoint": 5
+  },
+  {
+    "id": 35,
+    "level": 2,
+    "name": "碗底的名字",
+    "desc": "替两位互不相识的照顾者牵了线",
+    "lockDes": "谁总比你早到一步？",
+    "condition": "StoryEnding",
+    "target": "15003",
+    "timePoint": 5
+  },
+  {
+    "id": 36,
+    "level": 2,
+    "name": "没上钩的晚霞",
+    "desc": "帮狐小满把河边的晚霞送回家",
+    "lockDes": "有些东西，鱼竿可钓不上来。",
+    "condition": "StoryEnding",
+    "target": "16003",
+    "timePoint": 6
+  },
+  {
+    "id": 37,
+    "level": 2,
+    "name": "一人半个凳子",
+    "desc": "和熊大山守住了小钓友的第一竿",
+    "lockDes": "",
+    "condition": "StoryEnding",
+    "target": "17003",
+    "timePoint": 6
+  },
+  {
+    "id": 38,
+    "level": 2,
+    "name": "零钱罐里的潮声",
+    "desc": "让河边的小摊用上了会说话的价签",
+    "lockDes": "",
+    "condition": "StoryEnding",
+    "target": "18003",
+    "timePoint": 6
+  },
+  {
+    "id": 39,
+    "level": 2,
+    "name": "慢船靠岸",
+    "desc": "让老钓位等到了另一位老朋友",
+    "lockDes": "",
+    "condition": "StoryEnding",
+    "target": "19003",
+    "timePoint": 6
+  },
+  {
+    "id": 40,
+    "level": 2,
+    "name": "多摆一副碗筷",
+    "desc": "给那个总站着吃饭的人留了座",
+    "lockDes": "",
+    "condition": "StoryEnding",
+    "target": "20003",
+    "timePoint": 6
+  },
+  {
+    "id": 41,
+    "level": 3,
+    "name": "半盏灯也亮着",
+    "desc": "把一碗热饭送到了最后一班车",
+    "lockDes": "",
+    "condition": "StoryEnding",
+    "target": "21003",
+    "timePoint": 7
+  },
+  {
+    "id": 42,
+    "level": 3,
+    "name": "水面下的惊喜",
+    "desc": "一次收竿，带回金牌鱼和水底的宝藏",
+    "lockDes": "",
+    "condition": "Discovery",
+    "target": "TreasureCatch",
+    "timePoint": 6
+  },
+  {
+    "id": 43,
+    "level": 2,
+    "name": "小小鱼市",
+    "desc": "一个月里钓到三种不同的鱼",
+    "lockDes": "",
+    "condition": "Discovery",
+    "target": "ThreeSpecies",
+    "timePoint": 4
+  },
+  {
+    "id": 44,
+    "level": 2,
+    "name": "四桌都说好",
+    "desc": "一个月里交齐四桌的菜",
+    "lockDes": "",
+    "condition": "Discovery",
+    "target": "FullDiningRoom",
+    "timePoint": 5
+  },
+  {
+    "id": 45,
+    "level": 3,
+    "name": "锅铲上的星星",
+    "desc": "亲手做齐十道菜",
+    "lockDes": "",
+    "condition": "Discovery",
+    "target": "ChefCollection",
+    "timePoint": 9
+  },
+  {
+    "id": 46,
+    "level": 2,
+    "name": "再试一锅",
+    "desc": "同月里从糊锅到做出完美菜",
+    "lockDes": "",
+    "condition": "Discovery",
+    "target": "SecondTry",
+    "timePoint": 5
+  },
+  {
+    "id": 47,
+    "level": 3,
+    "name": "给河边留一碗",
+    "desc": "把亲手处理的河鱼做成鲜鱼豆腐汤",
+    "lockDes": "",
+    "condition": "Discovery",
+    "target": "RiverSoup",
+    "timePoint": 6
   }
 ]

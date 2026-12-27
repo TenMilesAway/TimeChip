@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: caaa76378291a144d849f29230be0a5a, type: 3}
+  m_Name: "BranchLunch"
+  m_EditorClassIdentifier:
+  <FileName>k__BackingField: BranchLunch
+  <DialogueGroups>k__BackingField:
+    list:
+    - Key: {fileID: 11400000, guid: fb315013906e5444b53938dcf58abb28, type: 2}
+      Value:
+      - {fileID: 11400000, guid: 94f4e28413d1597b89c175fdab65c084, type: 2}
+      - {fileID: 11400000, guid: c7191de8e42858028bb23ff055db33d0, type: 2}
+      - {fileID: 11400000, guid: e2a62a2a5c5b51c8912483de96cbf0fd, type: 2}
+      - {fileID: 11400000, guid: 5277ef7bd2475a6692ca1dd70dcd62fc, type: 2}
+      - {fileID: 11400000, guid: e01d01b3eaf45ba28bb3904f6a513f29, type: 2}
+      - {fileID: 11400000, guid: 62785594811057ddb19e8ba2f92bd706, type: 2}
+      - {fileID: 11400000, guid: 5ba78722ba8f5e3eb2387ba8e7a46a7b, type: 2}
+      - {fileID: 11400000, guid: 8f3676dfff7c502aaf5d5f01c4575a97, type: 2}
+      - {fileID: 11400000, guid: a43362da451d58998c36ff42c19d5c7d, type: 2}
+    - Key: {fileID: 11400000, guid: 393ba2a9e2d9554db04cbf0ffda7b00c, type: 2}
+      Value:
+      - {fileID: 11400000, guid: 6c486df04d5552888f03a072d5d31d74, type: 2}
+      - {fileID: 11400000, guid: 6669ba130f4359898ce7b64979026947, type: 2}
+      - {fileID: 11400000, guid: 92c0d97da58d50168e187ced01d9a5c1, type: 2}
+      - {fileID: 11400000, guid: e08585f3b0265d59a884aab5b41201fc, type: 2}
+      - {fileID: 11400000, guid: f28a5c8f7f8351e6b8bf1647fa6b8cd4, type: 2}
+      - {fileID: 11400000, guid: 7a34d9175cb557d1baa88047b61d799e, type: 2}
+      - {fileID: 11400000, guid: ff5548ca168652219886bfe5d72426fe, type: 2}
+      - {fileID: 11400000, guid: 619fb34cc83e5bc9aaaa14051a9601da, type: 2}
+    - Key: {fileID: 11400000, guid: c0321a57129956619b0503cdd7904d44, type: 2}
+      Value:
+      - {fileID: 11400000, guid: c24114943a8c5eeda3de850796c19299, type: 2}
+      - {fileID: 11400000, guid: 74dd4a031a9a5dda9f79f816721d225a, type: 2}
+      - {fileID: 11400000, guid: 78ece19718f45855ac25cd8349a74504, type: 2}
+      - {fileID: 11400000, guid: 14a5d9b789935303a0416802089326d4, type: 2}
+      - {fileID: 11400000, guid: 85fab0b4d90d595da053fcfbe0b99305, type: 2}
+      - {fileID: 11400000, guid: 8ee80970cb6a57bb91d2108ffe105a45, type: 2}
+      - {fileID: 11400000, guid: 22a7caedaa9e55f3b5a0246e2d0bf66f, type: 2}
+    - Key: {fileID: 11400000, guid: fa6ab088aad35ee194f2489b0072c11e, type: 2}
+      Value:
+      - {fileID: 11400000, guid: a883ba5c77e0578f8448d77e4a3c5c37, type: 2}
+      - {fileID: 11400000, guid: f69dd481db26502d99a66f7d6edde104, type: 2}
+      - {fileID: 11400000, guid: a72992125f205477a577590d88a59f26, type: 2}
+      - {fileID: 11400000, guid: 93259d3ffcc6524e8dbd1df1646298cd, type: 2}
+    - Key: {fileID: 11400000, guid: 81b600ca4dfc57a19bc34d96971f5e4a, type: 2}
+      Value:
+      - {fileID: 11400000, guid: 47e4a75007395214be28ccde19109ce5, type: 2}
+      - {fileID: 11400000, guid: 91276da830b4515288c7ab9746746e7a, type: 2}
+      - {fileID: 11400000, guid: 6da5c32df91e540cad7af615eab30c44, type: 2}
+    - Key: {fileID: 11400000, guid: 9e640e9edf335f3b8846b6d6dd003758, type: 2}
+      Value:
+      - {fileID: 11400000, guid: 326b54366b3c586287ad1ad237c55a90, type: 2}
+      - {fileID: 11400000, guid: 8b2adf85235a5df1a4a9b922df79a47b, type: 2}
+      - {fileID: 11400000, guid: 7b768aa5ed445a169b815ceb56692771, type: 2}
+    - Key: {fileID: 11400000, guid: 523d976dd65052b194efb262970dad59, type: 2}
+      Value:
+      - {fileID: 11400000, guid: 01eb3ebe97be5dd08bc694392bd2ca91, type: 2}
+      - {fileID: 11400000, guid: b27620abe11d53149387e3571833f6b1, type: 2}
+      - {fileID: 11400000, guid: 282954e6a38d5fa0b1d3e6970510087d, type: 2}
+  <UngroupedDialogues>k__BackingField: []

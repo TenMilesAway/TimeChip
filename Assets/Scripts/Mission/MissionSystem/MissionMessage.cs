@@ -44,4 +44,12 @@ public enum MissionEventType
     GameStamp,
     ConvenienceStorePurchase,
     LotteryStoreView,
+    HomeVisit,
+    ConvenienceStoreView,
+    FishAlbum,
+    FishSale,
+    KitchenMenu,
+    KitchenCook,
+    KitchenServe,
+    KitchenOrder,
 }

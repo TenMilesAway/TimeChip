@@ -473,7 +473,9 @@ public class CommunityView : UIBasePanel
         UIManager.GetInstance().OpenPanel(GlobalDefine.BlockView);
     }
 
-    public void OnClickSubway()
+    public void OnClickSubway() => OpenSubway();
+
+    internal void OpenSubway(int stationId = 0)
     {
         UiButtonAudio.PlayClick();
         if (!FunctionUnlockService.IsUnlocked(GameFunctionId.Subway))
@@ -482,7 +484,7 @@ public class CommunityView : UIBasePanel
         }
 
         Close();
-        UIManager.GetInstance().OpenPanel(GlobalDefine.SubwayView);
+        UIManager.GetInstance().OpenPanel(GlobalDefine.SubwayView, param: new OpenUIParam { data = stationId });
     }
 
     private void OnClickVendingMachine()

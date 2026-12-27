@@ -20,6 +20,11 @@ public class KitchenOrderItem : MonoBehaviour
     private int _orderIndex = -1;
     private int _presentationVersion;
     private Action<int> _deliverHandler;
+    private Action<int> _recipeHandler;
+    private int _currentDish;
+    private bool _canServe;
+    private bool _isComplete;
+    private PlayerKitchenOrder _shown;
 
     private void Awake()
     {
@@ -49,14 +54,35 @@ public class KitchenOrderItem : MonoBehaviour
         ClearRewardItems();
     }
 
-    public void Bind(int orderIndex, Action<int> deliverHandler)
+    public void Bind(int orderIndex, Action<int> deliverHandler, Action<int> recipeHandler)
     {
+        _recipeHandler = recipeHandler;
+        _txtOrderName.resizeTextMaxSize = _txtOrderName.fontSize;
+        _txtOrderName.resizeTextMinSize = 14;
+        _txtOrderName.resizeTextForBestFit = true;
+        KitchenUi.Tap(_imgFood, () =>
+        {
+            if (_currentDish > 0) _recipeHandler?.Invoke(_currentDish);
+        });
         _orderIndex = orderIndex;
         _deliverHandler = deliverHandler;
     }
 
     public void SetData(PlayerKitchenOrder order, string resourceTag)
     {
+        // 库存变化通常只影响能否交菜，同一张订单不用反复加载头像和礼物。
+        if (order != null && _shown != null && _shown.orderTypeId == order.orderTypeId &&
+            _shown.avatarIcon == order.avatarIcon && _shown.deliveredDishCount == order.deliveredDishCount &&
+            _shown.rewardSimulationCoins == order.rewardSimulationCoins &&
+            _shown.rewardGiftCount == order.rewardGiftCount && _shown.rewardGiftItemId == order.rewardGiftItemId &&
+            _shown.RequiredDishCount == order.RequiredDishCount && _isComplete == order.isCompleted &&
+            (order.isCompleted || (order.TryGetCurrentRequiredDish(out int dish) && dish == _currentDish)))
+        {
+            if (!_isComplete) UpdateAction(order);
+            return;
+        }
+        _shown = order;
+        _currentDish = 0;
         _presentationVersion++;
         int presentationVersion = _presentationVersion;
         if (order == null)
@@ -70,6 +96,7 @@ public class KitchenOrderItem : MonoBehaviour
             .GetOrDefault(order.orderTypeId);
 
         bool completed = order.isCompleted;
+        _isComplete = completed;
         _goOrder.SetActive(!completed);
         _goCompleted.SetActive(completed);
 
@@ -94,26 +121,13 @@ public class KitchenOrderItem : MonoBehaviour
             .GetOrDefault(requiredDishId);
         _txtOrderName.text = dishConfig != null ? dishConfig.Name : $"菜品 {requiredDishId}";
         _txtProgress.text =
-            $"{order.deliveredDishCount + 1} / {order.RequiredDishCount}";
+            $"第 {order.deliveredDishCount + 1} / {order.RequiredDishCount} 道";
 
         bool isLastDish = order.IsOnLastRequiredDish();
         SetActionButtonsVisible(!isLastDish, isLastDish);
 
-        PlayerInfoManager playerInfoManager = PlayerInfoManager.GetInstance();
-        int consumeItemId = KitchenDishMatchRules.GetPreferredConsumeItemId(
-            requiredDishId,
-            playerInfoManager);
-        bool canDeliver = consumeItemId > 0;
-        if (_btnCompleteNowFood != null)
-        {
-            _btnCompleteNowFood.interactable = canDeliver;
-        }
-
-        if (_btnComplete != null)
-        {
-            _btnComplete.interactable = canDeliver;
-        }
-
+        _currentDish = requiredDishId;
+        UpdateAction(order);
         _imgFood.sprite = null;
         LoadAvatarAsync(order.avatarIcon, resourceTag, presentationVersion);
         if (dishConfig != null)
@@ -124,8 +138,22 @@ public class KitchenOrderItem : MonoBehaviour
         RefreshRewardsAsync(order, resourceTag, presentationVersion);
     }
 
+    private void UpdateAction(PlayerKitchenOrder order)
+    {
+        _canServe = KitchenDishMatchRules.GetPreferredConsumeItemId(
+            _currentDish, PlayerInfoManager.GetInstance()) > 0;
+        Button action = order.IsOnLastRequiredDish() ? _btnComplete : _btnCompleteNowFood;
+        if (action == null) return;
+        action.interactable = true;
+        var caption = action.GetComponentInChildren<Text>(true);
+        if (caption != null)
+            caption.text = _canServe ? (order.IsOnLastRequiredDish() ? "交订单" : "上菜") : "去备菜";
+        _txtProgress.color = _canServe ? new Color32(98, 255, 179, 255) : Color.white;
+    }
+
     public void ClearPresentation()
     {
+        _shown = null;
         _presentationVersion++;
         ClearRewardItems();
     }
@@ -154,7 +182,9 @@ public class KitchenOrderItem : MonoBehaviour
             return;
         }
 
-        _deliverHandler?.Invoke(_orderIndex);
+        if (_isComplete || _currentDish <= 0) return;
+        if (_canServe) _deliverHandler?.Invoke(_orderIndex);
+        else _recipeHandler?.Invoke(_currentDish);
     }
 
     private async void LoadAvatarAsync(

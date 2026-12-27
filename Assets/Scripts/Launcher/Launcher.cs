@@ -261,6 +261,7 @@ public class Launcher : SingletonMono<Launcher>
 
         MissionAPI.Shutdown();
         _gameSaveData = CreateDefaultGameSaveData();
+        GlobalInfoManager.GetInstance().RestoreStarBoard(_gameSaveData.playerInfo);
         SaveGameData();
         BeginLaunch(_gameSaveData, true);
     }
@@ -291,6 +292,7 @@ public class Launcher : SingletonMono<Launcher>
             return;
         }
 
+        GlobalInfoManager.GetInstance().RestoreStarBoard(saveData.playerInfo);
         _gameSaveData = saveData;
         BeginLaunch(_gameSaveData, false);
     }
@@ -359,7 +361,12 @@ public class Launcher : SingletonMono<Launcher>
 
         BuffSystem.GetInstance().Initialize(player);
         MissionAPI.Initialize(player, isNewGame);
-        if (isNewGame)
+        int beforeAchievements = GlobalInfoManager.GetInstance().MemoryPoints;
+        player.CheckAchievements();
+        // 旧版满盘玩家在首次读档时即可看到成就，不用再打开星阵。
+        bool awardedStars = player.OpenedCardCount == SpecialLottery.CardCount &&
+            GlobalInfoManager.GetInstance().TryCompleteStarAchievement() > 0;
+        if (isNewGame || awardedStars || GlobalInfoManager.GetInstance().MemoryPoints != beforeAchievements)
         {
             _gameSaveData.playerInfo = PlayerInfoManager.GetInstance().GetSnapshot();
             SaveAllGameData();
@@ -444,9 +451,15 @@ public class Launcher : SingletonMono<Launcher>
             return;
         }
 
+        // 主菜单只查看存档里的进度，不初始化游戏或触发奖励。
+        PlayerInfoData run = null;
+        if (PlayerPrefsSaveSystem.Exists(PlayerSaveSlotId) &&
+            PlayerPrefsSaveSystem.TryLoad(PlayerSaveSlotId, out GameSaveData save, out _))
+            run = save?.playerInfo;
         GameManager.Audio.Play(AudioDefine.SFXClick);
         UIManager.GetInstance().OpenPanel(
             GlobalDefine.AchievementView,
+            param: new OpenUIParam { data = run },
             action: CompleteMenuPanelTransition);
     }
 
@@ -771,7 +784,9 @@ public class Launcher : SingletonMono<Launcher>
     /// </summary>
     private void SaveAllGameData()
     {
-        GlobalInfoManager.GetInstance().Save();
+        GlobalInfoManager global = GlobalInfoManager.GetInstance();
+        global.RememberStarBoard(_gameSaveData.playerInfo);
+        global.Save();
         SaveGameData();
     }
 
@@ -821,7 +836,11 @@ public class Launcher : SingletonMono<Launcher>
             return;
         }
 
-        GlobalInfoManager.GetInstance().RecordSettlement(settlement);
+        GlobalInfoManager global = GlobalInfoManager.GetInstance();
+        PlayerInfoData run = PlayerInfoManager.GetInstance().GetSnapshot();
+        global.RememberStarBoard(run);
+        global.SettledAchievements.Merge(run);
+        global.RecordSettlement(settlement);
         ReturnToStartMenuInternal(deleteSave: true);
     }
 
@@ -830,6 +849,8 @@ public class Launcher : SingletonMono<Launcher>
         PlayerInfoManager.GetInstance().TurnCompleted -= SaveAfterTurnCompleted;
         MissionAPI.Shutdown();
         Grow2TalentEffectSystem.GetInstance().Clear();
+        AchievementProgress.ResetNotices();
+        KitchenBackgroundWork.ResetSession();
 
         if (deleteSave)
         {

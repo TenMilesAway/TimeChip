@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f262818b55b0f4418296bad0176bdab, type: 3}
+  m_Name: "2"
+  m_EditorClassIdentifier:
+  <DialogueName>k__BackingField: "2"
+  <Text>k__BackingField: "以前一起摆渡的搭档，腿脚慢了，打从那头走过来，得歇两回。"
+  <Choices>k__BackingField:
+  - <Text>k__BackingField: "再添一张歇脚凳"
+    <NextDialogue>k__BackingField: {fileID: 11400000, guid: b3aa9f65461f57789c529ce6cbe0534d, type: 2}
+  - <Text>k__BackingField: "约在桥头见"
+    <NextDialogue>k__BackingField: {fileID: 11400000, guid: ff5de188c2a05f598156fa8e4c3008d3, type: 2}
+  <DialogueType>k__BackingField: 1
+  <Speaker>k__BackingField: 4
+  <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[xiong_dashan_normal]
+  <BindSelectTarget>k__BackingField: 0
+  <SelectTargetIndex>k__BackingField: 0
+  <Reward>k__BackingField:
+  <IsStartingDialogue>k__BackingField: 0

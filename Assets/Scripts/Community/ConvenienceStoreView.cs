@@ -5,6 +5,7 @@ using UnityEngine.UI;
 public class ConvenienceStoreView : UIBasePanel
 {
     private const int ItemsPerMonth = 6;
+    private const int FirstSavingsMissionId = 100;
     private const int ConvenienceScaleId = 4;
     private const float ScaleDivisor = 10000f;
 
@@ -61,6 +62,7 @@ public class ConvenienceStoreView : UIBasePanel
         playerInfoManager.TurnAdvanced += RefreshMonthlyOffers;
         RefreshMonthlyOffers();
         RefreshSimulationCoins(playerInfoManager);
+        MissionAPI.Broadcast(new MissionMessage(MissionEventType.ConvenienceStoreView));
     }
 
     protected override void HideHandle()
@@ -123,6 +125,7 @@ public class ConvenienceStoreView : UIBasePanel
         {
             cfg.Convenience config = configurations[i];
             if (config.Weight <= 0 ||
+                !SpecialLottery.IsUnlockedCurrency(config.ItemId) ||
                 config.Num <= 0 ||
                 !TryGetProductPresentation(config.ItemId, out _, out _))
             {
@@ -181,6 +184,11 @@ public class ConvenienceStoreView : UIBasePanel
 
     private static List<cfg.Convenience> SelectOffers(List<cfg.Convenience> candidates)
     {
+        // 拿到地铁卡前，普通价和特价转盘币都减半权重。同月已生成的货架不重抽。
+        bool early = !PlayerInfoManager.GetInstance().HasCompletedMission(FirstSavingsMissionId);
+        int Weight(cfg.Convenience offer) => early && offer.ItemId == BasePropertyId.WheelCoin
+            ? Mathf.Max(1, offer.Weight / 2) : offer.Weight;
+
         List<cfg.Convenience> pool = new List<cfg.Convenience>(candidates);
         List<cfg.Convenience> selectedOffers = new List<cfg.Convenience>(ItemsPerMonth);
 
@@ -195,7 +203,7 @@ public class ConvenienceStoreView : UIBasePanel
             long totalWeight = 0;
             for (int j = 0; j < pool.Count; j++)
             {
-                totalWeight += pool[j].Weight;
+                totalWeight += Weight(pool[j]);
             }
 
             long roll = TurnRandom.Range($"ConvenienceStore.Offer.{i}", totalWeight);
@@ -203,7 +211,7 @@ public class ConvenienceStoreView : UIBasePanel
             int selectedIndex = pool.Count - 1;
             for (int j = 0; j < pool.Count; j++)
             {
-                accumulatedWeight += pool[j].Weight;
+                accumulatedWeight += Weight(pool[j]);
                 if (roll < accumulatedWeight)
                 {
                     selectedIndex = j;

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f262818b55b0f4418296bad0176bdab, type: 3}
+  m_Name: "3"
+  m_EditorClassIdentifier:
+  <DialogueName>k__BackingField: "3"
+  <Text>k__BackingField: "说说看。最忙的是哪一段？"
+  <Choices>k__BackingField:
+  - <Text>k__BackingField: "帮她找人换班"
+    <NextDialogue>k__BackingField: {fileID: 11400000, guid: 0edb1a0907395c3a91d421466e968862, type: 2}
+  - <Text>k__BackingField: "把河边的声音带来"
+    <NextDialogue>k__BackingField: {fileID: 11400000, guid: 95b867d8ee155424b5cc7406496961e5, type: 2}
+  <DialogueType>k__BackingField: 1
+  <Speaker>k__BackingField: 0
+  <SpeakerExpressionPath>k__BackingField: Assets/Art/Role/SpriteAtlas.spriteatlasv2[role_me_smile]
+  <BindSelectTarget>k__BackingField: 0
+  <SelectTargetIndex>k__BackingField: 0
+  <Reward>k__BackingField:
+  <IsStartingDialogue>k__BackingField: 0

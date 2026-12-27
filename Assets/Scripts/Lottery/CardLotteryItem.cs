@@ -1,10 +1,16 @@
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
-public class CardLotteryItem : MonoBehaviour
+public class CardLotteryItem : MonoBehaviour, IPointerClickHandler
 {
-    private const float ScaleDivisor = 10000f;
+    private System.Action _onSelect;
+    private int _itemId;
+    private Vector3 _defaultScale;
+    private Image _back;
+
+    private readonly LotteryPresentation _prize = new LotteryPresentation();
 
     [SerializeField] private Image _icon;
     [SerializeField] private Text _num;
@@ -12,46 +18,76 @@ public class CardLotteryItem : MonoBehaviour
     [SerializeField] private GameObject _goCardBg;     // 未翻牌时的 GO
     [SerializeField] private GameObject _goSelectedBg; // 翻牌后的 GO
 
-    private int _presentationVersion;
     private Vector3 _defaultRotation;
 
     private void Awake()
     {
         _defaultRotation = transform.localEulerAngles;
+        _defaultScale = transform.localScale;
+        _back = _goCardBg.GetComponent<Image>();
     }
 
     private void OnDestroy()
     {
+        _prize.Clear();
         DOTween.Kill(this);
+    }
+
+    public void Bind(System.Action onSelect)
+    {
+        _onSelect = onSelect;
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (_itemId > 0) LotteryPresentation.OpenDetail(_itemId);
+        else
+        {
+            UiButtonAudio.PlayClick();
+            _onSelect?.Invoke();
+        }
+    }
+
+    public void SetSelected(bool selected)
+    {
+        _back.color = selected ? new Color(1f, 0.75f, 0.28f) : Color.white;
+        transform.localScale = _defaultScale * (selected ? 1.09f : 1f);
+    }
+
+    public void PlayLinePulse(int offset)
+    {
+        DOTween.Kill(this);
+        transform.localScale = _defaultScale;
+        transform.DOScale(_defaultScale * 1.11f, 0.15f).SetDelay(offset * 0.075f)
+            .SetLoops(2, LoopType.Yoyo).SetUpdate(true).SetTarget(this);
     }
 
     public void SetUnopened()
     {
-        _presentationVersion++;
         DOTween.Kill(this);
         transform.localEulerAngles = _defaultRotation;
-        _icon.sprite = null;
+        _prize.Clear();
+        _icon.enabled = false;
         _num.text = string.Empty;
+        _itemId = 0;
         _goCardBg.SetActive(true);
         _goSelectedBg.SetActive(false);
     }
 
     public void SetOpened(CommonRewardItemData reward)
     {
-        _presentationVersion++;
         DOTween.Kill(this);
         transform.localEulerAngles = _defaultRotation;
         _goCardBg.SetActive(false);
         _goSelectedBg.SetActive(true);
-        SetRewardPresentation(reward, _presentationVersion);
+        SetRewardPresentation(reward);
     }
 
     public void PlayRevealAnimation(CommonRewardItemData reward)
     {
-        _presentationVersion++;
-        int presentationVersion = _presentationVersion;
         DOTween.Kill(this);
-        _icon.sprite = null;
+        _prize.Clear();
+        _icon.enabled = false;
         _num.text = string.Empty;
         _goCardBg.SetActive(true);
         _goSelectedBg.SetActive(false);
@@ -66,7 +102,7 @@ public class CardLotteryItem : MonoBehaviour
             {
                 _goCardBg.SetActive(false);
                 _goSelectedBg.SetActive(true);
-                SetRewardPresentation(reward, presentationVersion);
+                SetRewardPresentation(reward);
             })
             .Append(transform.DOLocalRotate(
                 _defaultRotation,
@@ -76,40 +112,11 @@ public class CardLotteryItem : MonoBehaviour
             .SetTarget(this);
     }
 
-    private async void SetRewardPresentation(
-        CommonRewardItemData reward,
-        int presentationVersion)
+    private void SetRewardPresentation(CommonRewardItemData reward)
     {
-        _icon.sprite = null;
-        _num.text = reward.itemCount.ToString();
-
-        cfg.Tables tables = DataTableMananger.GetInstance().Tables;
-        cfg.Base baseConfig = tables.BaseTable.GetOrDefault(reward.itemId);
-        cfg.Item itemConfig = baseConfig == null ? tables.ItemTable.GetOrDefault(reward.itemId) : null;
-        if (baseConfig == null && itemConfig == null)
-        {
-            Debug.LogError($"时光星阵奖励配置不存在: [{reward.itemId}]", this);
-            return;
-        }
-
-        string iconPath = baseConfig == null ? itemConfig.Icon : baseConfig.Icon;
-        int rewardScale = baseConfig == null ? itemConfig.RewardScale : baseConfig.RewardScale;
-        Sprite icon = await GameManager.Resource.LoadResource<Sprite>(
-            iconPath,
-            $"{GetInstanceID()}_{presentationVersion}");
-        if (presentationVersion != _presentationVersion || !isActiveAndEnabled)
-        {
-            return;
-        }
-
-        if (icon == null)
-        {
-            Debug.LogError($"时光星阵奖励图标加载失败: [{reward.itemId}], [{iconPath}]", this);
-            return;
-        }
-
-        _icon.sprite = icon;
-        _icon.SetNativeSize();
-        _icon.rectTransform.localScale = Vector3.one * (rewardScale / ScaleDivisor);
+        _itemId = reward.itemId;
+        _num.text = $"×{reward.itemCount}";
+        _num.raycastTarget = false;
+        _prize.ShowIcon(_icon, _itemId, 72f);
     }
 }

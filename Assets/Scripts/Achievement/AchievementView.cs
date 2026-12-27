@@ -18,6 +18,7 @@ public class AchievementView : UIBasePanel
     private int _currentPage = 1;
     private int _finishedCount;
     private bool _isUiReady;
+    private PlayerInfoData _run;
 
     private void Awake()
     {
@@ -36,11 +37,14 @@ public class AchievementView : UIBasePanel
     protected override void InitHandle(OpenUIParam param)
     {
         base.InitHandle(param);
+        _run = param?.data as PlayerInfoData;
+        _currentPage = 1;
         RefreshAchievements();
     }
 
     protected override void CloseHandle()
     {
+        _run = null;
         base.CloseHandle();
         if (Launcher.Instance != null)
         {
@@ -95,14 +99,22 @@ public class AchievementView : UIBasePanel
                 continue;
             }
 
+            // 未发现的成就不占行、不计总数，翻页和点数也不会暗示其存在。
+            bool earned = IsFinished(achievement);
+            if (!earned && AchievementProgress.IsSecret(achievement)) continue;
             _achievements.Add(achievement);
-            if (IsFinished(achievement))
+            if (earned)
             {
                 _finishedCount++;
             }
         }
 
-        _achievements.Sort((left, right) => left.Id.CompareTo(right.Id));
+        // 让已发现的隐藏成就排在普通成就前面。
+        _achievements.Sort((left, right) =>
+        {
+            int first = AchievementProgress.IsSecret(right).CompareTo(AchievementProgress.IsSecret(left));
+            return first != 0 ? first : left.Id.CompareTo(right.Id);
+        });
         _currentPage = Mathf.Clamp(_currentPage, 1, GetMaxPage());
         RefreshPage();
     }
@@ -142,7 +154,9 @@ public class AchievementView : UIBasePanel
             }
 
             cfg.Achievement achievement = _achievements[achievementIndex];
-            _items[i].SetData(achievement, IsFinished(achievement));
+            bool finished = IsFinished(achievement);
+            _items[i].SetData(achievement, finished,
+                finished ? null : AchievementProgress.PublicProgress(achievement, _run));
         }
 
         _txtFinished.text = string.Format("已完成：{0} / {1}", _finishedCount, _achievements.Count);
@@ -191,6 +205,12 @@ public class AchievementView : UIBasePanel
 
     private static bool IsFinished(cfg.Achievement achievement)
     {
-        return false;
+        if (achievement.Condition == StoryMissions.AchievementCondition)
+            return GlobalInfoManager.GetInstance().HasStoryAchievement(achievement.Id);
+
+        if (achievement.Condition == SpecialLottery.AchievementCondition)
+            return GlobalInfoManager.GetInstance().StarAchievementGranted;
+
+        return GlobalInfoManager.GetInstance().HasAchievement(achievement.Id);
     }
 }

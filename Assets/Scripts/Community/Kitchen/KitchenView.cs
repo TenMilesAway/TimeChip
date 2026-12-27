@@ -3,7 +3,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class KitchenView : UIBasePanel
+public partial class KitchenView : UIBasePanel
 {
     private const float MatIconScaleDivisor = 10000f;
     private const string HearthProgressCookingText = "烹饪中...";
@@ -31,7 +31,7 @@ public class KitchenView : UIBasePanel
     [SerializeField] private GameObject _inventoryView;
     [SerializeField] private GameObject _hearthView;
     [SerializeField] private GameObject _cuttingView;
-    [SerializeField] private GameObject _menuView;
+    private KitchenCookbook _book;
 
     [Header("冰箱")]
     [SerializeField] private Button _btnLeft;
@@ -105,6 +105,7 @@ public class KitchenView : UIBasePanel
             _btnBack.onClick.AddListener(OnClickBack);
         }
 
+        UiButtonAudio.Bind(_btnMenu, OpenCookbook);
         UiButtonAudio.Bind(_btnInventory, OnClickInventory);
         UiButtonAudio.Bind(_btnCloseInventoryView, OnClickCloseInventory);
         UiButtonAudio.Bind(_btnLeft, OnClickFridgePreviousPage);
@@ -172,11 +173,12 @@ public class KitchenView : UIBasePanel
                 }
 
                 int index = i;
-                orderItem.Bind(index, OnDeliverKitchenOrder);
+                orderItem.Bind(index, OnDeliverKitchenOrder, OpenDish);
             }
         }
 
         CacheHearthProgressVisualDefaults();
+        BuildCanteen();
     }
 
     protected override void ShowHandle()
@@ -184,11 +186,16 @@ public class KitchenView : UIBasePanel
         base.ShowHandle();
 
         PlayerInfoManager playerInfoManager = PlayerInfoManager.GetInstance();
-        KitchenOrderTurnService.EnsureCurrentTurnOrders(playerInfoManager);
+        KitchenBackgroundWork.Resume();
+        // 存档可能恰好停在备料后、开火前。还原尚未开工的食材，进行中的工位继续计时。
+        ReturnMatLeftToInventoryIfPresent();
+        ReturnHearthMaterialsToInventoryIfPresent();
+        playerInfoManager.OpenCanteen();
         playerInfoManager.TurnAdvanced -= RefreshOrderSection;
         playerInfoManager.TurnAdvanced += RefreshOrderSection;
         playerInfoManager.PlayerInfoChanged -= OnPlayerInfoChanged;
         playerInfoManager.PlayerInfoChanged += OnPlayerInfoChanged;
+        _workFlags = -1;
         KitchenBackgroundWork.WorkstationChanged += OnKitchenWorkstationChanged;
         SetInventoryViewVisible(false);
         SetCuttingViewVisible(false);
@@ -208,6 +215,9 @@ public class KitchenView : UIBasePanel
 
     protected override void CloseHandle()
     {
+        _book.Hide();
+        _selectedRecipe = _newLevel = 0;
+        _lesson.gameObject.SetActive(false);
         _fridgeRefreshVersion++;
         _cuttingRefreshVersion++;
         _hearthRefreshVersion++;
@@ -222,6 +232,8 @@ public class KitchenView : UIBasePanel
 
     protected override void OnDestroy()
     {
+        _book?.Dispose();
+        if (_btnMenu != null) _btnMenu.onClick.RemoveListener(OpenCookbook);
         PlayerInfoManager playerInfoManager = PlayerInfoManager.GetInstance();
         playerInfoManager.TurnAdvanced -= RefreshOrderSection;
         playerInfoManager.PlayerInfoChanged -= OnPlayerInfoChanged;
@@ -339,6 +351,7 @@ public class KitchenView : UIBasePanel
 
     private void OnPlayerInfoChanged(PlayerInfoManager playerInfoManager)
     {
+        if (_preparing) return;
         RefreshOrderSection();
         if (_isInventoryViewVisible)
         {
@@ -390,6 +403,27 @@ public class KitchenView : UIBasePanel
 
     private void OnKitchenWorkstationChanged()
     {
+        int flags = (IsCuttingInProgress ? 1 : 0) | (IsCookingInProgress ? 2 : 0) |
+            (IsHearthDishSpoilInProgress ? 4 : 0);
+        if (_workFlags == flags)
+        {
+            // 计时每帧更新，背包和图标只在工位状态切换时重新加载。
+            if (IsCuttingInProgress)
+            {
+                SyncCuttingProgressVisual();
+                RefreshBoardHint(false);
+            }
+            if (ShouldShowHearthProgress)
+            {
+                SyncCookingProgressVisual();
+                RefreshStoveHint(false);
+            }
+            return;
+        }
+        _workFlags = flags;
+        RefreshStoveHint(true);
+        RefreshBoardHint(true);
+        _book.Refresh();
         if (IsCuttingInProgress)
         {
             SetCuttingProgressVisible(true);
@@ -475,6 +509,7 @@ public class KitchenView : UIBasePanel
     private void SetInventoryViewVisible(bool visible)
     {
         _isInventoryViewVisible = visible;
+        RefreshStationBackdrop();
         if (_inventoryView != null)
         {
             _inventoryView.SetActive(visible);
@@ -489,6 +524,7 @@ public class KitchenView : UIBasePanel
         }
 
         _isCuttingViewVisible = visible;
+        RefreshStationBackdrop();
         if (_cuttingView != null)
         {
             _cuttingView.SetActive(visible);
@@ -526,6 +562,7 @@ public class KitchenView : UIBasePanel
         }
 
         _isHearthViewVisible = visible;
+        RefreshStationBackdrop();
         if (_hearthView != null)
         {
             _hearthView.SetActive(visible);
@@ -1069,11 +1106,13 @@ public class KitchenView : UIBasePanel
         }
 
         int itemId = Workstation.CutMatRightItemId;
-        PlayerInfoManager.GetInstance().AddItem(itemId, 1);
+        int amount = itemId == 7107 ? 3 : 1;
+        if (itemId == 7107) PlayerInfoManager.GetInstance().Kitchen.handCutFish += amount;
         Workstation.CutMatRightItemId = 0;
+        PlayerInfoManager.GetInstance().AddItem(itemId, amount);
         RefreshMatSlotsVisual();
         RefreshCuttingInventory();
-        PresentKitchenCollectedReward(itemId);
+        PresentKitchenCollectedReward(itemId, amount);
     }
 
     private void OnClickCut()
@@ -1178,6 +1217,7 @@ public class KitchenView : UIBasePanel
 
     private void RefreshMatSlotsVisual()
     {
+        RefreshBoardHint(true);
         _matIconLoadVersion++;
         RefreshMatLabel(_txtMatLeft, Workstation.CutMatLeftItemId);
         RefreshMatLabel(_txtMatRight, Workstation.CutMatRightItemId);
@@ -1459,8 +1499,12 @@ public class KitchenView : UIBasePanel
         }
 
         int itemId = Workstation.HearthDishItemId;
-        PlayerInfoManager.GetInstance().AddItem(itemId, 1);
         Workstation.HearthDishItemId = 0;
+        PlayerInfoManager player = PlayerInfoManager.GetInstance();
+        player.AddItem(itemId, 1);
+        player.Kitchen.Collect(itemId, Workstation.UsedRiverFish);
+        Workstation.UsedRiverFish = false;
+        RefreshKitchenSign();
         RefreshHearthSlotsVisual();
         RefreshHearthInventory();
         PresentKitchenCollectedReward(itemId);
@@ -1498,6 +1542,11 @@ public class KitchenView : UIBasePanel
                 out cfg.Kitchen recipe,
                 out List<int> matchedCookMaterials))
         {
+            if (!PlayerInfoManager.GetInstance().Kitchen.CanMake(recipe.OutputItemId))
+            {
+                CommonTipView.Show($"食堂升到 {KitchenProgress.RequiredLevel(recipe.OutputItemId)} 级才能做{recipe.Name}，食材还在灶上");
+                return;
+            }
             if (!KitchenBackgroundWork.TryStartCooking(recipe, matchedCookMaterials))
             {
                 return;
@@ -1600,6 +1649,7 @@ public class KitchenView : UIBasePanel
 
     private void RefreshHearthSlotsVisual()
     {
+        RefreshStoveHint(true);
         _hearthIconLoadVersion++;
         for (int i = 0; i < HearthMaterialSlotCount; i++)
         {
@@ -1698,6 +1748,11 @@ public class KitchenView : UIBasePanel
         }
 
         string resourceTag = GetInstanceID().ToString();
+        RefreshKitchenSign();
+        int served = 0;
+        foreach (var order in orders)
+            if (order.isCompleted) served++;
+        _tableCount.text = $"本月已完成 {served} / {orders.Count} 桌   ·   下月更新订单";
         int displayCount = Mathf.Min(_orders.Length, orders.Count);
         for (int i = 0; i < displayCount; i++)
         {
@@ -1722,6 +1777,7 @@ public class KitchenView : UIBasePanel
     private void OnDeliverKitchenOrder(int orderIndex)
     {
         PlayerInfoManager playerInfoManager = PlayerInfoManager.GetInstance();
+        int beforeLevel = playerInfoManager.Kitchen.Level;
         if (!playerInfoManager.TryDeliverKitchenOrderDish(
                 orderIndex,
                 out bool orderJustCompleted,
@@ -1733,6 +1789,8 @@ public class KitchenView : UIBasePanel
         }
 
         RefreshOrderSection();
+        if (playerInfoManager.Kitchen.Level > beforeLevel)
+            CelebrateLevelUp();
         if (!orderJustCompleted ||
             completionRewards == null ||
             completionRewards.Count == 0)
@@ -1779,9 +1837,10 @@ public class KitchenView : UIBasePanel
     {
         GameManager.Audio.Play(AudioDefine.SFXClose);
         Close();
+        MissionAPI.TryStartStory(StoryMissions.Canteen);
     }
 
-    private static void PresentKitchenCollectedReward(int itemId)
+    private static void PresentKitchenCollectedReward(int itemId, int amount = 1)
     {
         if (itemId <= 0)
         {
@@ -1795,7 +1854,7 @@ public class KitchenView : UIBasePanel
                 new CommonRewardItemData
                 {
                     itemId = itemId,
-                    itemCount = 1
+                    itemCount = amount
                 }
             },
             rewardsAlreadyGranted = true

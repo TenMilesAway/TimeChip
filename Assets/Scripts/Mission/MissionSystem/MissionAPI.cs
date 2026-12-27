@@ -49,6 +49,7 @@ public static class MissionAPI
     public static void Shutdown()
     {
         UnsubscribePlayerEvents();
+        MissionDialogueService.EndSession();
         _isInitialized = false;
         _hasBroadcastSimulationCoinBalance = false;
         ClearRuntimeMissionsWithoutSave();
@@ -96,8 +97,9 @@ public static class MissionAPI
         EvaluateAvailableMissions(isNewGame);
         SynchronizeSubmitMissionProgresses();
         BroadcastSimulationCoinBalance(force: true);
-        SynchronizeAdvanceTurnMissions();
+        RestoreElapsedMonthProgress();
         CheckDeadlines();
+        TryStartStory();
     }
 
     /// <summary>按配置 ID 开启任务（调试或脚本入口）。</summary>
@@ -152,58 +154,51 @@ public static class MissionAPI
             return false;
         }
 
-        missionData.awaitingSelectTarget = false;
-        missionData.selectTargetIndex = selectTargetIndex;
-        missionData.resolvedSelectTarget = resolvedTarget;
-        if (!TryParseItemTarget(
-                resolvedTarget.Contains(";")
-                    ? resolvedTarget.Split(';')[0]
-                    : resolvedTarget,
-                out int targetItemId,
-                out int targetItemCount))
+        int targetItemId = 0;
+        int targetItemCount = 0;
+        if (missionConfig.Message == "Item" &&
+            !TryParseItemTarget(resolvedTarget.Split(';')[0], out targetItemId, out targetItemCount))
         {
-            Debug.LogError(
-                $"[任务系统] select 任务目标解析失败: [{missionId}], [{resolvedTarget}]");
-            missionData.awaitingSelectTarget = true;
+            Debug.LogError($"[任务系统] select 任务目标解析失败: [{missionId}], [{resolvedTarget}]");
             return false;
-        }
-
-        missionData.targetItemId = targetItemId;
-        missionData.targetItemCount = targetItemCount;
-        _isSynchronizingMissions = true;
-        try
-        {
-            _playerInfoManager.RecordCompletedMissionSelectOutcome(
-                missionId,
-                selectTargetIndex);
-        }
-        finally
-        {
-            _isSynchronizingMissions = false;
         }
 
         if (!MissionProtoManager.GetInstance().TryCreateMissionProto(
-                missionConfig,
-                missionData.targetItemId,
-                missionData.targetItemCount,
-                resolvedTarget,
+                missionConfig, targetItemId, targetItemCount, resolvedTarget,
                 out MissionPrototype<MissionMessage> missionProto))
         {
-            missionData.awaitingSelectTarget = true;
             return false;
         }
 
-        MissionTimings[missionId] = missionData;
+        missionData.awaitingSelectTarget = false;
+        missionData.selectTargetIndex = selectTargetIndex;
+        missionData.resolvedSelectTarget = resolvedTarget;
+        missionData.targetItemId = targetItemId;
+        missionData.targetItemCount = targetItemCount;
         if (!MissionManager.StartMission(missionProto))
         {
             missionData.awaitingSelectTarget = true;
             return false;
         }
 
+        _isSynchronizingMissions = true;
+        try
+        {
+            _playerInfoManager.RecordCompletedMissionSelectOutcome(missionId, selectTargetIndex);
+        }
+        finally
+        {
+            _isSynchronizingMissions = false;
+        }
+
         SaveMissions();
         SynchronizeSubmitMissionProgresses();
         BroadcastSimulationCoinBalance(force: true);
-        SynchronizeAdvanceTurnMissions();
+        if (missionConfig.Message == StoryMissions.Message)
+        {
+            ShowMissionStartedTip(missionConfig);
+            Launcher.Instance?.SaveCurrentGame();
+        }
         return true;
     }
 
@@ -259,6 +254,20 @@ public static class MissionAPI
 
         Mission<MissionMessage> mission = MissionManager.GetMission(missionId.ToString());
         return mission != null && !mission.IsFinished;
+    }
+
+    internal static bool TryGetStoryAction(cfg.Mission config, out MissionEventType action)
+    {
+        action = default;
+        if (config.Message != StoryMissions.Message ||
+            !MissionTimings.TryGetValue(config.Id.ToString(), out PlayerMissionData data) ||
+            data.awaitingSelectTarget)
+        {
+            return false;
+        }
+
+        string target = IsSelectTargetType(config) ? data.resolvedSelectTarget : config.Target;
+        return Enum.TryParse(target, out action);
     }
 
     /// <summary>仅由社区 <c>_may</c> 按钮点击开启端午促销（任务 4000）。</summary>
@@ -416,6 +425,8 @@ public static class MissionAPI
             if (data.awaitingSelectTarget)
             {
                 MissionTimings[data.missionId] = CreateMissionData(missionConfig, data);
+                // 如果玩家停在对话选择前，读档后仍需作出选择。
+                MissionDialogueService.TryPlayStartDialogue(missionConfig);
                 continue;
             }
 
@@ -444,9 +455,19 @@ public static class MissionAPI
     private static void OnTurnAdvanced()
     {
         CheckDeadlines();
+        if (!_isInitialized) return;
         EnsureMonthlyRandomMissionOffer();
         Broadcast(new MissionMessage(MissionEventType.AdvanceTurn, 1));
         EvaluateAvailableMissions(false);
+        TryStartStory();
+    }
+
+    internal static void TryStartStory(string venue = null)
+    {
+        if (!_isInitialized) return;
+        PlayerInfoData snapshot = _playerInfoManager.GetSnapshot();
+        StoryMissions.TryStartSeries(_playerInfoManager, snapshot,
+            config => CanStartMission(config, false, snapshot), venue);
     }
 
     private static void OnPlayerInfoChanged(PlayerInfoManager playerInfoManager)
@@ -461,7 +482,6 @@ public static class MissionAPI
         }
 
         BroadcastSimulationCoinBalance();
-        SynchronizeAdvanceTurnMissions();
     }
 
     private static void EvaluateAvailableMissions(bool allowInitialMissions)
@@ -481,15 +501,16 @@ public static class MissionAPI
             {
                 cfg.Mission missionConfig = configs[i];
                 if (missionConfig.Id == DragonBoatPromotionMissionId ||
-                    missionConfig.Id == DaughterBranchTestMissionId)
+                    missionConfig.Id == DaughterBranchTestMissionId ||
+                    StoryMissions.IsOpening(missionConfig))
                 {
                     continue;
                 }
 
                 string missionId = missionConfig.Id.ToString();
-                if (MissionManager.GetMission(missionId) != null ||
+                if (MissionTimings.ContainsKey(missionId) ||
                     playerData.completedMissionIds.Contains(missionId) ||
-                    !CanStartMission(missionConfig, allowInitialMissions))
+                    !CanStartMission(missionConfig, allowInitialMissions, playerData))
                 {
                     continue;
                 }
@@ -546,7 +567,8 @@ public static class MissionAPI
         }
     }
 
-    private static bool CanStartMission(cfg.Mission missionConfig, bool allowInitialMissions)
+    private static bool CanStartMission(
+        cfg.Mission missionConfig, bool allowInitialMissions, PlayerInfoData playerData)
     {
         if (missionConfig.Id == DragonBoatPromotionMissionId)
         {
@@ -558,7 +580,6 @@ public static class MissionAPI
             return false;
         }
 
-        PlayerInfoData playerData = _playerInfoManager.GetSnapshot();
         string condition = missionConfig.Condition;
         if (string.IsNullOrEmpty(condition))
         {
@@ -613,6 +634,18 @@ public static class MissionAPI
         cfg.Mission missionConfig,
         PlayerInfoData playerData)
     {
+        if (itemCondition.StartsWith(StoryMissions.OpeningPrefix, StringComparison.Ordinal))
+            return StoryMissions.IsOpening(missionConfig);
+        if (itemCondition == "fished") return _playerInfoManager.HasCaughtFish;
+        if (itemCondition.StartsWith(StoryMissions.Fishing, StringComparison.Ordinal))
+            return int.TryParse(itemCondition.Substring(StoryMissions.Fishing.Length), out int catches) &&
+                playerData.fishCatchCount >= catches && _playerInfoManager.HasCaughtFish;
+
+        if (itemCondition.StartsWith(StoryMissions.Canteen, StringComparison.Ordinal))
+            return int.TryParse(itemCondition.Substring(StoryMissions.Canteen.Length), out int level) &&
+                _playerInfoManager.GetItemCount(KitchenProgress.Key) > 0 &&
+                _playerInfoManager.Kitchen.Level >= level;
+
         if (itemCondition.StartsWith("currentMonth:"))
         {
             return int.TryParse(itemCondition.Substring(13), out int requiredMonth) &&
@@ -768,7 +801,6 @@ public static class MissionAPI
             }
 
             BroadcastSimulationCoinBalance(force: true);
-            SynchronizeAdvanceTurnMissions();
             return;
         }
 
@@ -798,7 +830,7 @@ public static class MissionAPI
         MissionTimings[missionId] = missionData;
         SavePendingSelectMissions();
         Debug.Log("[任务系统] 开启 select 任务(待选项): " + missionConfig.Id + " - " + missionConfig.Name);
-        ShowMissionStartedTip(missionConfig);
+        if (missionConfig.Message != StoryMissions.Message) ShowMissionStartedTip(missionConfig);
         if (playStartDialogue)
         {
             MissionDialogueService.TryPlayStartDialogue(missionConfig);
@@ -1082,46 +1114,29 @@ public static class MissionAPI
         }
     }
 
-    private static void SynchronizeAdvanceTurnMissions()
+    // 只有实际跨月才广播 AdvanceTurn。读旧档时按接取日期补齐普通月份任务，
+    // 不向同一时刻刚接到的支线重复发送推进事件。
+    private static void RestoreElapsedMonthProgress()
     {
-        if (!_isInitialized || _playerInfoManager == null || _isRestoringMissions)
+        bool changed = false;
+        foreach (var mission in MissionManager.GetMissions())
         {
-            return;
+            if (mission.IsFinished ||
+                !TryGetMissionConfig(mission.id, out cfg.Mission config) ||
+                config.Message != "AdvanceTurn" ||
+                !MissionTimings.TryGetValue(mission.id, out PlayerMissionData timing) ||
+                !int.TryParse(config.Target, out int target)) continue;
+
+            int elapsed = (_playerInfoManager.CurrentAge - timing.startedAge) * 12 +
+                _playerInfoManager.CurrentMonth - timing.startedMonth;
+            int progress = Mathf.Min(elapsed, target);
+            if (progress <= mission.Progresses[0].currentCount) continue;
+
+            mission.RestoreProgress(new[] { progress });
+            changed = true;
         }
 
-        if (!IsAtOrAfter(
-                _playerInfoManager.CurrentAge,
-                _playerInfoManager.CurrentMonth,
-                22,
-                2) ||
-            !HasIncompleteAdvanceTurnMission())
-        {
-            return;
-        }
-
-        Broadcast(new MissionMessage(MissionEventType.AdvanceTurn, 1));
-    }
-
-    private static bool HasIncompleteAdvanceTurnMission()
-    {
-        Mission<MissionMessage>[] missions = MissionManager.GetMissions();
-        for (int i = 0; i < missions.Length; i++)
-        {
-            if (!TryGetMissionConfig(missions[i].id, out cfg.Mission missionConfig) ||
-                missionConfig.Message != "AdvanceTurn" ||
-                !int.TryParse(missionConfig.Target, out int targetCount))
-            {
-                continue;
-            }
-
-            MissionProgress[] progresses = missions[i].Progresses;
-            if (progresses.Length == 0 || progresses[0].currentCount < targetCount)
-            {
-                return true;
-            }
-        }
-
-        return false;
+        if (changed) SaveMissions();
     }
 
     private static void BroadcastSimulationCoinBalance(bool force = false)
@@ -1670,8 +1685,12 @@ public static class MissionAPI
             SaveMissions();
             if (isFinished)
             {
-                MissionDialogueService.TryPlayEndDialogue(missionConfig);
+                bool story = missionConfig?.Message == StoryMissions.Message;
+                cfg.Achievement unlocked = story
+                    ? GlobalInfoManager.GetInstance().TryUnlockStoryEnding(mission.id) : null;
+                MissionDialogueService.TryPlayEndDialogue(missionConfig, unlocked);
                 EvaluateAvailableMissions(false);
+                if (story) Launcher.Instance?.SaveCurrentGame();
             }
         }
 

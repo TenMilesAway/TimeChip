@@ -14,7 +14,7 @@ public class MainMenuView : UIBasePanel
     private const int CommunityReportMissionId = 201;
     private const int ClinicConsultationMissionId = 202;
     private const int DaughterBranchTestMissionId = 10000;
-    private const int RestaurantKeyItemId = 4029;
+    private const int RestaurantKeyItemId = KitchenProgress.Key;
     private const string AnimHeartHealthy = "AnimHeartHealthy";
     private const string AnimHeartUnwell = "AnimHeartUnwell";
     private const string AnimHeartCritical = "AnimHeartCritical";
@@ -304,9 +304,16 @@ public class MainMenuView : UIBasePanel
         NavigateTo(MainContentPage.Mission);
     }
 
-    private void OpenHome()
+    private async void OpenHome()
     {
-        NavigateTo(MainContentPage.Home);
+        await ShowHomePageAsync();
+    }
+
+    internal async Task ShowHomePageAsync()
+    {
+        await NavigateTo(MainContentPage.Home);
+        if (_currentContentPage == MainContentPage.Home)
+            MissionAPI.Broadcast(new MissionMessage(MissionEventType.HomeVisit));
     }
 
     private void OpenInventory()
@@ -331,7 +338,12 @@ public class MainMenuView : UIBasePanel
             });
     }
 
-    private void OpenKitchenView()
+    private void LateUpdate()
+    {
+        AchievementProgress.ShowPending();
+    }
+
+    internal void OpenKitchenView()
     {
         if (PlayerInfoManager.GetInstance().GetItemCount(RestaurantKeyItemId) <= 0)
         {
@@ -417,8 +429,9 @@ public class MainMenuView : UIBasePanel
             }
 
             _currentContentPage = targetPage;
-            // 完整任务页已显示全部奖励。切换时保留玩家原来的浮窗展开状态。
-            _missionOverlay.SetActive(targetPage != MainContentPage.Mission);
+            // 抽奖页的玩法与奖池入口和浮窗重叠。切换页面时保留原有展开状态。
+            _missionOverlay.SetActive(targetPage != MainContentPage.Mission &&
+                targetPage != MainContentPage.Lottery);
             GameManager.Audio.Play(AudioDefine.SFXClick);
         }
         finally
