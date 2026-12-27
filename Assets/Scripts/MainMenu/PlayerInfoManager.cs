@@ -192,6 +192,9 @@ public sealed class PlayerInfoData
     /// <summary>玩家已解锁的家具配置 ID 列表</summary>
     public List<int> unlockedHomeIds = new List<int>();
 
+    /// <summary>本局已换肤的家具，未记录的使用原款</summary>
+    public List<FurnitureSkin> furnitureSkins = new List<FurnitureSkin>();
+
     /// <summary>当前生效的 BUFF 实例</summary>
     public List<ActiveBuffData> activeBuffs = new List<ActiveBuffData>();
 
@@ -3215,6 +3218,55 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
         NotifyPlayerInfoChanged();
     }
 
+    public bool HasUnlockedFurnitureSkins =>
+        FurnitureSkin.IsUnlocked(DataTableMananger.GetInstance().Tables, Satisfaction);
+
+    public FurnitureStyle GetFurnitureStyle(int homeId)
+    {
+        foreach (FurnitureSkin skin in _data.furnitureSkins)
+        {
+            if (skin.homeId == homeId)
+            {
+                return skin.style;
+            }
+        }
+        return FurnitureStyle.Original;
+    }
+
+    /// <summary>整套校验通过再提交，试搭期间不修改玩家数据。</summary>
+    public bool TryApplyFurnitureSkins(IReadOnlyDictionary<int, FurnitureStyle> choices)
+    {
+        if (choices == null || choices.Count == 0 || !HasUnlockedFurnitureSkins)
+        {
+            return false;
+        }
+
+        bool changed = false;
+        foreach (var pair in choices)
+        {
+            if (!IsHomeUnlocked(pair.Key) || !FurnitureSkin.Supports(pair.Key, pair.Value))
+            {
+                return false;
+            }
+            changed |= GetFurnitureStyle(pair.Key) != pair.Value;
+        }
+        if (!changed)
+        {
+            return false;
+        }
+
+        _data.furnitureSkins.RemoveAll(skin => choices.ContainsKey(skin.homeId));
+        foreach (var pair in choices)
+        {
+            if (pair.Value != FurnitureStyle.Original)
+            {
+                _data.furnitureSkins.Add(new FurnitureSkin { homeId = pair.Key, style = pair.Value });
+            }
+        }
+        NotifyPlayerInfoChanged();
+        return true;
+    }
+
     /// <summary>判断指定家具是否已解锁</summary>
     public bool IsHomeUnlocked(int homeId)
     {
@@ -3577,6 +3629,8 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
             }
         }
 
+        FurnitureSkin.Normalize(_data.furnitureSkins, _data.unlockedHomeIds);
+
         if (_data.activeBuffs == null)
         {
             _data.activeBuffs = new List<ActiveBuffData>();
@@ -3802,6 +3856,9 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
             equippedFishBaitItemId = source.equippedFishBaitItemId,
             fishRecords = CreateFishRecordCopy(source.fishRecords),
             unlockedHomeIds = CreateHomeIdCopy(source.unlockedHomeIds),
+            furnitureSkins = source.furnitureSkins == null
+                ? new List<FurnitureSkin>()
+                : new List<FurnitureSkin>(source.furnitureSkins),
             activeBuffs = CreateActiveBuffCopy(source.activeBuffs),
             activeMissions = CreateMissionCopy(source.activeMissions),
             completedMissionIds = CreateMissionIdCopy(source.completedMissionIds),

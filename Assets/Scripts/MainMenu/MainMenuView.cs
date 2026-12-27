@@ -544,7 +544,7 @@ public class MainMenuView : UIBasePanel
     {
         List<ActiveBuffData> activeBuffs = PlayerInfoManager.GetInstance().GetActiveBuffs();
         string resourceTag = GetInstanceID().ToString();
-        List<ActiveBuffData> permanentBuffs = new List<ActiveBuffData>();
+        var permanentBuffs = new List<cfg.BuffConfig>();
         List<(cfg.BuffConfig config, ActiveBuffData data)> temporaryBuffs =
             new List<(cfg.BuffConfig, ActiveBuffData)>();
 
@@ -561,21 +561,18 @@ public class MainMenuView : UIBasePanel
 
             if (BuffSystem.IsPermanentActiveBuff(activeBuff, buffConfig))
             {
-                permanentBuffs.Add(activeBuff);
+                permanentBuffs.Add(buffConfig);
                 continue;
             }
 
             temporaryBuffs.Add((buffConfig, activeBuff));
         }
 
-        permanentBuffs.Sort((left, right) => left.buffId.CompareTo(right.buffId));
-
-        if (permanentBuffs.Count > 0)
+        var lines = PermanentBuffListPresentation.BuildStackedDisplayLines(
+            Grow2TalentEffectSystem.GetInstance().Bonuses, permanentBuffs, PlayerInfoManager.GetInstance().Satisfaction);
+        if (lines.Count > 0 && !await TryCreatePermanentBuffGroupItemAsync(lines, resourceTag, refreshVersion))
         {
-            if (!await TryCreatePermanentBuffGroupItemAsync(permanentBuffs, resourceTag, refreshVersion))
-            {
-                return;
-            }
+            return;
         }
 
         for (int i = 0; i < temporaryBuffs.Count; i++)
@@ -589,7 +586,7 @@ public class MainMenuView : UIBasePanel
     }
 
     private async System.Threading.Tasks.Task<bool> TryCreatePermanentBuffGroupItemAsync(
-        List<ActiveBuffData> permanentBuffs,
+        List<PermanentBuffLine> lines,
         string resourceTag,
         int refreshVersion)
     {
@@ -616,7 +613,7 @@ public class MainMenuView : UIBasePanel
         buffItem.transform.SetParent(_buffParent, false);
         buffItem.transform.SetAsFirstSibling();
         _buffItems.Add(buffItem);
-        buffItem.SetPermanentGroupData(permanentBuffs, resourceTag);
+        buffItem.SetPermanentGroupData(lines);
         return true;
     }
 

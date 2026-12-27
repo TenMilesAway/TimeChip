@@ -180,6 +180,7 @@ public sealed class BuffSystem : Singleton<BuffSystem>
     /// <summary>返回指定倍率效果的最终乘数。</summary>
     public float GetEffectMultiplier(string effectType)
     {
+        if (_playerInfoManager == null) return 1f;
         float multiplier = 1f;
         List<ActiveBuffData> activeBuffs = _playerInfoManager.GetActiveBuffs();
         for (int i = 0; i < activeBuffs.Count; i++)

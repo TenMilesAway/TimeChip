@@ -4,219 +4,459 @@
     "name": "时光回响",
     "branch": "通用",
     "prerequisiteId": 0,
-    "memoryPointCost": 24,
+    "memoryPointCost": 8,
     "effect": "TimeEcho",
-    "effectValue": 220,
-    "effectDesc": "每次零工报酬+220模拟币，结算时光点数+2%"
+    "effectValue": 20,
+    "effectDesc": "零工基础报酬 +20 模拟币，结算时光点数 +2%"
   },
   {
     "id": 1002,
     "name": "健壮",
     "branch": "健康",
     "prerequisiteId": 1001,
-    "memoryPointCost": 30,
+    "memoryPointCost": 8,
     "effect": "Health",
     "effectValue": 1,
-    "effectDesc": "零工和翻找垃圾桶时，健康消耗减少1点"
+    "effectDesc": "零工和翻找垃圾桶的健康消耗 -1 点"
   },
   {
     "id": 1003,
     "name": "多金",
     "branch": "经营",
     "prerequisiteId": 1001,
-    "memoryPointCost": 30,
+    "memoryPointCost": 8,
     "effect": "WorkIncome",
-    "effectValue": 30,
-    "effectDesc": "每次零工报酬额外增加30模拟币"
+    "effectValue": 20,
+    "effectDesc": "每次零工的基础报酬 +20 模拟币"
   },
   {
     "id": 1004,
     "name": "街角探宝",
     "branch": "探索",
     "prerequisiteId": 1001,
-    "memoryPointCost": 30,
+    "memoryPointCost": 8,
     "effect": "CommunityRandomPct",
-    "effectValue": 3,
-    "effectDesc": "社区随机事件的出现概率增加3个百分点"
+    "effectValue": 2,
+    "effectDesc": "社区随机事件的出现概率 +2 个百分点"
   },
   {
     "id": 1005,
     "name": "养精蓄力",
     "branch": "健康",
-    "prerequisiteId": 1002,
-    "memoryPointCost": 40,
+    "prerequisiteId": 1023,
+    "memoryPointCost": 12,
     "effect": "HealthFree",
-    "effectValue": 8,
-    "effectDesc": "零工和翻找垃圾桶时，有8%概率免除健康消耗"
+    "effectValue": 4,
+    "effectDesc": "零工和翻找垃圾桶时，免健康消耗概率 +4%"
   },
   {
     "id": 1006,
     "name": "精打细算",
     "branch": "经营",
-    "prerequisiteId": 1003,
-    "memoryPointCost": 40,
+    "prerequisiteId": 1024,
+    "memoryPointCost": 12,
     "effect": "ShopDiscount",
-    "effectValue": 10,
-    "effectDesc": "商店商品和医务室服务价格减少10模拟币"
+    "effectValue": 5,
+    "effectDesc": "商店商品和医务室治疗价格 -5 模拟币"
   },
   {
     "id": 1007,
     "name": "识鱼高手",
     "branch": "探索",
-    "prerequisiteId": 1004,
-    "memoryPointCost": 40,
+    "prerequisiteId": 1025,
+    "memoryPointCost": 12,
     "effect": "FishRarePct",
-    "effectValue": 15,
-    "effectDesc": "钓鱼时稀有鱼的抽取权重增加15%"
+    "effectValue": 7,
+    "effectDesc": "钓鱼时，稀有鱼的抽取权重 +7%"
   },
   {
     "id": 1008,
     "name": "强身健体",
     "branch": "健康",
-    "prerequisiteId": 1005,
-    "memoryPointCost": 50,
+    "prerequisiteId": 1026,
+    "memoryPointCost": 18,
     "effect": "Health",
     "effectValue": 1,
-    "effectDesc": "零工和翻找垃圾桶时，健康消耗再减少1点"
+    "effectDesc": "零工和翻找垃圾桶的健康消耗 -1 点"
   },
   {
     "id": 1009,
     "name": "委托酬金",
     "branch": "经营",
-    "prerequisiteId": 1006,
-    "memoryPointCost": 50,
+    "prerequisiteId": 1027,
+    "memoryPointCost": 18,
     "effect": "MissionReward",
-    "effectValue": 50,
-    "effectDesc": "任务中的模拟币奖励增加50模拟币"
+    "effectValue": 20,
+    "effectDesc": "有模拟币奖励的任务额外发放 20 模拟币"
   },
   {
     "id": 1010,
     "name": "好运相伴",
     "branch": "探索",
-    "prerequisiteId": 1007,
-    "memoryPointCost": 50,
+    "prerequisiteId": 1028,
+    "memoryPointCost": 18,
     "effect": "LotteryLuck",
-    "effectValue": 15,
-    "effectDesc": "抽奖时高品质物品的抽取权重增加15%"
+    "effectValue": 7,
+    "effectDesc": "抽奖时，高品质物品的抽取权重 +7%"
   },
   {
     "id": 1011,
     "name": "安心治疗",
     "branch": "健康",
-    "prerequisiteId": 1008,
-    "memoryPointCost": 60,
+    "prerequisiteId": 1029,
+    "memoryPointCost": 24,
     "effect": "ClinicRecovery",
-    "effectValue": 5,
-    "effectDesc": "医务室的两种治疗服务额外恢复5点健康"
+    "effectValue": 2,
+    "effectDesc": "医务室每次治疗额外恢复 2 点健康"
   },
   {
     "id": 1012,
     "name": "熟能生巧",
     "branch": "经营",
-    "prerequisiteId": 1009,
-    "memoryPointCost": 60,
+    "prerequisiteId": 1030,
+    "memoryPointCost": 24,
     "effect": "WorkExperience",
-    "effectValue": 5,
-    "effectDesc": "每次零工额外获得5点对应职业经验"
+    "effectValue": 3,
+    "effectDesc": "每次零工额外获得 3 点对应职业经验"
   },
   {
     "id": 1013,
     "name": "邻里互助",
     "branch": "探索",
-    "prerequisiteId": 1010,
-    "memoryPointCost": 60,
+    "prerequisiteId": 1031,
+    "memoryPointCost": 24,
     "effect": "CommunityExperiencePct",
-    "effectValue": 25,
-    "effectDesc": "获得的社区中心经验增加25%"
+    "effectValue": 10,
+    "effectDesc": "获得的社区中心经验 +10%"
   },
   {
     "id": 1014,
     "name": "月初休养",
     "branch": "健康",
-    "prerequisiteId": 1011,
-    "memoryPointCost": 70,
+    "prerequisiteId": 1032,
+    "memoryPointCost": 30,
     "effect": "MonthlyHealth",
-    "effectValue": 2,
-    "effectDesc": "每进入下一个月，恢复2点健康"
+    "effectValue": 1,
+    "effectDesc": "每进入下一个月，恢复 1 点健康"
   },
   {
     "id": 1015,
     "name": "安家置业",
     "branch": "经营",
-    "prerequisiteId": 1012,
-    "memoryPointCost": 70,
+    "prerequisiteId": 1033,
+    "memoryPointCost": 30,
     "effect": "FurnitureDiscountPct",
-    "effectValue": 10,
-    "effectDesc": "购买家具时额外享受九折优惠，可与折扣券叠加"
+    "effectValue": 5,
+    "effectDesc": "家具价格额外降低 5%，可与折扣券叠加"
   },
   {
     "id": 1016,
     "name": "人脉通达",
     "branch": "探索",
-    "prerequisiteId": 1013,
-    "memoryPointCost": 70,
+    "prerequisiteId": 1034,
+    "memoryPointCost": 30,
     "effect": "MonthlyOfferPct",
-    "effectValue": 15,
-    "effectDesc": "每月社区委托的出现概率增加15个百分点"
+    "effectValue": 7,
+    "effectDesc": "每月社区委托的出现概率 +7 个百分点"
   },
   {
     "id": 1017,
     "name": "充满活力",
     "branch": "健康",
-    "prerequisiteId": 1014,
-    "memoryPointCost": 80,
+    "prerequisiteId": 1035,
+    "memoryPointCost": 36,
     "effect": "StartingHealth",
-    "effectValue": 15,
-    "effectDesc": "开始新的人生时，健康上限和初始健康增加15点"
+    "effectValue": 5,
+    "effectDesc": "新人生的初始健康和健康上限各 +5 点"
   },
   {
     "id": 1018,
     "name": "年终奖金",
     "branch": "经营",
-    "prerequisiteId": 1015,
-    "memoryPointCost": 80,
+    "prerequisiteId": 1036,
+    "memoryPointCost": 36,
     "effect": "AnnualCoins",
-    "effectValue": 400,
-    "effectDesc": "每年进入12月时，额外获得400模拟币"
+    "effectValue": 200,
+    "effectDesc": "每年进入 12 月时，额外获得 200 模拟币"
   },
   {
     "id": 1019,
     "name": "鱼获丰收",
     "branch": "探索",
-    "prerequisiteId": 1016,
-    "memoryPointCost": 80,
+    "prerequisiteId": 1037,
+    "memoryPointCost": 36,
     "effect": "FishSalePct",
-    "effectValue": 15,
-    "effectDesc": "出售鱼获时，基础单价增加15%"
+    "effectValue": 8,
+    "effectDesc": "出售鱼获时，基础单价 +8%"
   },
   {
     "id": 1020,
     "name": "轻松上阵",
     "branch": "健康",
-    "prerequisiteId": 1017,
-    "memoryPointCost": 90,
+    "prerequisiteId": 1038,
+    "memoryPointCost": 44,
     "effect": "HealthFree",
-    "effectValue": 12,
-    "effectDesc": "零工和翻找时免除健康消耗的概率累计达到20%"
+    "effectValue": 4,
+    "effectDesc": "零工和翻找垃圾桶时，免健康消耗概率 +4%"
   },
   {
     "id": 1021,
     "name": "独当一面",
     "branch": "经营",
-    "prerequisiteId": 1018,
-    "memoryPointCost": 90,
+    "prerequisiteId": 1039,
+    "memoryPointCost": 44,
     "effect": "WorkIncome",
-    "effectValue": 60,
-    "effectDesc": "每次零工报酬额外增加60模拟币"
+    "effectValue": 20,
+    "effectDesc": "每次零工的基础报酬 +20 模拟币"
   },
   {
     "id": 1022,
     "name": "时光收藏",
     "branch": "探索",
-    "prerequisiteId": 1019,
-    "memoryPointCost": 90,
+    "prerequisiteId": 1040,
+    "memoryPointCost": 44,
     "effect": "MemoryGainPct",
-    "effectValue": 18,
-    "effectDesc": "结算时光点数加成累计达到20%"
+    "effectValue": 6,
+    "effectDesc": "结算时获得的时光点数 +6%"
+  },
+  {
+    "id": 1023,
+    "name": "早睡早起",
+    "branch": "健康",
+    "prerequisiteId": 1002,
+    "memoryPointCost": 10,
+    "effect": "StartingHealth",
+    "effectValue": 5,
+    "effectDesc": "新人生的初始健康和健康上限各 +5 点"
+  },
+  {
+    "id": 1024,
+    "name": "熟客加单",
+    "branch": "经营",
+    "prerequisiteId": 1003,
+    "memoryPointCost": 10,
+    "effect": "WorkIncome",
+    "effectValue": 20,
+    "effectDesc": "每次零工的基础报酬 +20 模拟币"
+  },
+  {
+    "id": 1025,
+    "name": "混个脸熟",
+    "branch": "探索",
+    "prerequisiteId": 1004,
+    "memoryPointCost": 10,
+    "effect": "CommunityExperiencePct",
+    "effectValue": 10,
+    "effectDesc": "获得的社区中心经验 +10%"
+  },
+  {
+    "id": 1026,
+    "name": "饭后散步",
+    "branch": "健康",
+    "prerequisiteId": 1005,
+    "memoryPointCost": 15,
+    "effect": "MonthlyHealth",
+    "effectValue": 1,
+    "effectDesc": "每进入下一个月，恢复 1 点健康"
+  },
+  {
+    "id": 1027,
+    "name": "上手飞快",
+    "branch": "经营",
+    "prerequisiteId": 1006,
+    "memoryPointCost": 15,
+    "effect": "WorkExperience",
+    "effectValue": 2,
+    "effectDesc": "每次零工额外获得 2 点对应职业经验"
+  },
+  {
+    "id": 1028,
+    "name": "口口相传",
+    "branch": "探索",
+    "prerequisiteId": 1007,
+    "memoryPointCost": 15,
+    "effect": "MonthlyOfferPct",
+    "effectValue": 5,
+    "effectDesc": "每月社区委托的出现概率 +5 个百分点"
+  },
+  {
+    "id": 1029,
+    "name": "舒展筋骨",
+    "branch": "健康",
+    "prerequisiteId": 1008,
+    "memoryPointCost": 21,
+    "effect": "HealthFree",
+    "effectValue": 4,
+    "effectDesc": "零工和翻找垃圾桶时，免健康消耗概率 +4%"
+  },
+  {
+    "id": 1030,
+    "name": "按件计酬",
+    "branch": "经营",
+    "prerequisiteId": 1009,
+    "memoryPointCost": 21,
+    "effect": "WorkIncome",
+    "effectValue": 20,
+    "effectDesc": "每次零工的基础报酬 +20 模拟币"
+  },
+  {
+    "id": 1031,
+    "name": "时光拾遗",
+    "branch": "探索",
+    "prerequisiteId": 1010,
+    "memoryPointCost": 21,
+    "effect": "MemoryGainPct",
+    "effectValue": 4,
+    "effectDesc": "结算时获得的时光点数 +4%"
+  },
+  {
+    "id": 1032,
+    "name": "劳逸结合",
+    "branch": "健康",
+    "prerequisiteId": 1011,
+    "memoryPointCost": 27,
+    "effect": "HealthFree",
+    "effectValue": 4,
+    "effectDesc": "零工和翻找垃圾桶时，免健康消耗概率 +4%"
+  },
+  {
+    "id": 1033,
+    "name": "年末分红",
+    "branch": "经营",
+    "prerequisiteId": 1012,
+    "memoryPointCost": 27,
+    "effect": "AnnualCoins",
+    "effectValue": 200,
+    "effectDesc": "每年进入 12 月时，额外获得 200 模拟币"
+  },
+  {
+    "id": 1034,
+    "name": "趁鲜出摊",
+    "branch": "探索",
+    "prerequisiteId": 1013,
+    "memoryPointCost": 27,
+    "effect": "FishSalePct",
+    "effectValue": 7,
+    "effectDesc": "出售鱼获时，基础单价 +7%"
+  },
+  {
+    "id": 1035,
+    "name": "调养有方",
+    "branch": "健康",
+    "prerequisiteId": 1014,
+    "memoryPointCost": 33,
+    "effect": "ClinicRecovery",
+    "effectValue": 2,
+    "effectDesc": "医务室每次治疗额外恢复 2 点健康"
+  },
+  {
+    "id": 1036,
+    "name": "好评回馈",
+    "branch": "经营",
+    "prerequisiteId": 1015,
+    "memoryPointCost": 33,
+    "effect": "MissionReward",
+    "effectValue": 30,
+    "effectDesc": "有模拟币奖励的任务额外发放 30 模拟币"
+  },
+  {
+    "id": 1037,
+    "name": "观水识鱼",
+    "branch": "探索",
+    "prerequisiteId": 1016,
+    "memoryPointCost": 33,
+    "effect": "FishRarePct",
+    "effectValue": 8,
+    "effectDesc": "钓鱼时，稀有鱼的抽取权重 +8%"
+  },
+  {
+    "id": 1038,
+    "name": "对症下药",
+    "branch": "健康",
+    "prerequisiteId": 1017,
+    "memoryPointCost": 40,
+    "effect": "ClinicRecovery",
+    "effectValue": 1,
+    "effectDesc": "医务室每次治疗额外恢复 1 点健康"
+  },
+  {
+    "id": 1039,
+    "name": "货比三家",
+    "branch": "经营",
+    "prerequisiteId": 1018,
+    "memoryPointCost": 40,
+    "effect": "ShopDiscount",
+    "effectValue": 5,
+    "effectDesc": "商店商品和医务室治疗价格 -5 模拟币"
+  },
+  {
+    "id": 1040,
+    "name": "手气正好",
+    "branch": "探索",
+    "prerequisiteId": 1019,
+    "memoryPointCost": 40,
+    "effect": "LotteryLuck",
+    "effectValue": 8,
+    "effectDesc": "抽奖时，高品质物品的抽取权重 +8%"
+  },
+  {
+    "id": 1041,
+    "name": "晨跑打卡",
+    "branch": "健康",
+    "prerequisiteId": 1020,
+    "memoryPointCost": 48,
+    "effect": "StartingHealth",
+    "effectValue": 5,
+    "effectDesc": "新人生的初始健康和健康上限各 +5 点"
+  },
+  {
+    "id": 1042,
+    "name": "旧屋焕新",
+    "branch": "经营",
+    "prerequisiteId": 1021,
+    "memoryPointCost": 48,
+    "effect": "FurnitureDiscountPct",
+    "effectValue": 5,
+    "effectDesc": "家具价格额外降低 5%，可与折扣券叠加"
+  },
+  {
+    "id": 1043,
+    "name": "街巷奇遇",
+    "branch": "探索",
+    "prerequisiteId": 1022,
+    "memoryPointCost": 48,
+    "effect": "CommunityRandomPct",
+    "effectValue": 2,
+    "effectDesc": "社区随机事件的出现概率 +2 个百分点"
+  },
+  {
+    "id": 1044,
+    "name": "游刃有余",
+    "branch": "健康",
+    "prerequisiteId": 1041,
+    "memoryPointCost": 54,
+    "effect": "HealthFree",
+    "effectValue": 4,
+    "effectDesc": "零工和翻找垃圾桶时，免健康消耗概率 +4%"
+  },
+  {
+    "id": 1045,
+    "name": "金字招牌",
+    "branch": "经营",
+    "prerequisiteId": 1042,
+    "memoryPointCost": 54,
+    "effect": "WorkIncome",
+    "effectValue": 20,
+    "effectDesc": "每次零工的基础报酬 +20 模拟币"
+  },
+  {
+    "id": 1046,
+    "name": "岁月留声",
+    "branch": "探索",
+    "prerequisiteId": 1043,
+    "memoryPointCost": 54,
+    "effect": "MemoryGainPct",
+    "effectValue": 8,
+    "effectDesc": "结算时获得的时光点数 +8%"
   }
 ]

@@ -7,6 +7,8 @@ public class GrowTalentView : UIBasePanel
     [SerializeField] private Text _txtPoint;
     [SerializeField] private Text _txtProgress;
     [SerializeField] private Button _btnBack;
+    [SerializeField] private Button _btnBenefits;
+    [SerializeField] private Text _txtPointSources;
     [SerializeField] private GrowItem2[] _items;
 
     [Header("天赋详情")]
@@ -19,6 +21,7 @@ public class GrowTalentView : UIBasePanel
     [SerializeField] private float _unlockHoldDuration = 1.1f;
     [SerializeField] private ScrollRect _scrollRect;
 
+    private Grow2TalentBonuses _bonuses = Grow2TalentBonuses.Empty;
     private Grow2TalentGraph _graph;
     private GrowView2TalentLines _talentLines;
     private readonly Dictionary<int, GrowItem2> _itemMap = new Dictionary<int, GrowItem2>();
@@ -33,6 +36,7 @@ public class GrowTalentView : UIBasePanel
             _items = GetComponentsInChildren<GrowItem2>(true);
         }
 
+        _btnBenefits.onClick.AddListener(OpenBenefits);
         if (_btnBack != null)
         {
             _btnBack.onClick.AddListener(ClosePanel);
@@ -98,6 +102,7 @@ public class GrowTalentView : UIBasePanel
     protected override void OnDestroy()
     {
         GlobalInfoManager.GetInstance().GlobalInfoChanged -= OnGlobalInfoChanged;
+        _btnBenefits.onClick.RemoveListener(OpenBenefits);
         if (_btnBack != null)
         {
             _btnBack.onClick.RemoveListener(ClosePanel);
@@ -206,6 +211,7 @@ public class GrowTalentView : UIBasePanel
         }
 
         HashSet<int> unlocked = globalInfo.GetUnlockedGrow2TalentIdSet();
+        _bonuses = Grow2TalentBonuses.Calculate(DataTableMananger.GetInstance().Tables.Grow2Table, unlocked);
         int count = 0;
         foreach (GrowItem2 item in _itemMap.Values)
         {
@@ -243,6 +249,7 @@ public class GrowTalentView : UIBasePanel
         bool canUnlock = global.CanUnlockGrow2Talent(config.Id, _graph) && !_isUnlocking;
         _txtName.text = config.Name;
         _txtDetail.text = config.EffectDesc;
+        _txtPointSources.text = GetCumulativeHint(config, global);
         _btnLevelUp.interactable = canUnlock;
         _unlockHold.enabled = canUnlock;
         if (global.IsGrow2TalentUnlocked(config.Id))
@@ -259,6 +266,33 @@ public class GrowTalentView : UIBasePanel
             _txtNeedPoint.text = canUnlock ? $"长按点亮  {config.MemoryPointCost}" :
                 $"还差 {Mathf.Max(0, config.MemoryPointCost - global.MemoryPoints)} 点";
         }
+    }
+
+    private string GetCumulativeHint(cfg.Grow2 node, GlobalInfoManager global)
+    {
+        const string sources = "每过 1 个月积累 1 点，和任务奖励一起结算";
+        bool active = global.IsGrow2TalentUnlocked(node.Id);
+        if (node.Effect == "TimeEcho")
+        {
+            return active ? $"当前零工报酬累计 +{_bonuses[Grow2Effect.WorkIncome]} 模拟币" : sources;
+        }
+
+        if (!System.Enum.TryParse(node.Effect, out Grow2Effect effect) || _bonuses[effect] == 0 ||
+            (!active && !global.IsGrow2TalentUnlocked(node.PrerequisiteId)))
+            return sources;
+
+        string total = PermanentBuffListPresentation.FormatTalentValue(effect, _bonuses[effect]);
+        if (active) return $"同类天赋累计  {total}";
+        string next = PermanentBuffListPresentation.FormatTalentValue(effect, _bonuses[effect] + node.EffectValue);
+        return $"当前  {total}       点亮后  <color=#237858>{next}</color>";
+    }
+
+    private void OpenBenefits()
+    {
+        CancelUnlockHold();
+        RefreshAll();
+        RefreshDetail();
+        CommonPermanentBuffListView.Open(PermanentBuffListPresentation.BuildStackedDisplayLines(_bonuses), true);
     }
 
     private void ClosePanel()

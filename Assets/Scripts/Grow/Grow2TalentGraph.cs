@@ -60,6 +60,50 @@ public sealed class Grow2TalentGraph
         return graph;
     }
 
+    /// <summary>
+    /// 旧树为 1 个起点和 7 排各 3 个节点。保留购买记录，补齐插入的前置，
+    /// 按整棵已点亮子树的新旧总价一次性退差额，不重复计入共享起点。
+    /// </summary>
+    public static bool UpgradeLegacyTalents(GlobalInfoData data, cfg.Grow2Table table)
+    {
+        if (data.grow2Revision >= 1) return false;
+        List<int> ids = data.unlockedGrow2TalentIds;
+        if (ids == null || ids.Count == 0)
+        {
+            data.grow2Revision = 1;
+            return false;
+        }
+        if (table == null) return false;
+
+        var oldIds = new HashSet<int>(ids);
+        var upgraded = new HashSet<int>();
+        int oldCost = 0;
+        int newCost = 0;
+        foreach (int id in oldIds)
+        {
+            if (id == 1001) oldCost += 24;
+            else if (id >= 1002 && id <= 1022) oldCost += 30 + (id - 1002) / 3 * 10;
+
+            int current = id;
+            while (current > 0 && upgraded.Add(current))
+            {
+                cfg.Grow2 node = table.GetOrDefault(current);
+                if (node == null) break;
+                newCost += node.MemoryPointCost;
+                current = node.PrerequisiteId;
+            }
+        }
+
+        foreach (cfg.Grow2 node in table.DataList)
+        {
+            if (upgraded.Contains(node.Id) && !oldIds.Contains(node.Id)) ids.Add(node.Id);
+        }
+        int refund = Math.Max(0, oldCost - newCost);
+        data.memoryPoints += Math.Min(refund, int.MaxValue - data.memoryPoints);
+        data.grow2Revision = 1;
+        return true;
+    }
+
     public bool TryGetNode(int grow2Id, out cfg.Grow2 node)
     {
         return _nodes.TryGetValue(grow2Id, out node);

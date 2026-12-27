@@ -10,6 +10,22 @@ public class HomeDetailView : UIBasePanel
     [SerializeField] private Text _txtSatisfaction; // 满意度文本：xx%
     [SerializeField] private Slider _sliderSatisfaction; // 满意度滑动条
     [SerializeField] private HomeDetailShowItem[] _showItems; // 展示的详细信息项
+    [SerializeField] private Button _skinButton;
+
+    private void Awake()
+    {
+        _skinButton.onClick.AddListener(OpenFurnitureSkins);
+    }
+
+    private void OpenFurnitureSkins()
+    {
+        HomeView home = UIManager.GetInstance().GetOpeningPanel(GlobalDefine.HomeView) as HomeView;
+        if (home != null && PlayerInfoManager.GetInstance().HasUnlockedFurnitureSkins)
+        {
+            Close();
+            home.OpenFurnitureSkins();
+        }
+    }
 
     protected override void InitHandle(OpenUIParam param)
     {
@@ -59,6 +75,7 @@ public class HomeDetailView : UIBasePanel
         _txtSatisfaction.text = $"{satisfaction:0.##}%";
         _sliderSatisfaction.value = satisfaction / 100f;
         RefreshSatisfactionBuffItems(satisfaction);
+        _skinButton.gameObject.SetActive(playerInfoManager.HasUnlockedFurnitureSkins);
     }
 
     private void RefreshSatisfactionBuffItems(float satisfaction)

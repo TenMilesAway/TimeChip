@@ -15,7 +15,19 @@ public sealed class HomeFurnitureBinding
 
 public class HomeView : UIBasePanel
 {
+    [Serializable]
+    private sealed class SkinBinding
+    {
+        public int homeId;
+        public FurnitureStyle style;
+        public Sprite sprite;
+    }
+
     [SerializeField] private HomeFurnitureBinding[] _furnitureBindings;
+    [SerializeField] private SkinBinding[] _skinBindings;
+    [SerializeField] private Button _skinButton;
+
+    private IReadOnlyDictionary<int, FurnitureStyle> _preview;
 
     private readonly Dictionary<int, GameObject> _furnitureByHomeId =
         new Dictionary<int, GameObject>();
@@ -23,12 +35,18 @@ public class HomeView : UIBasePanel
     private void Awake()
     {
         BuildFurnitureLookup();
+        _skinButton.onClick.AddListener(OpenFurnitureSkins);
         PlayerInfoManager.GetInstance().PlayerInfoChanged += OnPlayerInfoChanged;
     }
 
     private void OnEnable()
     {
         RefreshFurnitureVisibility();
+    }
+
+    private void OnDisable()
+    {
+        _preview = null;
     }
 
     protected override void OnDestroy()
@@ -51,6 +69,66 @@ public class HomeView : UIBasePanel
         foreach (KeyValuePair<int, GameObject> binding in _furnitureByHomeId)
         {
             binding.Value.SetActive(playerInfoManager.IsHomeUnlocked(binding.Key));
+        }
+
+        RefreshSkins(playerInfoManager);
+    }
+
+    public void OpenFurnitureSkins()
+    {
+        if (!isActiveAndEnabled || !PlayerInfoManager.GetInstance().HasUnlockedFurnitureSkins)
+        {
+            return;
+        }
+
+        GameManager.Audio.Play(AudioDefine.SFXClick);
+        UIManager.GetInstance().OpenPanel(GlobalDefine.FurnitureSkinView, param: new OpenUIParam { data = this });
+    }
+
+    public Sprite GetStyleSprite(int homeId, FurnitureStyle style)
+    {
+        if (style == FurnitureStyle.Original)
+        {
+            return _furnitureByHomeId.TryGetValue(homeId, out GameObject furniture)
+                ? furniture.GetComponent<Image>()?.sprite : null;
+        }
+
+        foreach (SkinBinding binding in _skinBindings)
+        {
+            if (binding.homeId == homeId && binding.style == style)
+            {
+                return binding.sprite;
+            }
+        }
+        return null;
+    }
+
+    public void PreviewFurnitureSkins(IReadOnlyDictionary<int, FurnitureStyle> choices)
+    {
+        _preview = choices;
+        RefreshSkins(PlayerInfoManager.GetInstance());
+    }
+
+    private void RefreshSkins(PlayerInfoManager player)
+    {
+        bool unlocked = player.HasUnlockedFurnitureSkins;
+        _skinButton.gameObject.SetActive(unlocked);
+        foreach (SkinBinding skin in _skinBindings)
+        {
+            if (!_furnitureByHomeId.TryGetValue(skin.homeId, out GameObject furniture) ||
+                !furniture.TryGetComponent(out Image image))
+            {
+                continue;
+            }
+
+            FurnitureStyle style = FurnitureStyle.Original;
+            if (unlocked && player.IsHomeUnlocked(skin.homeId))
+            {
+                style = _preview != null && _preview.TryGetValue(skin.homeId, out FurnitureStyle preview)
+                    ? preview : player.GetFurnitureStyle(skin.homeId);
+            }
+            // 用 overrideSprite 保留预制体原图和家具原有布局。
+            image.overrideSprite = style == FurnitureStyle.Original ? null : GetStyleSprite(skin.homeId, style);
         }
     }
 

@@ -1,238 +1,88 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class CommonPermanentBuffListView : UIBasePanel
 {
-    private const float DefaultEntryFontSize = 20f;
-    private const float DefaultEntryMinHeight = 32f;
-
     [SerializeField] private Text _txtTitle;
-    [SerializeField] private Transform _entryParent;
+    [SerializeField] private RectTransform _entryParent;
     [SerializeField] private Button _btnClose;
-    [SerializeField] private Text _entryTextTemplate;
+    [SerializeField] private CommonPermanentBuffListEntry _entryTemplate;
+    [SerializeField] private ScrollRect _scroll;
+    [SerializeField] private RectTransform _background;
 
-    private readonly List<Text> _activeEntryTexts = new List<Text>();
+    private readonly List<CommonPermanentBuffListEntry> _entries = new List<CommonPermanentBuffListEntry>();
+
+    private sealed class Display
+    {
+        public IReadOnlyList<PermanentBuffLine> Lines;
+        public bool TalentsOnly;
+    }
+
+    public static void Open(IReadOnlyList<PermanentBuffLine> lines, bool talentsOnly)
+    {
+        UiButtonAudio.PlayClick();
+        UIManager.GetInstance().OpenPanel(GlobalDefine.CommonPermanentBuffListView, UILayer.System,
+            new OpenUIParam { data = new Display { Lines = lines, TalentsOnly = talentsOnly } });
+    }
 
     private void Awake()
     {
-        if (_btnClose != null)
-        {
-            _btnClose.onClick.AddListener(ClosePanel);
-        }
-
-        EnsureEntryTextTemplate();
+        _btnClose.onClick.AddListener(ClosePanel);
     }
 
     protected override void InitHandle(OpenUIParam param)
     {
         base.InitHandle(param);
-        if (_txtTitle != null)
+        var display = param?.data as Display;
+        bool talentsOnly = display?.TalentsOnly == true;
+        _txtTitle.text = talentsOnly ? "天赋增益" : "永久增益";
+        IReadOnlyList<PermanentBuffLine> lines = display?.Lines;
+        if (lines == null || lines.Count == 0)
         {
-            _txtTitle.text = "增益";
+            string text = talentsOnly ? "还没有点亮天赋" : "暂无生效的永久增益";
+            lines = new[] { new PermanentBuffLine(text, string.Empty) };
         }
 
-        BuildEntries();
-    }
-
-    protected override void HideHandle()
-    {
-        ClearEntries();
-        base.HideHandle();
-    }
-
-    protected override void OnDestroy()
-    {
-        if (_btnClose != null)
+        while (_entries.Count < lines.Count)
+            _entries.Add(Instantiate(_entryTemplate, _entryParent));
+        for (int i = 0; i < _entries.Count; i++)
         {
-            _btnClose.onClick.RemoveListener(ClosePanel);
-        }
-
-        ClearEntries();
-        base.OnDestroy();
-    }
-
-    public override string GetPanelName()
-    {
-        return GlobalDefine.CommonPermanentBuffListView;
-    }
-
-    private void EnsureEntryTextTemplate()
-    {
-        if (_entryTextTemplate != null)
-        {
-            _entryTextTemplate.gameObject.SetActive(false);
-            return;
-        }
-
-        if (_entryParent == null)
-        {
-            return;
-        }
-
-        GameObject templateObject = new GameObject("EntryTextTemplate", typeof(RectTransform));
-        templateObject.transform.SetParent(_entryParent, false);
-        templateObject.SetActive(false);
-
-        Text text = templateObject.AddComponent<Text>();
-        Text styleSource = _txtTitle;
-        if (styleSource != null)
-        {
-            text.font = styleSource.font;
-            text.color = styleSource.color;
-            text.material = styleSource.material;
-            text.supportRichText = styleSource.supportRichText;
-        }
-
-        text.fontSize = Mathf.RoundToInt(DefaultEntryFontSize);
-        text.alignment = TextAnchor.MiddleCenter;
-        text.horizontalOverflow = HorizontalWrapMode.Wrap;
-        text.verticalOverflow = VerticalWrapMode.Overflow;
-        text.raycastTarget = false;
-
-        RectTransform rectTransform = templateObject.GetComponent<RectTransform>();
-        rectTransform.anchorMin = new Vector2(0f, 1f);
-        rectTransform.anchorMax = new Vector2(1f, 1f);
-        rectTransform.pivot = new Vector2(0.5f, 1f);
-        rectTransform.sizeDelta = new Vector2(0f, DefaultEntryMinHeight);
-
-        LayoutElement layoutElement = templateObject.AddComponent<LayoutElement>();
-        layoutElement.minHeight = DefaultEntryMinHeight;
-        layoutElement.preferredHeight = DefaultEntryMinHeight;
-
-        ApplyOutlineStyle(text, _txtTitle);
-
-        _entryTextTemplate = text;
-    }
-
-    private static void ApplyOutlineStyle(Text targetText, Text styleSource)
-    {
-        if (targetText == null)
-        {
-            return;
-        }
-
-        Outline outline = targetText.GetComponent<Outline>();
-        if (outline == null)
-        {
-            outline = targetText.gameObject.AddComponent<Outline>();
-        }
-
-        Outline sourceOutline = styleSource != null ? styleSource.GetComponent<Outline>() : null;
-        if (sourceOutline != null)
-        {
-            outline.effectColor = sourceOutline.effectColor;
-            outline.effectDistance = sourceOutline.effectDistance;
-            outline.useGraphicAlpha = sourceOutline.useGraphicAlpha;
-            return;
-        }
-
-        outline.effectColor = Color.black;
-        outline.effectDistance = new Vector2(1f, -1f);
-        outline.useGraphicAlpha = true;
-    }
-
-    private void BuildEntries()
-    {
-        ClearEntries();
-        if (_entryParent == null)
-        {
-            Debug.LogError("CommonPermanentBuffListView 未配置 _entryParent。", this);
-            return;
-        }
-
-        EnsureEntryTextTemplate();
-        if (_entryTextTemplate == null)
-        {
-            Debug.LogError("CommonPermanentBuffListView 无法创建条目 Text 模板。", this);
-            return;
-        }
-
-        List<ActiveBuffData> permanentBuffs = CollectPermanentActiveBuffs();
-        if (permanentBuffs.Count == 0)
-        {
-            Text emptyEntry = CreateEntryText("当前没有永久增益");
-            if (emptyEntry != null)
-            {
-                _activeEntryTexts.Add(emptyEntry);
-            }
-
-            return;
-        }
-
-        List<string> displayLines = PermanentBuffListPresentation.BuildStackedDisplayLines(permanentBuffs);
-        if (displayLines.Count == 0)
-        {
-            string emptyText = permanentBuffs.Count > 0
-                ? "暂无生效的永久增益"
-                : "当前没有永久增益";
-            Text emptyEntry = CreateEntryText(emptyText);
-            if (emptyEntry != null)
-            {
-                _activeEntryTexts.Add(emptyEntry);
-            }
-
-            return;
-        }
-
-        for (int i = 0; i < displayLines.Count; i++)
-        {
-            Text entryText = CreateEntryText(displayLines[i]);
-            if (entryText != null)
-            {
-                _activeEntryTexts.Add(entryText);
-            }
+            if (i < lines.Count) _entries[i].SetData(lines[i]);
+            else _entries[i].gameObject.SetActive(false);
         }
     }
 
-    private Text CreateEntryText(string content)
+    protected override void ShowHandle()
     {
-        Text entryText = Instantiate(_entryTextTemplate, _entryParent);
-        entryText.gameObject.SetActive(true);
-        entryText.text = content;
-        return entryText;
+        // 复用面板时重新按本次行数计算高度，从第一条开始滚动。
+        LayoutRebuilder.ForceRebuildLayoutImmediate(_entryParent);
+        // 预制体的上下留白共 154，最多完整展示 10 行（每行 58，间距 8）。
+        float height = Mathf.Clamp(LayoutUtility.GetPreferredHeight(_entryParent) + 154f, 290f, 816f);
+        _background.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+        _scroll.enabled = false;
+        _entryParent.anchoredPosition = Vector2.zero;
+        StartCoroutine(ResetScrollPosition());
     }
 
-    private static List<ActiveBuffData> CollectPermanentActiveBuffs()
+    private IEnumerator ResetScrollPosition()
     {
-        List<ActiveBuffData> result = new List<ActiveBuffData>();
-        List<ActiveBuffData> activeBuffs = PlayerInfoManager.GetInstance().GetActiveBuffs();
-        for (int i = 0; i < activeBuffs.Count; i++)
-        {
-            ActiveBuffData activeBuff = activeBuffs[i];
-            cfg.BuffConfig buffConfig = DataTableMananger.GetInstance().Tables.BuffConfigTable
-                .GetOrDefault(activeBuff.buffId);
-            if (!BuffSystem.IsPermanentActiveBuff(activeBuff, buffConfig))
-            {
-                continue;
-            }
-
-            result.Add(activeBuff);
-        }
-
-        result.Sort((left, right) => left.buffId.CompareTo(right.buffId));
-        return result;
-    }
-
-    private void ClearEntries()
-    {
-        for (int i = 0; i < _activeEntryTexts.Count; i++)
-        {
-            Text entryText = _activeEntryTexts[i];
-            if (entryText == null)
-            {
-                continue;
-            }
-
-            Destroy(entryText.gameObject);
-        }
-
-        _activeEntryTexts.Clear();
+        // 弹出动画首帧缩放为零，此时 ScrollRect 会把内容误判为超出边界。
+        while (Mathf.Abs(_entryParent.lossyScale.y) < 0.001f) yield return null;
+        _scroll.enabled = true;
+        _scroll.StopMovement();
+        _scroll.verticalNormalizedPosition = 1f;
     }
 
     private void ClosePanel()
     {
         GameManager.Audio.Play(AudioDefine.SFXClose);
         Close();
+    }
+
+    public override string GetPanelName()
+    {
+        return GlobalDefine.CommonPermanentBuffListView;
     }
 }

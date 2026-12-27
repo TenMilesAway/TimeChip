@@ -7,6 +7,7 @@ public class BuffItem : MonoBehaviour
     private const float ScaleDivisor = 10000f;
 
     [SerializeField] private Image _icon;
+    [SerializeField] private Sprite _permanentIcon;
     [SerializeField] private Text _txtName;
     [SerializeField] private Text _txtRemain;
     [SerializeField] private Button _btnDetail;
@@ -31,46 +32,24 @@ public class BuffItem : MonoBehaviour
         SetIconAsync(buffConfig, resourceTag, _presentationVersion);
     }
 
-    /// <summary>将多条永久 BUFF 收纳为一个入口图标，点击打开永久 BUFF 列表。</summary>
-    public void SetPermanentGroupData(IReadOnlyList<ActiveBuffData> permanentBuffs, string resourceTag)
+    /// <summary>天赋和本局永久增益共用入口，图标数量与面板行数一致。</summary>
+    public void SetPermanentGroupData(IReadOnlyList<PermanentBuffLine> lines)
     {
         _presentationVersion++;
-        List<string> gainDisplayLines = permanentBuffs == null
-            ? null
-            : PermanentBuffListPresentation.BuildStackedDisplayLines(permanentBuffs);
-        if (permanentBuffs == null ||
-            permanentBuffs.Count == 0 ||
-            gainDisplayLines == null ||
-            gainDisplayLines.Count == 0 ||
-            !HasValidUiReferences())
+        if (lines == null || lines.Count == 0 || !HasValidUiReferences())
         {
-            gameObject.SetActive(false);
-            return;
-        }
-
-        ActiveBuffData displayBuff = permanentBuffs[0];
-        for (int i = 1; i < permanentBuffs.Count; i++)
-        {
-            if (permanentBuffs[i].buffId < displayBuff.buffId)
-            {
-                displayBuff = permanentBuffs[i];
-            }
-        }
-
-        cfg.BuffConfig displayConfig = DataTableMananger.GetInstance().Tables.BuffConfigTable
-            .GetOrDefault(displayBuff.buffId);
-        if (displayConfig == null)
-        {
-            Debug.LogError($"永久 BUFF 收纳图标配置不存在: [{displayBuff.buffId}]", this);
             gameObject.SetActive(false);
             return;
         }
 
         _txtName.text = "增益";
-        _txtRemain.text = gainDisplayLines.Count > 1 ? $"×{gainDisplayLines.Count}" : "增益";
+        _txtRemain.text = $"×{lines.Count}";
+        _icon.sprite = _permanentIcon;
+        _icon.rectTransform.sizeDelta = new Vector2(48f, 48f);
+        _icon.rectTransform.localScale = Vector3.one;
         _btnDetail.onClick.RemoveAllListeners();
-        _btnDetail.onClick.AddListener(OpenPermanentBuffList);
-        SetIconAsync(displayConfig, resourceTag, _presentationVersion);
+        _btnDetail.onClick.AddListener(() => CommonPermanentBuffListView.Open(lines, false));
+        gameObject.SetActive(true);
     }
 
     public void Clear()
@@ -111,14 +90,6 @@ public class BuffItem : MonoBehaviour
                     buffConfig,
                     activeBuff.remainingTurns)
             });
-    }
-
-    private void OpenPermanentBuffList()
-    {
-        UiButtonAudio.PlayClick();
-        UIManager.GetInstance().OpenPanel(
-            GlobalDefine.CommonPermanentBuffListView,
-            UILayer.System);
     }
 
     private async void SetIconAsync(cfg.BuffConfig buffConfig, string resourceTag, int presentationVersion)

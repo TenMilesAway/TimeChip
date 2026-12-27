@@ -1,231 +1,143 @@
 using System;
 using System.Collections.Generic;
 
-/// <summary>永久 BUFF 列表：按 effectType 叠加数值并生成展示文案。</summary>
+/// <summary>增益列表中的一行。固定值与倍率可以同一行展示，但不能相加。</summary>
+public readonly struct PermanentBuffLine
+{
+    public readonly string Label;
+    public readonly string Value;
+
+    public PermanentBuffLine(string label, string value)
+    {
+        Label = label;
+        Value = value;
+    }
+}
+
 public static class PermanentBuffListPresentation
 {
-    private static readonly Dictionary<string, string> EffectTypeLinePrefixes = new Dictionary<string, string>
+    // 天赋内部先按点数相加，普通 BUFF 的倍率按 BuffSystem 的结算顺序连乘。
+    public static List<PermanentBuffLine> BuildStackedDisplayLines(
+        Grow2TalentBonuses talents, IReadOnlyList<cfg.BuffConfig> permanentBuffs = null, float satisfaction = 0f)
     {
-        { "WorkCoinMultiplier", "零工模拟币 " },
-        { "CommunityExperienceMultiplier", "社区经验 " },
-        { "ShopPriceMultiplier", "商品价格 " },
-        { "WorkHealthCostMultiplier", "体力消耗 " },
-        { "TreatmentAndDrugEffectMultiplier", "治疗及药物恢复量 " },
-        { "TreatmentCostMultiplier", "治疗费用 " },
-        { "PositiveEncounterRewardMultiplier", "机遇奖励 " },
-        { "FishCatchProgressMultiplier", "钓鱼进度 " },
-        { "PositiveEncounterWeightMultiplier", "正面机遇权重 " },
-        { "RareLotteryRewardWeightMultiplier", "稀有奖励权重 " },
-    };
-
-    private static readonly string[] EffectTypeDisplayOrder =
-    {
-        "CommunityExperienceMultiplier",
-        "ShopPriceMultiplier",
-        "WorkCoinMultiplier",
-        "WorkHealthCostMultiplier",
-        "TreatmentAndDrugEffectMultiplier",
-        "TreatmentCostMultiplier",
-        "PositiveEncounterWeightMultiplier",
-        "PositiveEncounterRewardMultiplier",
-        "RareLotteryRewardWeightMultiplier",
-        "FishCatchProgressMultiplier",
-    };
-
-    public static List<string> BuildStackedDisplayLines(IReadOnlyList<ActiveBuffData> permanentBuffs)
-    {
-        List<string> lines = new List<string>();
-        if (permanentBuffs == null || permanentBuffs.Count == 0)
+        var lines = new List<PermanentBuffLine>();
+        var factors = new Dictionary<string, float>();
+        var descriptions = new List<string>();
+        if (permanentBuffs != null)
         {
-            return lines;
-        }
-
-        PlayerInfoManager playerInfoManager = PlayerInfoManager.GetInstance();
-        float satisfaction = playerInfoManager.Satisfaction;
-        Dictionary<string, float> stackedValues = new Dictionary<string, float>();
-        List<string> plainDescLines = new List<string>();
-
-        for (int i = 0; i < permanentBuffs.Count; i++)
-        {
-            cfg.BuffConfig buffConfig = DataTableMananger.GetInstance().Tables.BuffConfigTable
-                .GetOrDefault(permanentBuffs[i].buffId);
-            if (buffConfig == null || satisfaction < buffConfig.MinSatisfaction)
+            foreach (cfg.BuffConfig buff in permanentBuffs)
             {
-                continue;
-            }
-
-            bool hasEffectType = !string.IsNullOrEmpty(buffConfig.EffectType);
-            bool hasExtraEffectType = !string.IsNullOrEmpty(buffConfig.ExtraEffectType);
-            if (!hasEffectType && !hasExtraEffectType)
-            {
-                if (IsUnlockDescription(buffConfig))
+                if (buff == null || satisfaction < buff.MinSatisfaction) continue;
+                Accumulate(buff.EffectType, buff.EffectValue);
+                Accumulate(buff.ExtraEffectType, buff.ExtraEffectValue);
+                if (string.IsNullOrEmpty(buff.EffectType) && string.IsNullOrEmpty(buff.ExtraEffectType))
                 {
-                    continue;
+                    string desc = string.IsNullOrEmpty(buff.Desc) ? buff.Name : buff.Desc;
+                    if (!string.IsNullOrEmpty(desc) && !desc.StartsWith("解锁", StringComparison.Ordinal)
+                        && !descriptions.Contains(desc)) descriptions.Add(desc);
                 }
-
-                string plainDesc = GetNonEmptyDesc(buffConfig);
-                if (!string.IsNullOrEmpty(plainDesc))
-                {
-                    plainDescLines.Add(plainDesc);
-                }
-
-                continue;
-            }
-
-            if (hasEffectType && IsGainEffectType(buffConfig.EffectType))
-            {
-                AddStackedValue(stackedValues, buffConfig.EffectType, buffConfig.EffectValue);
-            }
-
-            if (hasExtraEffectType && IsGainEffectType(buffConfig.ExtraEffectType))
-            {
-                AddStackedValue(stackedValues, buffConfig.ExtraEffectType, buffConfig.ExtraEffectValue);
             }
         }
 
-        AppendOrderedEffectLines(lines, stackedValues);
-        for (int i = 0; i < plainDescLines.Count; i++)
-        {
-            lines.Add(plainDescLines[i]);
-        }
+        AddPrice("零工报酬", "WorkCoinMultiplier", talents[Grow2Effect.WorkIncome]);
+        Add(Grow2Effect.WorkExperience, "零工职业经验");
+        Add(Grow2Effect.MissionReward, "任务模拟币奖励");
+        AddPrice("商品及治疗价格", "ShopPriceMultiplier", -talents[Grow2Effect.ShopDiscount]);
+        Add(Grow2Effect.FurnitureDiscountPct, "家具额外折扣");
+        Add(Grow2Effect.AnnualCoins, "每年 12 月奖金");
 
+        AddMultiplier("零工健康消耗", "WorkHealthCostMultiplier");
+        Add(Grow2Effect.Health, "零工及翻找健康消耗");
+        Add(Grow2Effect.HealthFree, "零工及翻找免消耗率");
+        Add(Grow2Effect.StartingHealth, "开局健康及上限");
+        Add(Grow2Effect.MonthlyHealth, "月初恢复健康");
+        Add(Grow2Effect.ClinicRecovery, "每次治疗恢复健康");
+        AddMultiplier("治疗及药物恢复量", "TreatmentAndDrugEffectMultiplier");
+        AddMultiplier("治疗费用", "TreatmentCostMultiplier");
+
+        Add(Grow2Effect.CommunityRandomPct, "社区事件概率");
+        AddMultiplier("社区中心经验", "CommunityExperienceMultiplier", talents[Grow2Effect.CommunityExperiencePct]);
+        Add(Grow2Effect.MonthlyOfferPct, "每月社区委托概率");
+        AddMultiplier("正面机遇权重", "PositiveEncounterWeightMultiplier");
+        AddMultiplier("机遇奖励", "PositiveEncounterRewardMultiplier");
+        AddMultiplier("钓鱼进度", "FishCatchProgressMultiplier");
+        Add(Grow2Effect.FishRarePct, "稀有鱼权重");
+        Add(Grow2Effect.FishSalePct, "鱼获基础售价");
+        AddMultiplier("抽奖高品质权重", "RareLotteryRewardWeightMultiplier", talents[Grow2Effect.LotteryLuck]);
+        Add(Grow2Effect.MemoryGainPct, "结算时光点数");
+        Add(Grow2Effect.OfflineCapHours, "离线时长上限");
+
+        foreach (string key in new SortedSet<string>(factors.Keys, StringComparer.Ordinal))
+            AddMultiplier(key, key);
+        foreach (string desc in descriptions)
+            lines.Add(new PermanentBuffLine(desc, string.Empty));
         return lines;
-    }
 
-    private static void AppendOrderedEffectLines(
-        List<string> lines,
-        Dictionary<string, float> stackedValues)
-    {
-        HashSet<string> added = new HashSet<string>();
-        for (int i = 0; i < EffectTypeDisplayOrder.Length; i++)
+        void Accumulate(string type, float value)
         {
-            string effectType = EffectTypeDisplayOrder[i];
-            if (!stackedValues.TryGetValue(effectType, out float stackedValue))
+            if (string.IsNullOrEmpty(type) || type.StartsWith("Unlock", StringComparison.Ordinal)) return;
+            float current = factors.TryGetValue(type, out float factor) ? factor : 1f;
+            factors[type] = current * (1f + value);
+        }
+
+        float TakeFactor(string type)
+        {
+            if (!factors.TryGetValue(type, out float factor)) return 1f;
+            factors.Remove(type);
+            return factor;
+        }
+
+        void Add(Grow2Effect type, string label)
+        {
+            int value = talents[type];
+            if (value != 0) lines.Add(new PermanentBuffLine(label, FormatTalentValue(type, value)));
+        }
+
+        void AddPrice(string label, string type, int flat)
+        {
+            string value = Percent(TakeFactor(type));
+            if (flat != 0)
             {
-                continue;
+                if (value.Length > 0) value += "  再 ";
+                value += $"{flat:+0;-0} 模拟币";
             }
-
-            if (!IsApproximatelyZero(stackedValue))
-            {
-                lines.Add(FormatStackedEffectLine(effectType, stackedValue));
-            }
-
-            added.Add(effectType);
+            if (value.Length > 0) lines.Add(new PermanentBuffLine(label, value));
         }
 
-        List<string> remainingKeys = new List<string>(stackedValues.Keys);
-        remainingKeys.Sort(StringComparer.Ordinal);
-        for (int i = 0; i < remainingKeys.Count; i++)
+        void AddMultiplier(string label, string type, int talentPercent = 0)
         {
-            string effectType = remainingKeys[i];
-            if (added.Contains(effectType))
-            {
-                continue;
-            }
-
-            float stackedValue = stackedValues[effectType];
-            if (IsApproximatelyZero(stackedValue))
-            {
-                continue;
-            }
-
-            lines.Add(FormatStackedEffectLine(effectType, stackedValue));
+            float factor = TakeFactor(type) * (1f + talentPercent / 100f);
+            string value = Percent(factor);
+            if (value.Length == 0) return;
+            if (type.EndsWith("WeightMultiplier", StringComparison.Ordinal)) value = $"×{factor:0.00##}";
+            lines.Add(new PermanentBuffLine(label, value));
         }
     }
 
-    private static void AddStackedValue(Dictionary<string, float> stackedValues, string effectType, float value)
+    public static string FormatTalentValue(Grow2Effect effect, int amount)
     {
-        if (string.IsNullOrEmpty(effectType) || !IsGainEffectType(effectType))
+        switch (effect)
         {
-            return;
-        }
-
-        if (stackedValues.TryGetValue(effectType, out float current))
-        {
-            stackedValues[effectType] = current + value;
-        }
-        else
-        {
-            stackedValues[effectType] = value;
+            case Grow2Effect.WorkIncome:
+            case Grow2Effect.MissionReward:
+            case Grow2Effect.AnnualCoins: return $"+{amount} 模拟币";
+            case Grow2Effect.ShopDiscount: return $"-{amount} 模拟币";
+            case Grow2Effect.Health: return $"-{amount} 点";
+            case Grow2Effect.WorkExperience:
+            case Grow2Effect.ClinicRecovery:
+            case Grow2Effect.MonthlyHealth:
+            case Grow2Effect.StartingHealth: return $"+{amount} 点";
+            case Grow2Effect.FurnitureDiscountPct: return $"-{amount}%";
+            case Grow2Effect.MonthlyOfferPct:
+            case Grow2Effect.CommunityRandomPct: return $"+{amount} 个百分点";
+            case Grow2Effect.OfflineCapHours: return $"+{amount} 小时";
+            default: return $"+{amount}%";
         }
     }
 
-    private static string FormatStackedEffectLine(string effectType, float stackedValue)
+    private static string Percent(float factor)
     {
-        if (UsesTimesMultiplierDisplay(effectType))
-        {
-            string prefix = EffectTypeLinePrefixes.TryGetValue(effectType, out string timesPrefix)
-                ? timesPrefix
-                : string.Empty;
-            return $"{prefix}×{(1f + stackedValue):0.00}";
-        }
-
-        if (EffectTypeLinePrefixes.TryGetValue(effectType, out string linePrefix))
-        {
-            return linePrefix + FormatSignedPercent(stackedValue);
-        }
-
-        return $"{effectType} {FormatSignedPercent(stackedValue)}";
-    }
-
-    private static bool UsesTimesMultiplierDisplay(string effectType)
-    {
-        return effectType.EndsWith("WeightMultiplier", StringComparison.Ordinal);
-    }
-
-    private static string FormatSignedPercent(float effectValue)
-    {
-        float percentValue = effectValue * 100f;
-        if (Math.Abs(percentValue) < 0.05f)
-        {
-            return "0%";
-        }
-
-        string sign = percentValue > 0f ? "+" : string.Empty;
-        if (Math.Abs(percentValue - MathF.Round(percentValue)) < 0.05f)
-        {
-            return $"{sign}{percentValue:0}%";
-        }
-
-        return $"{sign}{percentValue:0.#}%";
-    }
-
-    private static string GetNonEmptyDesc(cfg.BuffConfig buffConfig)
-    {
-        if (!string.IsNullOrEmpty(buffConfig.Desc))
-        {
-            return buffConfig.Desc;
-        }
-
-        return buffConfig.Name ?? string.Empty;
-    }
-
-    private static bool IsApproximatelyZero(float value)
-    {
-        return Math.Abs(value) < 0.0001f;
-    }
-
-    /// <summary>数值类增益；Unlock 等为功能解锁，不在「增益」列表展示。</summary>
-    private static bool IsGainEffectType(string effectType)
-    {
-        return !string.IsNullOrEmpty(effectType) &&
-            !effectType.StartsWith("Unlock", StringComparison.Ordinal);
-    }
-
-    private static bool IsUnlockDescription(cfg.BuffConfig buffConfig)
-    {
-        if (buffConfig == null)
-        {
-            return false;
-        }
-
-        if (!string.IsNullOrEmpty(buffConfig.Desc) &&
-            buffConfig.Desc.StartsWith("解锁", StringComparison.Ordinal))
-        {
-            return true;
-        }
-
-        return !string.IsNullOrEmpty(buffConfig.Name) &&
-            buffConfig.Name.StartsWith("解锁", StringComparison.Ordinal);
+        float percent = (factor - 1f) * 100f;
+        return Math.Abs(percent) < 0.005f ? string.Empty : $"{percent:+0.##;-0.##}%";
     }
 }

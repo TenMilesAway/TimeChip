@@ -28,6 +28,7 @@ public sealed class GlobalInfoData
 
     /// <summary>已解锁的 Grow2 天赋 ID</summary>
     public List<int> unlockedGrow2TalentIds = new List<int>();
+    public int grow2Revision;
 }
 
 [Serializable]
@@ -235,14 +236,19 @@ public class GlobalInfoManager : Singleton<GlobalInfoManager>
     /// </summary>
     public void Init()
     {
-        if (_isInitialized)
+        if (!_isInitialized)
         {
-            return;
+            _data = LoadData();
+            NormalizeData();
+            _isInitialized = true;
         }
 
-        _data = LoadData();
-        NormalizeData();
-        _isInitialized = true;
+        // 启动时可能先恢复星阵，等配置加载后再次 Init 才能核算旧天赋。
+        if (Grow2TalentGraph.UpgradeLegacyTalents(_data, DataTableMananger.GetInstance().Tables?.Grow2Table))
+        {
+            Save();
+            PlayerPrefs.Save();
+        }
     }
 
     /// <summary>获取全局数据的独立副本</summary>
@@ -417,9 +423,7 @@ public class GlobalInfoManager : Singleton<GlobalInfoManager>
         NotifyChanged();
     }
 
-    /// <summary>
-    /// 尝试消耗回忆点并将已解锁卡牌提升一星
-    /// </summary>
+    /// <summary>返回全局已点亮的天赋 ID 副本。</summary>
     public HashSet<int> GetUnlockedGrow2TalentIdSet()
     {
         EnsureInitialized();
@@ -676,6 +680,7 @@ public class GlobalInfoManager : Singleton<GlobalInfoManager>
             lastOpeningStoryId = source.lastOpeningStoryId,
             storyAchievementIds = new List<int>(source.storyAchievementIds),
             growCards = CreateGrowCardCopies(source.growCards),
+            grow2Revision = source.grow2Revision,
             unlockedGrow2TalentIds = source.unlockedGrow2TalentIds != null
                 ? new List<int>(source.unlockedGrow2TalentIds)
                 : new List<int>()
