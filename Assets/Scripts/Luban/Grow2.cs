@@ -47,15 +47,15 @@ public sealed partial class Grow2 : Luban.BeanBase
     /// </summary>
     public readonly string Name;
     /// <summary>
-    /// 分支：通用/生活/经营/探索
+    /// 天赋分支
     /// </summary>
     public readonly string Branch;
     /// <summary>
-    /// 前置天赋 ID；0 表示无前置
+    /// 前置天赋 ID（起点填 0）
     /// </summary>
     public readonly int PrerequisiteId;
     /// <summary>
-    /// 解锁消耗回忆点数
+    /// 解锁消耗时光点数
     /// </summary>
     public readonly int MemoryPointCost;
     /// <summary>

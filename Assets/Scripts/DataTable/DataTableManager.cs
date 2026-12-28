@@ -17,6 +17,8 @@ public class DataTableMananger : Singleton<DataTableMananger>
         "item",
         "lottery",
         "home",
+        "homeSkin",
+        "homeSkinPart",
         "mission",
         "base",
         "scale",

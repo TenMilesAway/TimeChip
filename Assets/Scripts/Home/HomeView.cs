@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 [Serializable]
 public sealed class HomeFurnitureBinding
@@ -13,27 +14,26 @@ public sealed class HomeFurnitureBinding
     public GameObject furniture;
 }
 
-public class HomeView : UIBasePanel
+public class HomeView : UIBasePanel, IPointerClickHandler
 {
-    [Serializable]
-    private sealed class SkinBinding
-    {
-        public int homeId;
-        public FurnitureStyle style;
-        public Sprite sprite;
-    }
-
     [SerializeField] private HomeFurnitureBinding[] _furnitureBindings;
-    [SerializeField] private SkinBinding[] _skinBindings;
+    [SerializeField] private FurnitureSkinCatalog _skinCatalog;
     [SerializeField] private Button _skinButton;
 
-    private IReadOnlyDictionary<int, FurnitureStyle> _preview;
+    private readonly Dictionary<int, GameObject> _furnitureByHomeId = new Dictionary<int, GameObject>();
+    private readonly Dictionary<GameObject, FurnitureVisual> _imageOwners = new Dictionary<GameObject, FurnitureVisual>();
+    private readonly List<FurnitureVisual> _visuals = new List<FurnitureVisual>();
+    private readonly List<RaycastResult> _hits = new List<RaycastResult>();
+    private IReadOnlyDictionary<int, int> _preview;
+    private GraphicRaycaster _raycaster;
 
-    private readonly Dictionary<int, GameObject> _furnitureByHomeId =
-        new Dictionary<int, GameObject>();
+    internal FurnitureSkinCatalog Catalog => _skinCatalog;
+    internal IReadOnlyList<FurnitureVisual> Furniture => _visuals;
 
     private void Awake()
     {
+        _raycaster = GetComponent<GraphicRaycaster>();
+        if (_skinCatalog != null) _skinCatalog.Load(DataTableMananger.GetInstance().Tables);
         BuildFurnitureLookup();
         _skinButton.onClick.AddListener(OpenFurnitureSkins);
         PlayerInfoManager.GetInstance().PlayerInfoChanged += OnPlayerInfoChanged;
@@ -55,81 +55,77 @@ public class HomeView : UIBasePanel
         base.OnDestroy();
     }
 
-    private void OnPlayerInfoChanged(PlayerInfoManager playerInfoManager)
+    private void OnPlayerInfoChanged(PlayerInfoManager player)
     {
-        RefreshFurnitureVisibility();
+        if (isActiveAndEnabled) RefreshFurnitureVisibility();
     }
 
-    /// <summary>
-    /// 按玩家已购买的 home.xlsx 家具 ID 同步场景家具的显示状态
-    /// </summary>
     private void RefreshFurnitureVisibility()
     {
-        PlayerInfoManager playerInfoManager = PlayerInfoManager.GetInstance();
+        PlayerInfoManager player = PlayerInfoManager.GetInstance();
         foreach (KeyValuePair<int, GameObject> binding in _furnitureByHomeId)
         {
-            binding.Value.SetActive(playerInfoManager.IsHomeUnlocked(binding.Key));
+            binding.Value.SetActive(player.IsHomeUnlocked(binding.Key));
         }
-
-        RefreshSkins(playerInfoManager);
+        bool unlocked = _skinCatalog != null && player.HasUnlockedFurnitureSkins;
+        _skinButton.gameObject.SetActive(unlocked);
+        foreach (FurnitureVisual item in _visuals)
+        {
+            item.Show(unlocked && player.IsHomeUnlocked(item.Id) ? GetDesign(item.Id) : null);
+        }
     }
 
-    public void OpenFurnitureSkins()
+    public void OnPointerClick(PointerEventData eventData)
     {
-        if (!isActiveAndEnabled || !PlayerInfoManager.GetInstance().HasUnlockedFurnitureSkins)
-        {
-            return;
-        }
-
-        GameManager.Audio.Play(AudioDefine.SFXClick);
-        UIManager.GetInstance().OpenPanel(GlobalDefine.FurnitureSkinView, param: new OpenUIParam { data = this });
+        if (!_skinButton.gameObject.activeSelf || eventData.button != PointerEventData.InputButton.Left) return;
+        FurnitureVisual item = PickFurniture(eventData);
+        if (item != null) OpenSkins(item);
     }
 
-    public Sprite GetStyleSprite(int homeId, FurnitureStyle style)
+    // 只检查小屋上的实际部件。抽屉打开时也可以隔着背景继续点下一件，底层按钮不会收到点击。
+    internal FurnitureVisual PickFurniture(PointerEventData pointer)
     {
-        if (style == FurnitureStyle.Original)
+        if (pointer.dragging || !isActiveAndEnabled) return null;
+        _hits.Clear();
+        _raycaster.Raycast(pointer, _hits);
+        foreach (RaycastResult hit in _hits)
         {
-            return _furnitureByHomeId.TryGetValue(homeId, out GameObject furniture)
-                ? furniture.GetComponent<Image>()?.sprite : null;
-        }
-
-        foreach (SkinBinding binding in _skinBindings)
-        {
-            if (binding.homeId == homeId && binding.style == style)
+            if (_imageOwners.TryGetValue(hit.gameObject, out FurnitureVisual item))
             {
-                return binding.sprite;
+                return PlayerInfoManager.GetInstance().IsHomeUnlocked(item.Id) ? item : null;
             }
         }
         return null;
     }
 
-    public void PreviewFurnitureSkins(IReadOnlyDictionary<int, FurnitureStyle> choices)
+    public void OpenFurnitureSkins()
     {
-        _preview = choices;
-        RefreshSkins(PlayerInfoManager.GetInstance());
+        OpenSkins(null);
     }
 
-    private void RefreshSkins(PlayerInfoManager player)
+    private void OpenSkins(FurnitureVisual focus)
     {
-        bool unlocked = player.HasUnlockedFurnitureSkins;
-        _skinButton.gameObject.SetActive(unlocked);
-        foreach (SkinBinding skin in _skinBindings)
-        {
-            if (!_furnitureByHomeId.TryGetValue(skin.homeId, out GameObject furniture) ||
-                !furniture.TryGetComponent(out Image image))
-            {
-                continue;
-            }
+        if (!isActiveAndEnabled || _skinCatalog == null || !PlayerInfoManager.GetInstance().HasUnlockedFurnitureSkins)
+            return;
 
-            FurnitureStyle style = FurnitureStyle.Original;
-            if (unlocked && player.IsHomeUnlocked(skin.homeId))
-            {
-                style = _preview != null && _preview.TryGetValue(skin.homeId, out FurnitureStyle preview)
-                    ? preview : player.GetFurnitureStyle(skin.homeId);
-            }
-            // 用 overrideSprite 保留预制体原图和家具原有布局。
-            image.overrideSprite = style == FurnitureStyle.Original ? null : GetStyleSprite(skin.homeId, style);
-        }
+        GameManager.Audio.Play(AudioDefine.SFXClick);
+        UIManager.GetInstance().OpenPanel(GlobalDefine.FurnitureSkinView, param: new OpenUIParam
+        {
+            data = new FurnitureSkinView.Request { home = this, focus = focus }
+        });
+    }
+
+    internal FurnitureSkinCatalog.Design GetDesign(int homeId)
+    {
+        int style = _preview != null && _preview.TryGetValue(homeId, out int value)
+            ? value : PlayerInfoManager.GetInstance().GetFurnitureStyle(homeId);
+        return PlayerInfoManager.GetInstance().HasFurnitureSkin(style) ? _skinCatalog.Find(homeId, style) : null;
+    }
+
+    internal void PreviewFurnitureSkins(IReadOnlyDictionary<int, int> changes)
+    {
+        _preview = changes;
+        RefreshFurnitureVisibility();
     }
 
     /// <summary>
@@ -161,6 +157,20 @@ public class HomeView : UIBasePanel
             }
 
             _furnitureByHomeId.Add(binding.homeId, binding.furniture);
+            Image[] images = binding.furniture.GetComponentsInChildren<Image>(true);
+            cfg.Home config = DataTableMananger.GetInstance().Tables.HomeTable.GetOrDefault(binding.homeId);
+            if (images.Length == 0 || config == null)
+            {
+                Debug.LogWarning($"小屋换装缺少家具图像或配置: {binding.homeId}", binding.furniture);
+                continue;
+            }
+
+            var visual = new FurnitureVisual(binding.homeId, config.Name, binding.furniture.transform, transform, images);
+            _visuals.Add(visual);
+            foreach (Image image in images)
+            {
+                _imageOwners[image.gameObject] = visual;
+            }
         }
     }
 

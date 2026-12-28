@@ -26,6 +26,7 @@ public class GlobalDefine
     public const string ConvenienceStoreView = "Assets/Art/Community/Prefab/ConvenienceStoreView.prefab";  // Super+
     public const string HomeDetailView = "Assets/Art/Home/Prefab/HomeDetailView.prefab";                   // Super+
     public const string FurnitureSkinView = "Assets/Art/Home/Prefab/FurnitureSkinView.prefab";             // Super+
+    public const string FurnitureCollectionBook = "Assets/Art/Home/Prefab/FurnitureCollectionBook.prefab"; // Super++, 20
     public const string ClinicView = "Assets/Art/Community/Prefab/ClinicView.prefab";                      // Super+
     public const string KitchenView = "Assets/Art/Community/Prefab/KitchenView.prefab";                    // Super+, 10
     public const string CommunityCentreView = "Assets/Art/Community/Prefab/CommunityCentreView.prefab";    // Super+

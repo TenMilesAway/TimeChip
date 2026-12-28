@@ -396,6 +396,16 @@ public class MainMenuView : UIBasePanel
         RefreshRestaurantEntrance(PlayerInfoManager.GetInstance());
     }
 
+    /// <summary>换装期间让出小屋区域，只隐藏任务浮窗的父节点，保留玩家的展开状态和位置。</summary>
+    internal void SetHomeFittingVisible(bool visible)
+    {
+        if (_currentContentPage == MainContentPage.Home)
+            _missionOverlay.SetActive(!visible);
+        _buffParent.gameObject.SetActive(!visible);
+        _saveButton.gameObject.SetActive(!visible);
+        SetNavigationVisible(!visible);
+    }
+
     public Task ShowCommunityPageAsync()
     {
         return NavigateTo(MainContentPage.Community);

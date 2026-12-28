@@ -121,6 +121,14 @@ public partial class Tables
     /// 成就配置
     /// </summary>
     public AchievementTable AchievementTable {get; }
+    /// <summary>
+    /// 家具款式与图鉴条件
+    /// </summary>
+    public HomeSkinTable HomeSkinTable {get; }
+    /// <summary>
+    /// 家具换装部件
+    /// </summary>
+    public HomeSkinPartTable HomeSkinPartTable {get; }
 
 
       public Tables(System.Func<string, JArray> loader)
@@ -152,6 +160,8 @@ public partial class Tables
         KitchenTable = new KitchenTable(loader("kitchen"));
         KitchenOrderTable = new KitchenOrderTable(loader("kitchenOrder"));
         AchievementTable = new AchievementTable(loader("achievement"));
+        HomeSkinTable = new HomeSkinTable(loader("homeSkin"));
+        HomeSkinPartTable = new HomeSkinPartTable(loader("homeSkinPart"));
         ResolveRef();
     }
     
@@ -184,6 +194,8 @@ public partial class Tables
         KitchenTable.ResolveRef(this);
         KitchenOrderTable.ResolveRef(this);
         AchievementTable.ResolveRef(this);
+        HomeSkinTable.ResolveRef(this);
+        HomeSkinPartTable.ResolveRef(this);
     }
 }
 

@@ -261,7 +261,6 @@ public class Launcher : SingletonMono<Launcher>
 
         MissionAPI.Shutdown();
         _gameSaveData = CreateDefaultGameSaveData();
-        GlobalInfoManager.GetInstance().RestoreStarBoard(_gameSaveData.playerInfo);
         SaveGameData();
         BeginLaunch(_gameSaveData, true);
     }
@@ -292,7 +291,6 @@ public class Launcher : SingletonMono<Launcher>
             return;
         }
 
-        GlobalInfoManager.GetInstance().RestoreStarBoard(saveData.playerInfo);
         _gameSaveData = saveData;
         BeginLaunch(_gameSaveData, false);
     }
@@ -784,9 +782,7 @@ public class Launcher : SingletonMono<Launcher>
     /// </summary>
     private void SaveAllGameData()
     {
-        GlobalInfoManager global = GlobalInfoManager.GetInstance();
-        global.RememberStarBoard(_gameSaveData.playerInfo);
-        global.Save();
+        GlobalInfoManager.GetInstance().Save();
         SaveGameData();
     }
 
@@ -838,7 +834,6 @@ public class Launcher : SingletonMono<Launcher>
 
         GlobalInfoManager global = GlobalInfoManager.GetInstance();
         PlayerInfoData run = PlayerInfoManager.GetInstance().GetSnapshot();
-        global.RememberStarBoard(run);
         global.SettledAchievements.Merge(run);
         global.RecordSettlement(settlement);
         ReturnToStartMenuInternal(deleteSave: true);

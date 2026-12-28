@@ -58,7 +58,8 @@ internal sealed class KitchenCookbook
         _page = Card(cover.transform, "Page", 0, 3, 670, 1054, 35,
             Rgb(0xFFF9E6), Rgb(0xFFEAC4), Rgb(0xE2AD66)).rectTransform;
         chef(Icon(_page, "Chef", -265, 457, 108));
-        _caption = Label(_page, font, "喵家食谱", -37, 477, 336, 53, 37, Cocoa, TextAnchor.MiddleLeft);
+        _caption = Label(_page, font, "喵家食谱", -74, 477, 262, 53, 35, Cocoa, TextAnchor.MiddleLeft);
+        FurnitureCollectionBook.AddEntry(_page, font, 126, 477, FurnitureSkinProgress.Recipe);
         _experience = Label(_page, font, "", 2, 435, 412, 37, 21, Jade, TextAnchor.MiddleLeft);
         var close = Card(_page, "CloseBook", 258, 466, 104, 59, 26,
             Rgb(0xFFE9BC), Rgb(0xFFD18B), Rgb(0xC98548));

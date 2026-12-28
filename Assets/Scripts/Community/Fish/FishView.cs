@@ -181,6 +181,8 @@ public class FishView : UIBasePanel
         _btnInventory.onClick.AddListener(OnClickInventory);
         _btnSell.onClick.AddListener(OnClickSell);
         _btnShowCollect.onClick.AddListener(OnClickShowCollect);
+        FurnitureCollectionBook.AddEntry(_btnCloseCollect.transform.parent, _txtCollect.font,
+            -158, 482, FurnitureSkinProgress.Fish);
         _btnCloseCollect.onClick.AddListener(OnClickCloseCollect);
         _btnCollectLeft.onClick.AddListener(OnClickCollectPreviousPage);
         _btnCollectRight.onClick.AddListener(OnClickCollectNextPage);

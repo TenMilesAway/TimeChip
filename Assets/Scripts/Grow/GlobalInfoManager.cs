@@ -15,8 +15,7 @@ public sealed class GlobalInfoData
     public int completedRunCount;
     public bool firstIllnessExcluded;
 
-    // 只保留星阵本身。已发放的道具与模拟币仍属于领取时的那局。
-    public StarBoardProgress stars = new StarBoardProgress();
+    // 星阵进度和星阵币属于单局，只有全开成就跨局保留。
     public bool starAchievementGranted;
     public AchievementTotals settledAchievements = new AchievementTotals();
     public List<int> earnedAchievementIds = new List<int>();
@@ -29,30 +28,6 @@ public sealed class GlobalInfoData
     /// <summary>已解锁的 Grow2 天赋 ID</summary>
     public List<int> unlockedGrow2TalentIds = new List<int>();
     public int grow2Revision;
-}
-
-[Serializable]
-public sealed class StarBoardProgress
-{
-    public int version;
-    public int coins;
-    public bool unlocked;
-    public List<PlayerCardLotteryItem> cards = new List<PlayerCardLotteryItem>();
-    public List<PlayerCardLotteryAdditionReward> lines = new List<PlayerCardLotteryAdditionReward>();
-    public List<int> claimed = new List<int>();
-
-    public StarBoardProgress Copy()
-    {
-        return new StarBoardProgress
-        {
-            version = version,
-            coins = coins,
-            unlocked = unlocked,
-            cards = PlayerInfoManager.CreateCardLotteryItemCopy(cards),
-            lines = PlayerInfoManager.CreateCardLotteryAdditionRewardCopy(lines),
-            claimed = claimed == null ? new List<int>() : new List<int>(claimed)
-        };
-    }
 }
 
 /// <summary>
@@ -164,48 +139,6 @@ public class GlobalInfoManager : Singleton<GlobalInfoManager>
         get { EnsureInitialized(); return _data.starAchievementGranted; }
     }
 
-    public int StarProgress
-    {
-        get { EnsureInitialized(); return _data.stars.cards?.Count ?? 0; }
-    }
-
-    // 存档管理器传入独立快照。旧存档优先保留已翻开更多格子的一方。
-    public void RememberStarBoard(PlayerInfoData player)
-    {
-        EnsureInitialized();
-        if (player == null || !player.hasObtainedCardCoin || (player.cardLotteryItems?.Count ?? 0) < StarProgress)
-        {
-            return;
-        }
-
-        _data.stars = new StarBoardProgress
-        {
-            version = player.starBoardVersion,
-            coins = player.cardCoins,
-            unlocked = true,
-            cards = player.cardLotteryItems,
-            lines = player.cardLotteryAdditionRewards,
-            claimed = player.claimedCardLotteryAdditionIndices
-        }.Copy();
-    }
-
-    public void RestoreStarBoard(PlayerInfoData player)
-    {
-        EnsureInitialized();
-        if (!_data.stars.unlocked || (player.cardLotteryItems?.Count ?? 0) > StarProgress)
-        {
-            return;
-        }
-
-        StarBoardProgress state = _data.stars.Copy();
-        player.starBoardVersion = state.version;
-        player.hasObtainedCardCoin = true;
-        player.cardCoins = state.coins;
-        player.cardLotteryItems = state.cards;
-        player.cardLotteryAdditionRewards = state.lines;
-        player.claimedCardLotteryAdditionIndices = state.claimed;
-    }
-
     public int TryCompleteStarAchievement()
     {
         EnsureInitialized();
@@ -243,7 +176,7 @@ public class GlobalInfoManager : Singleton<GlobalInfoManager>
             _isInitialized = true;
         }
 
-        // 启动时可能先恢复星阵，等配置加载后再次 Init 才能核算旧天赋。
+        // 启动时可能先加载全局数据，等配置加载后再次 Init 才能核算旧天赋。
         if (Grow2TalentGraph.UpgradeLegacyTalents(_data, DataTableMananger.GetInstance().Tables?.Grow2Table))
         {
             Save();
@@ -601,7 +534,6 @@ public class GlobalInfoManager : Singleton<GlobalInfoManager>
         _data = _data ?? new GlobalInfoData();
         _data.memoryPoints = Mathf.Max(0, _data.memoryPoints);
         _data.completedRunCount = Mathf.Max(0, _data.completedRunCount);
-        _data.stars ??= new StarBoardProgress();
         _data.settledAchievements ??= new AchievementTotals();
         _data.earnedAchievementIds ??= new List<int>();
         _data.storyAchievementIds ??= new List<int>();
@@ -673,7 +605,6 @@ public class GlobalInfoManager : Singleton<GlobalInfoManager>
             memoryPoints = source.memoryPoints,
             completedRunCount = source.completedRunCount,
             firstIllnessExcluded = source.firstIllnessExcluded,
-            stars = source.stars.Copy(),
             starAchievementGranted = source.starAchievementGranted,
             settledAchievements = source.settledAchievements.Copy(),
             earnedAchievementIds = new List<int>(source.earnedAchievementIds),

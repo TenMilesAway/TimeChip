@@ -5426,13 +5426,7 @@ MonoBehaviour:
     furniture: {fileID: 8455029543014437765}
   - homeId: 8012
     furniture: {fileID: 4919522793185077904}
-  _skinBindings:
-  - homeId: 5002
-    style: 1
-    sprite: {fileID: 21300000, guid: 7f8553aa6f90ead44ac402857583874c, type: 3}
-  - homeId: 5001
-    style: 1
-    sprite: {fileID: 21300000, guid: 6e76370da67d61e45a54714edb759a52, type: 3}
+  _skinCatalog: {fileID: 11400000, guid: c80d6c12d33e04e46a6e5360c184e553, type: 2}
   _skinButton: {fileID: 6646178228477463806}
 --- !u!223 &5771287308702411211
 Canvas:
@@ -5469,7 +5463,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_IgnoreReversedGraphics: 1
+  m_IgnoreReversedGraphics: 0
   m_BlockingObjects: 0
   m_BlockingMask:
     serializedVersion: 2

@@ -5,10 +5,8 @@ using UnityEngine.EventSystems;
 
 public class CardLotteryItem : MonoBehaviour, IPointerClickHandler
 {
-    private System.Action _onSelect;
     private int _itemId;
     private Vector3 _defaultScale;
-    private Image _back;
 
     private readonly LotteryPresentation _prize = new LotteryPresentation();
 
@@ -24,7 +22,6 @@ public class CardLotteryItem : MonoBehaviour, IPointerClickHandler
     {
         _defaultRotation = transform.localEulerAngles;
         _defaultScale = transform.localScale;
-        _back = _goCardBg.GetComponent<Image>();
     }
 
     private void OnDestroy()
@@ -33,25 +30,9 @@ public class CardLotteryItem : MonoBehaviour, IPointerClickHandler
         DOTween.Kill(this);
     }
 
-    public void Bind(System.Action onSelect)
-    {
-        _onSelect = onSelect;
-    }
-
     public void OnPointerClick(PointerEventData eventData)
     {
         if (_itemId > 0) LotteryPresentation.OpenDetail(_itemId);
-        else
-        {
-            UiButtonAudio.PlayClick();
-            _onSelect?.Invoke();
-        }
-    }
-
-    public void SetSelected(bool selected)
-    {
-        _back.color = selected ? new Color(1f, 0.75f, 0.28f) : Color.white;
-        transform.localScale = _defaultScale * (selected ? 1.09f : 1f);
     }
 
     public void PlayLinePulse(int offset)
@@ -65,6 +46,7 @@ public class CardLotteryItem : MonoBehaviour, IPointerClickHandler
     public void SetUnopened()
     {
         DOTween.Kill(this);
+        transform.localScale = _defaultScale;
         transform.localEulerAngles = _defaultRotation;
         _prize.Clear();
         _icon.enabled = false;
@@ -77,6 +59,7 @@ public class CardLotteryItem : MonoBehaviour, IPointerClickHandler
     public void SetOpened(CommonRewardItemData reward)
     {
         DOTween.Kill(this);
+        transform.localScale = _defaultScale;
         transform.localEulerAngles = _defaultRotation;
         _goCardBg.SetActive(false);
         _goSelectedBg.SetActive(true);
@@ -91,6 +74,7 @@ public class CardLotteryItem : MonoBehaviour, IPointerClickHandler
         _num.text = string.Empty;
         _goCardBg.SetActive(true);
         _goSelectedBg.SetActive(false);
+        transform.localScale = _defaultScale;
         transform.localEulerAngles = _defaultRotation;
 
         DOTween.Sequence()

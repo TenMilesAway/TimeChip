@@ -12,7 +12,6 @@ public class CardLotteryAdditionItem : MonoBehaviour, IPointerClickHandler
     [SerializeField] private GameObject _got;
 
     private int _itemId;
-    private Image _background;
 
     private void OnDestroy()
     {
@@ -21,7 +20,6 @@ public class CardLotteryAdditionItem : MonoBehaviour, IPointerClickHandler
 
     private void Awake()
     {
-        _background = GetComponent<Image>();
         _num.raycastTarget = false;
     }
 
@@ -36,11 +34,6 @@ public class CardLotteryAdditionItem : MonoBehaviour, IPointerClickHandler
         _num.text = $"×{reward.itemCount}";
         _got.SetActive(obtained);
         _prize.ShowIcon(_icon, reward.itemId, 69f);
-    }
-
-    public void SetHighlighted(bool highlighted)
-    {
-        _background.color = highlighted ? new Color(1f, 0.83f, 0.48f) : Color.white;
     }
 
     public void SetObtained(bool obtained)

@@ -50,9 +50,9 @@ internal static class SpecialLottery
 
     internal static int FishUntilBox(int caught) => caught == 0 ? 1 : 5 - caught % 5;
 
-    internal static int FishUntilStar(int caught) => caught < 10 ? 10 - caught : 20 - (caught - 10) % 20;
+    private const float TreasureStarChance = 0.30f;
 
-    // 提示与实发共用倒计时。水下宝藏与里程碑可以同时触发。
+    // 只有秘匣币按钓鱼次数发放。成功带回宝藏时另判定一次星阵币。
     internal static void AddFishingRewards(List<CommonRewardItemData> rewards, int caught, bool treasure)
     {
         if (caught < 1) return;
@@ -62,7 +62,8 @@ internal static class SpecialLottery
             rewards.Add(new CommonRewardItemData { itemId = BasePropertyId.BoxCoin, itemCount = boxes });
         }
 
-        if (FishUntilStar(caught - 1) == 1)
+        if (treasure && PlayerInfoManager.GetInstance().OpenedCardCount < CardCount &&
+            TurnRandom.Chance($"Fish.Treasure.Star.{caught}", TreasureStarChance))
         {
             rewards.Add(new CommonRewardItemData { itemId = BasePropertyId.CardCoin, itemCount = 1 });
         }

@@ -1502,7 +1502,7 @@ public partial class KitchenView : UIBasePanel
         Workstation.HearthDishItemId = 0;
         PlayerInfoManager player = PlayerInfoManager.GetInstance();
         player.AddItem(itemId, 1);
-        player.Kitchen.Collect(itemId, Workstation.UsedRiverFish);
+        player.RecordCookedDish(itemId, Workstation.UsedRiverFish);
         Workstation.UsedRiverFish = false;
         RefreshKitchenSign();
         RefreshHearthSlotsVisual();

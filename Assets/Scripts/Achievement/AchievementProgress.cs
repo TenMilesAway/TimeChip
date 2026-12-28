@@ -37,7 +37,13 @@ internal static class AchievementProgress
 
     internal static void Announce(cfg.Achievement entry)
     {
-        Notices.Enqueue($"达成「{entry.Name}」  时光点数 +{entry.TimePoint}");
+        QueueNotice($"达成「{entry.Name}」  时光点数 +{entry.TimePoint}");
+    }
+
+    // 共用延迟提示，避免收杆提示、成果弹窗和成就互相覆盖。
+    internal static void QueueNotice(string message)
+    {
+        Notices.Enqueue(message);
         _showAfter = Mathf.Max(_showAfter, Time.unscaledTime + 0.8f);
     }
 
@@ -145,7 +151,7 @@ internal static class AchievementProgress
             case "AgeReached": progress = run?.currentAge ?? PlayerInfoManager.NewGameStartingAge; break;
             case "GrowUnlockCount": progress = global.UnlockedTalentCount; break;
             case SpecialLottery.AchievementCondition:
-                progress = Mathf.Max(global.StarProgress, run?.cardLotteryItems?.Count ?? 0);
+                progress = run?.cardLotteryItems?.Count ?? 0;
                 break;
             default: return "";
         }

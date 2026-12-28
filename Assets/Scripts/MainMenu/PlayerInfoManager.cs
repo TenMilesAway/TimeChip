@@ -1488,6 +1488,7 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
     {
         _data = initialData == null ? new PlayerInfoData() : CreateCopy(initialData);
         NormalizeData();
+        FurnitureSkinProgress.Refresh(_data, _unlockedSkinIds);
         KitchenBackgroundWork.UseStation(_data.kitchen.station);
         if (_data.turnRandomSeed == 0)
         {
@@ -1649,6 +1650,7 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
             {
                 record.maxLengthCm = lengthCm;
                 AchievementProgress.CheckMedals(_data);
+                FurnitureSkinProgress.Refresh(_data, _unlockedSkinIds, FurnitureSkinProgress.Fish);
             }
             NotifyPlayerInfoChanged();
             return;
@@ -1661,6 +1663,7 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
             claimedChestMask = 0
         });
         AchievementProgress.CheckMedals(_data);
+        FurnitureSkinProgress.Refresh(_data, _unlockedSkinIds, FurnitureSkinProgress.Fish);
         NotifyPlayerInfoChanged();
     }
 
@@ -2133,6 +2136,7 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
     /// <summary>尝试消耗指定数量的星阵币</summary>
     public bool TrySpendCardCoins(int amount)
     {
+        if (OpenedCardCount >= SpecialLottery.CardCount) return false;
         return TrySpendCoins(ref _data.cardCoins, amount);
     }
 
@@ -3221,22 +3225,39 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
     public bool HasUnlockedFurnitureSkins =>
         FurnitureSkin.IsUnlocked(DataTableMananger.GetInstance().Tables, Satisfaction);
 
-    public FurnitureStyle GetFurnitureStyle(int homeId)
+    private readonly HashSet<int> _unlockedSkinIds = new HashSet<int>();
+
+    // 是否收集到款式与本局是否已买家具、满意度是否达标分别判断。
+    public bool HasFurnitureSkin(int styleId) => styleId == FurnitureSkin.Original || _unlockedSkinIds.Contains(styleId);
+
+    internal int GetFurnitureSkinProgress(cfg.HomeSkin rule) =>
+        FurnitureSkinProgress.Count(rule, _data, DataTableMananger.GetInstance().Tables);
+
+    internal void RecordCookedDish(int itemId, bool usedRiverFish)
+    {
+        int before = _data.kitchen.cookedMask;
+        _data.kitchen.Collect(itemId, usedRiverFish);
+        if (_data.kitchen.cookedMask != before)
+            FurnitureSkinProgress.Refresh(_data, _unlockedSkinIds, FurnitureSkinProgress.Recipe);
+    }
+
+    public int GetFurnitureStyle(int homeId)
     {
         foreach (FurnitureSkin skin in _data.furnitureSkins)
         {
             if (skin.homeId == homeId)
             {
-                return skin.style;
+                // 旧档的穿戴记录不能代替解锁。达成图鉴条件后可重新显示原有搭配。
+                return HasFurnitureSkin(skin.style) ? skin.style : FurnitureSkin.Original;
             }
         }
-        return FurnitureStyle.Original;
+        return FurnitureSkin.Original;
     }
 
     /// <summary>整套校验通过再提交，试搭期间不修改玩家数据。</summary>
-    public bool TryApplyFurnitureSkins(IReadOnlyDictionary<int, FurnitureStyle> choices)
+    public bool TryApplyFurnitureSkins(FurnitureSkinCatalog catalog, IReadOnlyDictionary<int, int> choices)
     {
-        if (choices == null || choices.Count == 0 || !HasUnlockedFurnitureSkins)
+        if (catalog == null || choices == null || choices.Count == 0 || !HasUnlockedFurnitureSkins)
         {
             return false;
         }
@@ -3244,7 +3265,10 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
         bool changed = false;
         foreach (var pair in choices)
         {
-            if (!IsHomeUnlocked(pair.Key) || !FurnitureSkin.Supports(pair.Key, pair.Value))
+            if (!IsHomeUnlocked(pair.Key) ||
+                DataTableMananger.GetInstance().Tables.HomeTable.GetOrDefault(pair.Key) == null ||
+                !catalog.Supports(pair.Key, pair.Value) ||
+                !HasFurnitureSkin(pair.Value))
             {
                 return false;
             }
@@ -3258,7 +3282,7 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
         _data.furnitureSkins.RemoveAll(skin => choices.ContainsKey(skin.homeId));
         foreach (var pair in choices)
         {
-            if (pair.Value != FurnitureStyle.Original)
+            if (pair.Value != FurnitureSkin.Original)
             {
                 _data.furnitureSkins.Add(new FurnitureSkin { homeId = pair.Key, style = pair.Value });
             }
