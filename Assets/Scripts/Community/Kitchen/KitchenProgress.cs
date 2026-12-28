@@ -110,11 +110,9 @@ internal sealed class KitchenPreparation
     }
 
     internal readonly List<Slot> Slots = new List<Slot>();
-    internal int Price { get; private set; }
-    internal bool NeedsKnife { get; private set; }
-    internal int QualityCount { get; private set; }
+    private bool NeedsKnife { get; set; }
     internal int Chicken { get; private set; }
-    internal enum Step { WaitForStove, WaitForBoard, Purchase, Cut, Place }
+    internal enum Step { WaitForStove, WaitForBoard, MissingIngredients, Cut, Place }
     internal Step NextStep
     {
         get
@@ -122,22 +120,8 @@ internal sealed class KitchenPreparation
             var state = KitchenBackgroundWork.Workstation;
             if (state.Cooking || state.HearthDishItemId > 0) return Step.WaitForStove;
             if (NeedsKnife && (state.Cutting || state.CutMatRightItemId > 0)) return Step.WaitForBoard;
-            if (Price > 0) return Step.Purchase;
+            if (Slots.Count == 0 || Slots.Exists(slot => slot.Missing)) return Step.MissingIngredients;
             return NeedsKnife ? Step.Cut : Step.Place;
-        }
-    }
-    internal float PerfectRate { get; private set; }
-
-    // 单份家常菜进货成本低于基础订单收入，不出售整条鱼、优质材料和成品。
-    private static int UnitPrice(int id)
-    {
-        switch (id)
-        {
-            case 7100: return 5;
-            case 7106: return 6;
-            case 7118: return 5;
-            case 7116: case 7120: return 1;
-            default: return 2;
         }
     }
 
@@ -162,37 +146,19 @@ internal sealed class KitchenPreparation
                 if (Take(id + 1))
                 {
                     id++;
-                    QualityCount++;
                 }
                 else if (id == 7102)
                 {
-                    // 鸡肉块不能直接买，菜谱会引导到砧板。
+                    // 没有鸡肉块时，检查是否有可切配的鸡肉。
                     NeedsKnife = true;
                     Chicken = Take(7100) ? 7100 : Take(7101) ? 7101 : 0;
                     id = Chicken > 0 ? Chicken : 7100;
                     missing = Chicken == 0;
-                    if (Chicken == 7101) QualityCount++;
                 }
                 else missing = true;
             }
 
-            if (missing)
-            {
-                Price += UnitPrice(id);
-            }
             Slots.Add(new Slot { Item = id, Missing = missing });
         }
-        PerfectRate = Mathf.Clamp01(recipe.BasePerfectRate + QualityCount * recipe.PremiumPerfectBonus);
-    }
-
-    internal static bool BuyMissing(cfg.Kitchen recipe, int quotedPrice, PlayerInfoManager player)
-    {
-        if (recipe == null || !player.Kitchen.CanMake(recipe.OutputItemId) || player.GetItemCount(KitchenProgress.Key) == 0)
-            return false;
-        var fresh = new KitchenPreparation(recipe, player);
-        if (fresh.Price <= 0 || fresh.Price != quotedPrice || !player.TrySpendSimulationCoins(fresh.Price)) return false;
-        foreach (var slot in fresh.Slots)
-            if (slot.Missing) player.AddItem(slot.Item, 1);
-        return true;
     }
 }

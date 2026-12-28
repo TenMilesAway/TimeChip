@@ -105,13 +105,58 @@ public class MarketTests
     }
 
     [Test]
+    public void KitchenPrefabContainsTheEntireCookbook()
+    {
+        var kitchen = AssetDatabase.LoadAssetAtPath<GameObject>(GlobalDefine.KitchenView);
+        var view = new SerializedObject(kitchen.GetComponent<KitchenView>());
+        var book = view.FindProperty("_book");
+        var root = (RectTransform)book.FindPropertyRelative("_root").objectReferenceValue;
+        Assert.NotNull(root);
+        Assert.NotNull(view.FindProperty("_experienceSlider").objectReferenceValue);
+        foreach (string field in new[] { "_close", "_previous", "_next", "_action", "_preview" })
+            Assert.NotNull(book.FindPropertyRelative(field).objectReferenceValue, field);
+
+        var dishes = book.FindPropertyRelative("_dishes");
+        Assert.AreEqual(8, dishes.arraySize);
+        var tiles = new HashSet<DishItem>();
+        for (int i = 0; i < dishes.arraySize; i++)
+        {
+            var tile = (DishItem)dishes.GetArrayElementAtIndex(i).objectReferenceValue;
+            Assert.NotNull(tile);
+            Assert.IsTrue(tiles.Add(tile));
+            Assert.AreEqual(i, tile.transform.GetSiblingIndex());
+            var binding = new SerializedObject(tile);
+            foreach (string field in new[] { "_button", "_icon", "_name", "_badge" })
+                Assert.NotNull(binding.FindProperty(field).objectReferenceValue, tile.name + "." + field);
+        }
+
+        var slots = book.FindPropertyRelative("_slots");
+        Assert.AreEqual(KitchenBackgroundWork.HearthMaterialSlotCount, slots.arraySize);
+        for (int i = 0; i < slots.arraySize; i++)
+            foreach (string field in new[] { "Card", "Icon", "Name", "Status" })
+                Assert.NotNull(slots.GetArrayElementAtIndex(i).FindPropertyRelative(field).objectReferenceValue, field);
+    }
+
+    [Test]
     public void NewDishesAndChefHaveNamedSprites()
     {
-        var sprites = AssetDatabase.LoadAllAssetsAtPath("Assets/Art/Community/Sprites/Subway/Kitchen/Food/harbor_menu.png")
-            .OfType<Sprite>().Select(s => s.name).ToList();
-        CollectionAssert.Contains(sprites, "host_harbor_chef");
+        const string folder = "Assets/Art/Community/Sprites/Subway/Kitchen/Food/";
+        const string prefix = "Assets/Art/Community/SpriteAtlas1.spriteatlasv2[";
+        var names = new HashSet<string> { "host_harbor_chef" };
         foreach (var item in Rows("item").Select(row => new cfg.Item(row)).Where(i => i.Id >= 7012 && i.Id <= 7021))
-            CollectionAssert.Contains(sprites, item.Icon.Split('[').Last().TrimEnd(']'), item.Name);
+        {
+            StringAssert.StartsWith(prefix, item.Icon, item.Name);
+            names.Add(item.Icon.Substring(prefix.Length).TrimEnd(']'));
+        }
+        Assert.AreEqual(6, names.Count);
+        foreach (string name in names)
+        {
+            string path = folder + name + ".png";
+            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            Assert.NotNull(importer, path);
+            Assert.AreEqual(SpriteImportMode.Single, importer.spriteImportMode, path);
+            Assert.AreEqual(name, AssetDatabase.LoadAssetAtPath<Sprite>(path).name);
+        }
     }
 
     [Test]

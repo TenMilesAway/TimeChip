@@ -9,6 +9,7 @@ public class KitchenOrderItem : MonoBehaviour
     [SerializeField] private Text _txtProgress;
     [SerializeField] private Image _imgAvatar;
     [SerializeField] private Image _imgFood;
+    [SerializeField] private Button _btnRecipe;
     [SerializeField] private Button _btnComplete;
     [SerializeField] private Button _btnCompleteNowFood;
     [SerializeField] private GameObject _goCompleteNowFood;
@@ -28,6 +29,11 @@ public class KitchenOrderItem : MonoBehaviour
 
     private void Awake()
     {
+        _btnRecipe.onClick.AddListener(() =>
+        {
+            if (_currentDish > 0) _recipeHandler?.Invoke(_currentDish);
+        });
+
         if (_btnCompleteNowFood != null)
         {
             UiButtonAudio.Bind(_btnCompleteNowFood, OnClickDeliverCurrentDish);
@@ -60,10 +66,6 @@ public class KitchenOrderItem : MonoBehaviour
         _txtOrderName.resizeTextMaxSize = _txtOrderName.fontSize;
         _txtOrderName.resizeTextMinSize = 14;
         _txtOrderName.resizeTextForBestFit = true;
-        KitchenUi.Tap(_imgFood, () =>
-        {
-            if (_currentDish > 0) _recipeHandler?.Invoke(_currentDish);
-        });
         _orderIndex = orderIndex;
         _deliverHandler = deliverHandler;
     }
@@ -197,6 +199,9 @@ public class KitchenOrderItem : MonoBehaviour
             return;
         }
 
+        // 老存档把当月订单头像的完整图集地址保存在订单里。
+        avatarIcon = avatarIcon.Replace("Assets/Art/Community/SpriteAtlas.spriteatlasv2[port_avatar_",
+            "Assets/Art/Community/SpriteAtlas1.spriteatlasv2[port_avatar_");
         Sprite icon = await GameManager.Resource.LoadResource<Sprite>(avatarIcon, resourceTag);
         if (presentationVersion != _presentationVersion || icon == null)
         {

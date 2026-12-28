@@ -31,7 +31,7 @@ public partial class KitchenView : UIBasePanel
     [SerializeField] private GameObject _inventoryView;
     [SerializeField] private GameObject _hearthView;
     [SerializeField] private GameObject _cuttingView;
-    private KitchenCookbook _book;
+    [SerializeField] private KitchenCookbook _book;
 
     [Header("冰箱")]
     [SerializeField] private Button _btnLeft;
@@ -178,7 +178,7 @@ public partial class KitchenView : UIBasePanel
         }
 
         CacheHearthProgressVisualDefaults();
-        BuildCanteen();
+        BindCanteen();
     }
 
     protected override void ShowHandle()
@@ -216,7 +216,7 @@ public partial class KitchenView : UIBasePanel
     protected override void CloseHandle()
     {
         _book.Hide();
-        _selectedRecipe = _newLevel = 0;
+        _newLevel = 0;
         _lesson.gameObject.SetActive(false);
         _fridgeRefreshVersion++;
         _cuttingRefreshVersion++;
@@ -234,6 +234,7 @@ public partial class KitchenView : UIBasePanel
     {
         _book?.Dispose();
         if (_btnMenu != null) _btnMenu.onClick.RemoveListener(OpenCookbook);
+        if (_levelButton != null) _levelButton.onClick.RemoveListener(OpenCookbook);
         PlayerInfoManager playerInfoManager = PlayerInfoManager.GetInstance();
         playerInfoManager.TurnAdvanced -= RefreshOrderSection;
         playerInfoManager.PlayerInfoChanged -= OnPlayerInfoChanged;
@@ -411,18 +412,14 @@ public partial class KitchenView : UIBasePanel
             if (IsCuttingInProgress)
             {
                 SyncCuttingProgressVisual();
-                RefreshBoardHint(false);
             }
             if (ShouldShowHearthProgress)
             {
                 SyncCookingProgressVisual();
-                RefreshStoveHint(false);
             }
             return;
         }
         _workFlags = flags;
-        RefreshStoveHint(true);
-        RefreshBoardHint(true);
         _book.Refresh();
         if (IsCuttingInProgress)
         {
@@ -1217,7 +1214,6 @@ public partial class KitchenView : UIBasePanel
 
     private void RefreshMatSlotsVisual()
     {
-        RefreshBoardHint(true);
         _matIconLoadVersion++;
         RefreshMatLabel(_txtMatLeft, Workstation.CutMatLeftItemId);
         RefreshMatLabel(_txtMatRight, Workstation.CutMatRightItemId);
@@ -1649,7 +1645,6 @@ public partial class KitchenView : UIBasePanel
 
     private void RefreshHearthSlotsVisual()
     {
-        RefreshStoveHint(true);
         _hearthIconLoadVersion++;
         for (int i = 0; i < HearthMaterialSlotCount; i++)
         {

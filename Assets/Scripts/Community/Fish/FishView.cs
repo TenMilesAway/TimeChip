@@ -83,6 +83,7 @@ public class FishView : UIBasePanel
     [SerializeField] private Slider _sliderProgress;      // 已收集进度
     [SerializeField] private Button _btnCollectLeft;      // 上一页
     [SerializeField] private Button _btnCollectRight;     // 下一页
+    [SerializeField] private Button _btnFurnitureRewards;
     [SerializeField] private Button _btnCloseCollect;     // 隐藏图鉴界面
     [SerializeField] private Button _btnShowCollect;      // 展示图鉴界面
     [SerializeField] private GameObject _goCollect;       // 图鉴界面
@@ -181,8 +182,7 @@ public class FishView : UIBasePanel
         _btnInventory.onClick.AddListener(OnClickInventory);
         _btnSell.onClick.AddListener(OnClickSell);
         _btnShowCollect.onClick.AddListener(OnClickShowCollect);
-        FurnitureCollectionBook.AddEntry(_btnCloseCollect.transform.parent, _txtCollect.font,
-            -158, 482, FurnitureSkinProgress.Fish);
+        _btnFurnitureRewards.onClick.AddListener(OnClickFurnitureRewards);
         _btnCloseCollect.onClick.AddListener(OnClickCloseCollect);
         _btnCollectLeft.onClick.AddListener(OnClickCollectPreviousPage);
         _btnCollectRight.onClick.AddListener(OnClickCollectNextPage);
@@ -277,6 +277,7 @@ public class FishView : UIBasePanel
             _btnShowCollect.onClick.RemoveListener(OnClickShowCollect);
         }
 
+        if (_btnFurnitureRewards != null) _btnFurnitureRewards.onClick.RemoveListener(OnClickFurnitureRewards);
         if (_btnCloseCollect != null)
         {
             _btnCloseCollect.onClick.RemoveListener(OnClickCloseCollect);
@@ -304,6 +305,8 @@ public class FishView : UIBasePanel
         RefreshCollectPage();
         MissionAPI.Broadcast(new MissionMessage(MissionEventType.FishAlbum));
     }
+
+    private void OnClickFurnitureRewards() => FurnitureCollectionBook.Open(FurnitureSkinProgress.Fish);
 
     private void OnClickCloseCollect()
     {

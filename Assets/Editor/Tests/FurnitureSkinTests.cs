@@ -112,8 +112,11 @@ public sealed class FurnitureSkinTests
         }
         var rewards = new SerializedObject(book.GetComponent<FurnitureCollectionBook>());
         Assert.AreSame(Catalog, rewards.FindProperty("_catalog").objectReferenceValue);
-        foreach (string field in new[] { "_sample", "_font", "_closeIcon" })
+        foreach (string field in new[] { "_sample", "_close", "_fish", "_recipes", "_tip", "_previous", "_next" })
             Assert.NotNull(rewards.FindProperty(field).objectReferenceValue, field);
+        Assert.Greater(rewards.FindProperty("_rows").arraySize, 0);
+        Assert.NotNull(((Button)rewards.FindProperty("_close").objectReferenceValue).image.sprite);
+        Assert.NotNull(((Text)rewards.FindProperty("_tip").objectReferenceValue).font);
     }
 
     private static Dictionary<int, Image[]> Parts()

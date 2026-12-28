@@ -53,6 +53,7 @@ GameObject:
   - component: {fileID: 7236685732923673453}
   - component: {fileID: 5948159399909140951}
   - component: {fileID: 3182820216533800889}
+  - component: {fileID: 7255111000000000004}
   m_Layer: 5
   m_Name: Food
   m_TagString: Untagged
@@ -117,6 +118,50 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &7255111000000000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1304727809004084013}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Navigation:
+    m_Mode: 0
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 3182820216533800889}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &1815034230558679068
 GameObject:
   m_ObjectHideFlags: 0
@@ -470,7 +515,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\u63D0\u4EA4\u8BA2\u5355"
+  m_Text: "\u63D0\u4EA4\u83DC\u54C1"
 --- !u!1 &3348647877414544184
 GameObject:
   m_ObjectHideFlags: 0
@@ -983,6 +1028,7 @@ MonoBehaviour:
   _txtProgress: {fileID: 6855792607463773106}
   _imgAvatar: {fileID: 4324062617885187759}
   _imgFood: {fileID: 3182820216533800889}
+  _btnRecipe: {fileID: 7255111000000000004}
   _btnComplete: {fileID: 8619315957140040229}
   _btnCompleteNowFood: {fileID: 4256645822486132479}
   _goCompleteNowFood: {fileID: 3348647877414544184}

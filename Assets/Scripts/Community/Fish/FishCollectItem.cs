@@ -5,7 +5,7 @@ using UnityEngine.UI;
 public class FishCollectItem : MonoBehaviour
 {
     private const string MedalAtlasPrefix =
-        "Assets/Art/Community/SpriteAtlas.spriteatlasv2[";
+        "Assets/Art/Community/SpriteAtlas1.spriteatlasv2[";
     private const string BronzeMedalPath = MedalAtlasPrefix + "fish_rank_medal_bronze_128]";
     private const string SilverMedalPath = MedalAtlasPrefix + "fish_rank_medal_silver_128]";
     private const string GoldMedalPath = MedalAtlasPrefix + "fish_rank_medal_gold_128]";
