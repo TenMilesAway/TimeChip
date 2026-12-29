@@ -328,8 +328,9 @@ public class MissionItem : MonoBehaviour
 
             targetText.Append("<color=#00FFFA>");
             targetText.Append(item.Name);
-            targetText.Append("</color>*");
+            targetText.Append("</color>*<color=#00FFFA>");
             targetText.Append(count);
+            targetText.Append("</color>");
             target += count;
             if (i < progresses.Length)
             {

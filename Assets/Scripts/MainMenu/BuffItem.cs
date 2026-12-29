@@ -27,6 +27,10 @@ public class BuffItem : MonoBehaviour
         _txtRemain.text = activeBuff.remainingTurns < 0
             ? "永久"
             : $"剩余{activeBuff.remainingTurns}月";
+        if (BuffSystem.IsWeather(buffConfig))
+        {
+            _txtRemain.text = buffConfig.ActivationType == "WeatherDebuff" ? "本月减益" : "本月增益";
+        }
         _btnDetail.onClick.RemoveAllListeners();
         _btnDetail.onClick.AddListener(() => OpenDetail(buffConfig, activeBuff));
         SetIconAsync(buffConfig, resourceTag, _presentationVersion);

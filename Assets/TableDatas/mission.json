@@ -2,7 +2,7 @@
   {
     "id": 100,
     "name": "第一桶金",
-    "desc": "在24岁前积累模拟币，然后去看看外边的世界吧",
+    "desc": "在<color=#00FFFA>24</color>岁前积累模拟币，然后去看看外边的世界吧",
     "message": "SimulationCoinBalance",
     "icon": 1002,
     "condition": "mission:1003;force:22,2",
@@ -20,7 +20,7 @@
   {
     "id": 101,
     "name": "风起",
-    "desc": "生活压力变大了，在26岁前攒到20000模拟币",
+    "desc": "生活压力变大了，在<color=#00FFFA>26</color>岁前攒到<color=#D5FF00>20000</color>模拟币",
     "message": "SimulationCoinBalance",
     "icon": 1002,
     "condition": "mission:100",
@@ -200,7 +200,7 @@
   {
     "id": 3000,
     "name": "神秘转盘！",
-    "desc": "获得了一枚<color=#00FFFA>转盘币</color>，使用其进行一次抽奖",
+    "desc": "获得了<color=#00FFFA>一</color>枚<color=#00FFFA>转盘币</color>，使用其进行一次抽奖",
     "message": "MysteryWheelLottery",
     "icon": 1011,
     "condition": "wheelCoinObtained",
@@ -218,7 +218,7 @@
   {
     "id": 3001,
     "name": "社区物资需求",
-    "desc": "社区发布需求，需要提交<color=#00FFFA>{0}</color>*{1}",
+    "desc": "社区发布需求，需要提交<color=#00FFFA>{0}</color>*<color=#00FFFA>{1}</color>",
     "message": "Item",
     "icon": 3011,
     "condition": "",
@@ -236,7 +236,7 @@
   {
     "id": 3002,
     "name": "海洋之心",
-    "desc": "收集<color=#00FFFA>{0}</color>×{1}，送给喵夫人",
+    "desc": "收集<color=#00FFFA>{0}</color>×<color=#00FFFA>{1}</color>，送给喵夫人",
     "message": "Item",
     "icon": 5101,
     "condition": "satisfactionAtLeast:40",
@@ -254,7 +254,7 @@
   {
     "id": 3003,
     "name": "草莓小熊",
-    "desc": "女儿的心愿，收集<color=#00FFFA>{0}</color>×{1}",
+    "desc": "女儿的心愿，收集<color=#00FFFA>{0}</color>×<color=#00FFFA>{1}</color>",
     "message": "Item",
     "icon": 5100,
     "condition": "unlockedHomeIdRangeCount:7000,7999,3",
@@ -272,7 +272,7 @@
   {
     "id": 3004,
     "name": "社区鱼获需求",
-    "desc": "请亲自钓起以下鱼获，已有鱼获不计：{0}*{1}",
+    "desc": "请亲自钓起以下鱼获，已有鱼获不计：{0}*<color=#00FFFA>{1}</color>",
     "message": "FishCatch",
     "icon": 6000,
     "condition": "mission:3003",
@@ -326,7 +326,7 @@
   {
     "id": 10000,
     "name": "女儿周末计划",
-    "desc": "按女儿的选择完成心愿：收集<color=#00FFFA>{0}</color>×{1}",
+    "desc": "按女儿的选择完成心愿：收集<color=#00FFFA>{0}</color>×<color=#00FFFA>{1}</color>",
     "message": "Item",
     "icon": 5100,
     "condition": "",

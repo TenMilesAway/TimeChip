@@ -5,9 +5,9 @@
     "baseEffect": "打工收益",
     "baseEffectValue": 100,
     "upgradeAdditionalValue": 20,
-    "oneStarExtraEffect": "收益+10%",
-    "threeStarExtraEffect": "体力消耗-10%",
-    "fiveStarExtraEffect": "收益+20%",
+    "oneStarExtraEffect": "收益<color=#D5FF00>+10%</color>",
+    "threeStarExtraEffect": "体力消耗<color=#FA9C00>-10%</color>",
+    "fiveStarExtraEffect": "收益<color=#D5FF00>+20%</color>",
     "starUpMemoryCosts": "50;75;100;125;150"
   },
   {
@@ -16,9 +16,9 @@
     "baseEffect": "商品折扣",
     "baseEffectValue": 5,
     "upgradeAdditionalValue": 1,
-    "oneStarExtraEffect": "折扣+5%",
-    "threeStarExtraEffect": "折扣+8%",
-    "fiveStarExtraEffect": "折扣+10%",
+    "oneStarExtraEffect": "折扣<color=#D5FF00>+5%</color>",
+    "threeStarExtraEffect": "折扣<color=#D5FF00>+8%</color>",
+    "fiveStarExtraEffect": "折扣<color=#D5FF00>+10%</color>",
     "starUpMemoryCosts": "75;100;125;150;175"
   },
   {
@@ -27,9 +27,9 @@
     "baseEffect": "家具满意度",
     "baseEffectValue": 10,
     "upgradeAdditionalValue": 2,
-    "oneStarExtraEffect": "满意度+5",
-    "threeStarExtraEffect": "满意度+15%",
-    "fiveStarExtraEffect": "消耗-10%",
+    "oneStarExtraEffect": "满意度<color=#00FFFA>+5</color>",
+    "threeStarExtraEffect": "满意度<color=#00FFFA>+15%</color>",
+    "fiveStarExtraEffect": "消耗<color=#00FFFA>-10%</color>",
     "starUpMemoryCosts": "100;125;150;175;200"
   },
   {
@@ -38,8 +38,8 @@
     "baseEffect": "抽奖幸运值",
     "baseEffectValue": 5,
     "upgradeAdditionalValue": 1,
-    "oneStarExtraEffect": "双倍奖励+5%",
-    "threeStarExtraEffect": "稀有率+10%",
+    "oneStarExtraEffect": "双倍奖励<color=#00FFFA>+5%</color>",
+    "threeStarExtraEffect": "稀有率<color=#00FFFA>+10%</color>",
     "fiveStarExtraEffect": "返还时光币",
     "starUpMemoryCosts": "125;150;175;200;225"
   },
@@ -50,8 +50,8 @@
     "baseEffectValue": 10,
     "upgradeAdditionalValue": 2,
     "oneStarExtraEffect": "首次打工免体力",
-    "threeStarExtraEffect": "恢复+20%",
-    "fiveStarExtraEffect": "额外打工1次",
+    "threeStarExtraEffect": "恢复<color=#FA9C00>+20%</color>",
+    "fiveStarExtraEffect": "额外打工<color=#00FFFA>1</color>次",
     "starUpMemoryCosts": "150;175;200;225;250"
   },
   {
@@ -60,9 +60,9 @@
     "baseEffect": "任务奖励",
     "baseEffectValue": 5,
     "upgradeAdditionalValue": 1,
-    "oneStarExtraEffect": "奖励+5%",
-    "threeStarExtraEffect": "刷新冷却-15%",
-    "fiveStarExtraEffect": "回忆点+1",
+    "oneStarExtraEffect": "奖励<color=#00FFFA>+5%</color>",
+    "threeStarExtraEffect": "刷新冷却<color=#00FFFA>-15%</color>",
+    "fiveStarExtraEffect": "回忆点<color=#00FFFA>+1</color>",
     "starUpMemoryCosts": "175;200;225;250;275"
   },
   {
@@ -71,8 +71,8 @@
     "baseEffect": "离线收益",
     "baseEffectValue": 5,
     "upgradeAdditionalValue": 1,
-    "oneStarExtraEffect": "上限+2小时",
-    "threeStarExtraEffect": "收益+15%",
+    "oneStarExtraEffect": "上限<color=#00FFFA>+2</color>小时",
+    "threeStarExtraEffect": "收益<color=#D5FF00>+15%</color>",
     "fiveStarExtraEffect": "立即收益",
     "starUpMemoryCosts": "200;225;250;275;300"
   },
@@ -82,9 +82,9 @@
     "baseEffect": "藏品价值",
     "baseEffectValue": 5,
     "upgradeAdditionalValue": 1,
-    "oneStarExtraEffect": "回忆点+2",
-    "threeStarExtraEffect": "转换收益+20%",
-    "fiveStarExtraEffect": "价值+15%",
+    "oneStarExtraEffect": "回忆点<color=#00FFFA>+2</color>",
+    "threeStarExtraEffect": "转换收益<color=#00FFFA>+20%</color>",
+    "fiveStarExtraEffect": "价值<color=#00FFFA>+15%</color>",
     "starUpMemoryCosts": "225;250;275;300;325"
   },
   {
@@ -93,9 +93,9 @@
     "baseEffect": "全局收益",
     "baseEffectValue": 2,
     "upgradeAdditionalValue": 1,
-    "oneStarExtraEffect": "模拟币+5%",
-    "threeStarExtraEffect": "回忆点+10%",
-    "fiveStarExtraEffect": "基础效果+10%",
+    "oneStarExtraEffect": "模拟币<color=#D5FF00>+5%</color>",
+    "threeStarExtraEffect": "回忆点<color=#00FFFA>+10%</color>",
+    "fiveStarExtraEffect": "基础效果<color=#00FFFA>+10%</color>",
     "starUpMemoryCosts": "250;275;300;325;350"
   }
 ]

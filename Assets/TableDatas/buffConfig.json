@@ -2,7 +2,7 @@
   {
     "id": 1001,
     "name": "财运到",
-    "desc": "零工模拟币收益提高 10%，持续两回合",
+    "desc": "零工模拟币收益提高 <color=#D5FF00>10%</color>，持续两回合",
     "icon": 1000,
     "activationType": "Manual",
     "activationChance": 0,
@@ -18,7 +18,7 @@
   {
     "id": 1002,
     "name": "精力充沛",
-    "desc": "体力消耗降低 20%，持续两回合",
+    "desc": "体力消耗降低 <color=#FA9C00>20%</color>，持续两回合",
     "icon": 4000,
     "activationType": "Manual",
     "activationChance": 0,
@@ -34,7 +34,7 @@
   {
     "id": 1003,
     "name": "过度疲劳",
-    "desc": "体力消耗增加 20%，持续两回合",
+    "desc": "体力消耗增加 <color=#FA9C00>20%</color>，持续两回合",
     "icon": 1000,
     "activationType": "HealthBelowThreshold",
     "activationChance": 0,
@@ -50,7 +50,7 @@
   {
     "id": 2001,
     "name": "社区热心肠 I",
-    "desc": "社区经验 +5%",
+    "desc": "社区经验 <color=#00FFFA>+5%</color>",
     "icon": 1000,
     "activationType": "Manual",
     "activationChance": 0,
@@ -66,7 +66,7 @@
   {
     "id": 2002,
     "name": "社区热心肠 II",
-    "desc": "社区经验 +10%",
+    "desc": "社区经验 <color=#00FFFA>+10%</color>",
     "icon": 1000,
     "activationType": "Manual",
     "activationChance": 0,
@@ -82,7 +82,7 @@
   {
     "id": 2003,
     "name": "社区热心肠 III",
-    "desc": "社区经验 +15%",
+    "desc": "社区经验 <color=#00FFFA>+15%</color>",
     "icon": 1000,
     "activationType": "Manual",
     "activationChance": 0,
@@ -98,7 +98,7 @@
   {
     "id": 2004,
     "name": "优惠促销 I",
-    "desc": "家具和便利店商品价格 -1%",
+    "desc": "家具和便利店商品价格 <color=#D5FF00>-1%</color>",
     "icon": 1000,
     "activationType": "Manual",
     "activationChance": 0,
@@ -114,7 +114,7 @@
   {
     "id": 2005,
     "name": "优惠促销 II",
-    "desc": "家具和便利店商品价格 -2%",
+    "desc": "家具和便利店商品价格 <color=#D5FF00>-2%</color>",
     "icon": 1000,
     "activationType": "Manual",
     "activationChance": 0,
@@ -130,7 +130,7 @@
   {
     "id": 2006,
     "name": "优惠促销 III",
-    "desc": "家具和便利店商品价格 -3%",
+    "desc": "家具和便利店商品价格 <color=#D5FF00>-3%</color>",
     "icon": 1000,
     "activationType": "Manual",
     "activationChance": 0,
@@ -146,7 +146,7 @@
   {
     "id": 2007,
     "name": "邻里机遇 I",
-    "desc": "正面机遇权重 ×1.12",
+    "desc": "正面机遇权重 ×<color=#00FFFA>1.12</color>",
     "icon": 1000,
     "activationType": "Manual",
     "activationChance": 0,
@@ -162,7 +162,7 @@
   {
     "id": 2008,
     "name": "邻里机遇 II",
-    "desc": "正面机遇权重 ×1.25，机遇奖励 +5%",
+    "desc": "正面机遇权重 ×<color=#00FFFA>1.25</color>，机遇奖励 <color=#00FFFA>+5%</color>",
     "icon": 1000,
     "activationType": "Manual",
     "activationChance": 0,
@@ -178,7 +178,7 @@
   {
     "id": 2009,
     "name": "邻里机遇 III",
-    "desc": "正面机遇权重 ×1.40，机遇奖励 +10%",
+    "desc": "正面机遇权重 ×<color=#00FFFA>1.40</color>，机遇奖励 <color=#00FFFA>+10%</color>",
     "icon": 1000,
     "activationType": "Manual",
     "activationChance": 0,
@@ -194,7 +194,7 @@
   {
     "id": 2010,
     "name": "零工收益 I",
-    "desc": "零工模拟币 +5%",
+    "desc": "零工模拟币 <color=#D5FF00>+5%</color>",
     "icon": 1000,
     "activationType": "Manual",
     "activationChance": 0,
@@ -210,7 +210,7 @@
   {
     "id": 2011,
     "name": "零工收益 II",
-    "desc": "零工模拟币 +10%",
+    "desc": "零工模拟币 <color=#D5FF00>+10%</color>",
     "icon": 1000,
     "activationType": "Manual",
     "activationChance": 0,
@@ -226,7 +226,7 @@
   {
     "id": 2012,
     "name": "零工收益 III",
-    "desc": "零工模拟币 +18%",
+    "desc": "零工模拟币 <color=#D5FF00>+18%</color>",
     "icon": 1000,
     "activationType": "Manual",
     "activationChance": 0,
@@ -242,7 +242,7 @@
   {
     "id": 2013,
     "name": "健康增益 I",
-    "desc": "治疗及药物恢复量 +10%",
+    "desc": "治疗及药物恢复量 <color=#FA9C00>+10%</color>",
     "icon": 1000,
     "activationType": "Manual",
     "activationChance": 0,
@@ -258,7 +258,7 @@
   {
     "id": 2014,
     "name": "健康增益 II",
-    "desc": "治疗及药物恢复量 +20%，治疗费用 -5%",
+    "desc": "治疗及药物恢复量 <color=#FA9C00>+20%</color>，治疗费用 <color=#D5FF00>-5%</color>",
     "icon": 1000,
     "activationType": "Manual",
     "activationChance": 0,
@@ -274,7 +274,7 @@
   {
     "id": 2015,
     "name": "健康增益 III",
-    "desc": "治疗及药物恢复量 +30%，治疗费用 -10%",
+    "desc": "治疗及药物恢复量 <color=#FA9C00>+30%</color>，治疗费用 <color=#D5FF00>-10%</color>",
     "icon": 1000,
     "activationType": "Manual",
     "activationChance": 0,
@@ -290,7 +290,7 @@
   {
     "id": 2016,
     "name": "抽奖概率 I",
-    "desc": "稀有奖励权重 ×1.08",
+    "desc": "稀有奖励权重 ×<color=#00FFFA>1.08</color>",
     "icon": 1000,
     "activationType": "Manual",
     "activationChance": 0,
@@ -306,7 +306,7 @@
   {
     "id": 2017,
     "name": "抽奖概率 II",
-    "desc": "稀有奖励权重 ×1.16",
+    "desc": "稀有奖励权重 ×<color=#00FFFA>1.16</color>",
     "icon": 1000,
     "activationType": "Manual",
     "activationChance": 0,
@@ -322,7 +322,7 @@
   {
     "id": 2018,
     "name": "抽奖概率 III",
-    "desc": "稀有奖励权重 ×1.28",
+    "desc": "稀有奖励权重 ×<color=#00FFFA>1.28</color>",
     "icon": 1000,
     "activationType": "Manual",
     "activationChance": 0,
@@ -338,7 +338,7 @@
   {
     "id": 3001,
     "name": "温馨起居 I",
-    "desc": "零工收益 +2%",
+    "desc": "零工收益 <color=#D5FF00>+2%</color>",
     "icon": 1000,
     "activationType": "HomeSatisfaction",
     "activationChance": 0,
@@ -370,7 +370,7 @@
   {
     "id": 3003,
     "name": "活力生活 I",
-    "desc": "体力消耗 -10%",
+    "desc": "体力消耗 <color=#FA9C00>-10%</color>",
     "icon": 1000,
     "activationType": "HomeSatisfaction",
     "activationChance": 0,
@@ -418,7 +418,7 @@
   {
     "id": 3006,
     "name": "垂钓闲趣 II",
-    "desc": "钓鱼进度 +20%",
+    "desc": "钓鱼进度 <color=#00FFFA>+20%</color>",
     "icon": 1000,
     "activationType": "HomeSatisfaction",
     "activationChance": 0,
@@ -450,7 +450,7 @@
   {
     "id": 3008,
     "name": "精打细算 III",
-    "desc": "商品价格 -10%",
+    "desc": "商品价格 <color=#D5FF00>-10%</color>",
     "icon": 1000,
     "activationType": "HomeSatisfaction",
     "activationChance": 0,
@@ -482,7 +482,7 @@
   {
     "id": 3010,
     "name": "时光星阵",
-    "desc": "解锁卡牌抽奖，零工收益 +20%",
+    "desc": "解锁卡牌抽奖，零工收益 <color=#D5FF00>+20%</color>",
     "icon": 1000,
     "activationType": "HomeSatisfaction",
     "activationChance": 0,
@@ -498,7 +498,7 @@
   {
     "id": 3101,
     "name": "清爽",
-    "desc": "零工体力消耗降低 5%，持续一回合",
+    "desc": "零工体力消耗降低 <color=#FA9C00>5%</color>，持续一回合",
     "icon": 1100,
     "activationType": "Manual",
     "activationChance": 0,
@@ -514,7 +514,7 @@
   {
     "id": 3102,
     "name": "气泡",
-    "desc": "零工模拟币收益提高 5%，持续一回合",
+    "desc": "零工模拟币收益提高 <color=#D5FF00>5%</color>，持续一回合",
     "icon": 1100,
     "activationType": "Manual",
     "activationChance": 0,
@@ -530,7 +530,7 @@
   {
     "id": 3103,
     "name": "糖分亢奋",
-    "desc": "零工模拟币收益提高 8%，持续一回合",
+    "desc": "零工模拟币收益提高 <color=#D5FF00>8%</color>，持续一回合",
     "icon": 1101,
     "activationType": "Manual",
     "activationChance": 0,
@@ -546,7 +546,7 @@
   {
     "id": 3104,
     "name": "快乐水",
-    "desc": "社区经验提高 5%，持续一回合",
+    "desc": "社区经验提高 <color=#00FFFA>5%</color>，持续一回合",
     "icon": 1101,
     "activationType": "Manual",
     "activationChance": 0,
@@ -562,7 +562,7 @@
   {
     "id": 3105,
     "name": "小便宜",
-    "desc": "商店价格降低 5%，持续一回合",
+    "desc": "商店价格降低 <color=#D5FF00>5%</color>，持续一回合",
     "icon": 1102,
     "activationType": "Manual",
     "activationChance": 0,
@@ -578,7 +578,7 @@
   {
     "id": 3106,
     "name": "冰爽",
-    "desc": "钓鱼进度提高 8%，持续一回合",
+    "desc": "钓鱼进度提高 <color=#00FFFA>8%</color>，持续一回合",
     "icon": 1102,
     "activationType": "Manual",
     "activationChance": 0,
@@ -594,7 +594,7 @@
   {
     "id": 3107,
     "name": "酒劲",
-    "desc": "零工模拟币收益提高 10%，持续一回合",
+    "desc": "零工模拟币收益提高 <color=#D5FF00>10%</color>，持续一回合",
     "icon": 1103,
     "activationType": "Manual",
     "activationChance": 0,
@@ -610,7 +610,7 @@
   {
     "id": 3108,
     "name": "微醺",
-    "desc": "零工体力消耗降低 8%，持续一回合",
+    "desc": "零工体力消耗降低 <color=#FA9C00>8%</color>，持续一回合",
     "icon": 1103,
     "activationType": "Manual",
     "activationChance": 0,
@@ -626,7 +626,7 @@
   {
     "id": 3109,
     "name": "润喉",
-    "desc": "零工体力消耗降低 5%，持续一回合",
+    "desc": "零工体力消耗降低 <color=#FA9C00>5%</color>，持续一回合",
     "icon": 1104,
     "activationType": "Manual",
     "activationChance": 0,
@@ -642,7 +642,7 @@
   {
     "id": 3110,
     "name": "清甜",
-    "desc": "社区经验提高 5%，持续一回合",
+    "desc": "社区经验提高 <color=#00FFFA>5%</color>，持续一回合",
     "icon": 1104,
     "activationType": "Manual",
     "activationChance": 0,
@@ -658,7 +658,7 @@
   {
     "id": 3111,
     "name": "续航",
-    "desc": "零工体力消耗降低 8%，持续一回合",
+    "desc": "零工体力消耗降低 <color=#FA9C00>8%</color>，持续一回合",
     "icon": 1105,
     "activationType": "Manual",
     "activationChance": 0,
@@ -674,7 +674,7 @@
   {
     "id": 3112,
     "name": "加班",
-    "desc": "零工模拟币收益提高 8%，持续一回合",
+    "desc": "零工模拟币收益提高 <color=#D5FF00>8%</color>，持续一回合",
     "icon": 1105,
     "activationType": "Manual",
     "activationChance": 0,
@@ -686,5 +686,101 @@
     "effectValue": 0.08,
     "extraEffectType": "",
     "extraEffectValue": 0
+  },
+  {
+    "id": 3201,
+    "name": "晴空万里",
+    "desc": "好天气，街上人来人往。本月零工模拟币收益提高 <color=#D5FF00>8%</color>。",
+    "icon": 1000,
+    "activationType": "Weather",
+    "activationChance": 0.12,
+    "trigger": "",
+    "durationType": "Turns",
+    "durationTurns": 1,
+    "minSatisfaction": 0,
+    "effectType": "WorkCoinMultiplier",
+    "effectValue": 0.08,
+    "extraEffectType": "",
+    "extraEffectValue": 0
+  },
+  {
+    "id": 3202,
+    "name": "微风送爽",
+    "desc": "吹着小风，干活也轻快。本月每次零工的基础健康消耗减少 <color=#FA9C00>1</color> 点。",
+    "icon": 1104,
+    "activationType": "Weather",
+    "activationChance": 0.1,
+    "trigger": "",
+    "durationType": "Turns",
+    "durationTurns": 1,
+    "minSatisfaction": 0,
+    "effectType": "WorkHealthCostFlat",
+    "effectValue": -1,
+    "extraEffectType": "",
+    "extraEffectValue": 0
+  },
+  {
+    "id": 3203,
+    "name": "和风细雨",
+    "desc": "鱼儿爱咬钩，送伞的活也多了。本月钓鱼进度增长加快 <color=#00FFFA>12%</color>，零工模拟币收益提高 <color=#D5FF00>5%</color>。",
+    "icon": 6021,
+    "activationType": "Weather",
+    "activationChance": 0.08,
+    "trigger": "",
+    "durationType": "Turns",
+    "durationTurns": 1,
+    "minSatisfaction": 0,
+    "effectType": "FishCatchProgressMultiplier",
+    "effectValue": 0.12,
+    "extraEffectType": "WorkCoinMultiplier",
+    "extraEffectValue": 0.05
+  },
+  {
+    "id": 3204,
+    "name": "大雨倾盆",
+    "desc": "街上行人稀少。本月零工模拟币收益降低 <color=#D5FF00>6%</color>。",
+    "icon": 1001,
+    "activationType": "WeatherDebuff",
+    "activationChance": 0.08,
+    "trigger": "",
+    "durationType": "Turns",
+    "durationTurns": 1,
+    "minSatisfaction": 0,
+    "effectType": "WorkCoinMultiplier",
+    "effectValue": -0.06,
+    "extraEffectType": "",
+    "extraEffectValue": 0
+  },
+  {
+    "id": 3205,
+    "name": "闷热难耐",
+    "desc": "走两步就一身汗。本月每次零工的基础健康消耗增加 <color=#FA9C00>1</color> 点。",
+    "icon": 1050,
+    "activationType": "WeatherDebuff",
+    "activationChance": 0.07,
+    "trigger": "",
+    "durationType": "Turns",
+    "durationTurns": 1,
+    "minSatisfaction": 0,
+    "effectType": "WorkHealthCostFlat",
+    "effectValue": 1,
+    "extraEffectType": "",
+    "extraEffectValue": 0
+  },
+  {
+    "id": 3206,
+    "name": "大风呼啸",
+    "desc": "风吹得鱼漂直打转。本月钓鱼进度增长减慢 <color=#00FFFA>10%</color>，零工模拟币收益降低 <color=#D5FF00>4%</color>。",
+    "icon": 6020,
+    "activationType": "WeatherDebuff",
+    "activationChance": 0.05,
+    "trigger": "",
+    "durationType": "Turns",
+    "durationTurns": 1,
+    "minSatisfaction": 0,
+    "effectType": "FishCatchProgressMultiplier",
+    "effectValue": -0.1,
+    "extraEffectType": "WorkCoinMultiplier",
+    "extraEffectValue": -0.04
   }
 ]

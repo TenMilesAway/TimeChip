@@ -55,6 +55,7 @@ public sealed class BuffSystem : Singleton<BuffSystem>
         _playerInfoManager.PlayerInfoChanged += OnPlayerInfoChanged;
         RemoveMissingConfigurations();
         SynchronizeHomeSatisfactionBuff(_playerInfoManager);
+        ApplyMonthlyWeather(false);
     }
 
     /// <summary>按配置添加 BUFF。即时 BUFF 会立刻结算而不会写入存档。</summary>
@@ -270,8 +271,35 @@ public sealed class BuffSystem : Singleton<BuffSystem>
 
     private void OnTurnAdvanced()
     {
+        ApplyMonthlyWeather(true);
         AddAutomaticBuffs();
         ApplyEffectsForTrigger("TurnStart");
+    }
+
+    internal static bool IsWeather(cfg.BuffConfig config)
+    {
+        return config != null && (config.ActivationType == "Weather" || config.ActivationType == "WeatherDebuff");
+    }
+
+    private void ApplyMonthlyWeather(bool announce)
+    {
+        var buffs = _playerInfoManager.GetActiveBuffs();
+        if (buffs.Exists(buff => IsWeather(GetConfig(buff.buffId)))) return;
+
+        // 所有天气共用一次月度抽取。未分配的概率为平常天气，读档时使用同一回合种子。
+        int roll = TurnRandom.Range("Buff.MonthlyWeather", 0, 10000);
+        foreach (var config in DataTableMananger.GetInstance().Tables.BuffConfigTable.DataList)
+        {
+            if (!IsWeather(config)) continue;
+            roll -= Mathf.RoundToInt(Mathf.Clamp01(config.ActivationChance) * 10000);
+            if (roll >= 0) continue;
+
+            buffs.Add(new ActiveBuffData { buffId = config.Id, remainingTurns = 1 });
+            _playerInfoManager.SetActiveBuffs(buffs);
+            BuffsChanged?.Invoke();
+            if (announce) CommonMessageView.Show($"本月天气 · {config.Name}");
+            return;
+        }
     }
 
     private void OnPlayerInfoChanged(PlayerInfoManager playerInfoManager)
@@ -307,7 +335,7 @@ public sealed class BuffSystem : Singleton<BuffSystem>
             if (activeBuff.remainingTurns <= 0)
             {
                 cfg.BuffConfig config = GetConfig(activeBuff.buffId);
-                if (config != null)
+                if (config != null && !IsWeather(config))
                 {
                     expiredBuffMessages.Add($"BUFF 已失效：{config.Name}");
                 }

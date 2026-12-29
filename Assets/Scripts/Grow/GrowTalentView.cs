@@ -8,7 +8,6 @@ public class GrowTalentView : UIBasePanel
     [SerializeField] private Text _txtProgress;
     [SerializeField] private Button _btnBack;
     [SerializeField] private Button _btnBenefits;
-    [SerializeField] private Text _txtPointSources;
     [SerializeField] private GrowItem2[] _items;
 
     [Header("天赋详情")]
@@ -249,7 +248,6 @@ public class GrowTalentView : UIBasePanel
         bool canUnlock = global.CanUnlockGrow2Talent(config.Id, _graph) && !_isUnlocking;
         _txtName.text = config.Name;
         _txtDetail.text = config.EffectDesc;
-        _txtPointSources.text = GetCumulativeHint(config, global);
         _btnLevelUp.interactable = canUnlock;
         _unlockHold.enabled = canUnlock;
         if (global.IsGrow2TalentUnlocked(config.Id))
@@ -266,25 +264,6 @@ public class GrowTalentView : UIBasePanel
             _txtNeedPoint.text = canUnlock ? $"长按点亮  {config.MemoryPointCost}" :
                 $"还差 {Mathf.Max(0, config.MemoryPointCost - global.MemoryPoints)} 点";
         }
-    }
-
-    private string GetCumulativeHint(cfg.Grow2 node, GlobalInfoManager global)
-    {
-        const string sources = "每过 1 个月积累 1 点，和任务奖励一起结算";
-        bool active = global.IsGrow2TalentUnlocked(node.Id);
-        if (node.Effect == "TimeEcho")
-        {
-            return active ? $"当前零工报酬累计 +{_bonuses[Grow2Effect.WorkIncome]} 模拟币" : sources;
-        }
-
-        if (!System.Enum.TryParse(node.Effect, out Grow2Effect effect) || _bonuses[effect] == 0 ||
-            (!active && !global.IsGrow2TalentUnlocked(node.PrerequisiteId)))
-            return sources;
-
-        string total = PermanentBuffListPresentation.FormatTalentValue(effect, _bonuses[effect]);
-        if (active) return $"同类天赋累计  {total}";
-        string next = PermanentBuffListPresentation.FormatTalentValue(effect, _bonuses[effect] + node.EffectValue);
-        return $"当前  {total}       点亮后  <color=#237858>{next}</color>";
     }
 
     private void OpenBenefits()

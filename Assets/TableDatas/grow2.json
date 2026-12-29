@@ -7,7 +7,7 @@
     "memoryPointCost": 8,
     "effect": "TimeEcho",
     "effectValue": 20,
-    "effectDesc": "零工基础报酬 +20 模拟币，结算时光点数 +2%"
+    "effectDesc": "零工基础报酬 <color=#D5FF00>+20</color> 模拟币，结算时光点数 <color=#00FFFA>+2%</color>"
   },
   {
     "id": 1002,
@@ -17,7 +17,7 @@
     "memoryPointCost": 8,
     "effect": "Health",
     "effectValue": 1,
-    "effectDesc": "零工和翻找垃圾桶的健康消耗 -1 点"
+    "effectDesc": "零工和翻找垃圾桶的健康消耗 <color=#FA9C00>-1</color> 点"
   },
   {
     "id": 1003,
@@ -27,7 +27,7 @@
     "memoryPointCost": 8,
     "effect": "WorkIncome",
     "effectValue": 20,
-    "effectDesc": "每次零工的基础报酬 +20 模拟币"
+    "effectDesc": "每次零工的基础报酬 <color=#D5FF00>+20</color> 模拟币"
   },
   {
     "id": 1004,
@@ -37,7 +37,7 @@
     "memoryPointCost": 8,
     "effect": "CommunityRandomPct",
     "effectValue": 2,
-    "effectDesc": "社区随机事件的出现概率 +2 个百分点"
+    "effectDesc": "社区随机事件的出现概率 <color=#00FFFA>+2%</color>"
   },
   {
     "id": 1005,
@@ -47,7 +47,7 @@
     "memoryPointCost": 12,
     "effect": "HealthFree",
     "effectValue": 4,
-    "effectDesc": "零工和翻找垃圾桶时，免健康消耗概率 +4%"
+    "effectDesc": "零工和翻找垃圾桶时，免健康消耗概率 <color=#FA9C00>+4%</color>"
   },
   {
     "id": 1006,
@@ -57,7 +57,7 @@
     "memoryPointCost": 12,
     "effect": "ShopDiscount",
     "effectValue": 5,
-    "effectDesc": "商店商品和医务室治疗价格 -5 模拟币"
+    "effectDesc": "商店商品和医务室治疗价格 <color=#D5FF00>-5</color> 模拟币"
   },
   {
     "id": 1007,
@@ -67,7 +67,7 @@
     "memoryPointCost": 12,
     "effect": "FishRarePct",
     "effectValue": 7,
-    "effectDesc": "钓鱼时，稀有鱼的抽取权重 +7%"
+    "effectDesc": "钓鱼时，稀有鱼的抽取权重 <color=#00FFFA>+7%</color>"
   },
   {
     "id": 1008,
@@ -77,7 +77,7 @@
     "memoryPointCost": 18,
     "effect": "Health",
     "effectValue": 1,
-    "effectDesc": "零工和翻找垃圾桶的健康消耗 -1 点"
+    "effectDesc": "零工和翻找垃圾桶的健康消耗 <color=#FA9C00>-1</color> 点"
   },
   {
     "id": 1009,
@@ -87,7 +87,7 @@
     "memoryPointCost": 18,
     "effect": "MissionReward",
     "effectValue": 20,
-    "effectDesc": "有模拟币奖励的任务额外发放 20 模拟币"
+    "effectDesc": "有模拟币奖励的任务额外发放 <color=#D5FF00>20</color> 模拟币"
   },
   {
     "id": 1010,
@@ -97,7 +97,7 @@
     "memoryPointCost": 18,
     "effect": "LotteryLuck",
     "effectValue": 7,
-    "effectDesc": "抽奖时，高品质物品的抽取权重 +7%"
+    "effectDesc": "抽奖时，高品质物品的抽取权重 <color=#00FFFA>+7%</color>"
   },
   {
     "id": 1011,
@@ -107,7 +107,7 @@
     "memoryPointCost": 24,
     "effect": "ClinicRecovery",
     "effectValue": 2,
-    "effectDesc": "医务室每次治疗额外恢复 2 点健康"
+    "effectDesc": "医务室每次治疗额外恢复 <color=#FA9C00>2</color> 点健康"
   },
   {
     "id": 1012,
@@ -117,7 +117,7 @@
     "memoryPointCost": 24,
     "effect": "WorkExperience",
     "effectValue": 3,
-    "effectDesc": "每次零工额外获得 3 点对应职业经验"
+    "effectDesc": "每次零工额外获得 <color=#00FFFA>3</color> 点对应职业经验"
   },
   {
     "id": 1013,
@@ -127,7 +127,7 @@
     "memoryPointCost": 24,
     "effect": "CommunityExperiencePct",
     "effectValue": 10,
-    "effectDesc": "获得的社区中心经验 +10%"
+    "effectDesc": "获得的社区中心经验 <color=#00FFFA>+10%</color>"
   },
   {
     "id": 1014,
@@ -137,7 +137,7 @@
     "memoryPointCost": 30,
     "effect": "MonthlyHealth",
     "effectValue": 1,
-    "effectDesc": "每进入下一个月，恢复 1 点健康"
+    "effectDesc": "每进入下一个月，恢复 <color=#FA9C00>1</color> 点健康"
   },
   {
     "id": 1015,
@@ -147,7 +147,7 @@
     "memoryPointCost": 30,
     "effect": "FurnitureDiscountPct",
     "effectValue": 5,
-    "effectDesc": "家具价格额外降低 5%，可与折扣券叠加"
+    "effectDesc": "家具价格额外降低 <color=#D5FF00>5%</color>，可与折扣券叠加"
   },
   {
     "id": 1016,
@@ -157,7 +157,7 @@
     "memoryPointCost": 30,
     "effect": "MonthlyOfferPct",
     "effectValue": 7,
-    "effectDesc": "每月社区委托的出现概率 +7 个百分点"
+    "effectDesc": "每月社区委托的出现概率 <color=#00FFFA>+7%</color>"
   },
   {
     "id": 1017,
@@ -167,7 +167,7 @@
     "memoryPointCost": 36,
     "effect": "StartingHealth",
     "effectValue": 5,
-    "effectDesc": "新人生的初始健康和健康上限各 +5 点"
+    "effectDesc": "新人生的初始健康和健康上限各 <color=#FA9C00>+5</color> 点"
   },
   {
     "id": 1018,
@@ -177,7 +177,7 @@
     "memoryPointCost": 36,
     "effect": "AnnualCoins",
     "effectValue": 200,
-    "effectDesc": "每年进入 12 月时，额外获得 200 模拟币"
+    "effectDesc": "每年进入 <color=#00FFFA>12</color> 月时，额外获得 <color=#D5FF00>200</color> 模拟币"
   },
   {
     "id": 1019,
@@ -187,7 +187,7 @@
     "memoryPointCost": 36,
     "effect": "FishSalePct",
     "effectValue": 8,
-    "effectDesc": "出售鱼获时，基础单价 +8%"
+    "effectDesc": "出售鱼获时，基础单价 <color=#D5FF00>+8%</color>"
   },
   {
     "id": 1020,
@@ -197,7 +197,7 @@
     "memoryPointCost": 44,
     "effect": "HealthFree",
     "effectValue": 4,
-    "effectDesc": "零工和翻找垃圾桶时，免健康消耗概率 +4%"
+    "effectDesc": "零工和翻找垃圾桶时，免健康消耗概率 <color=#FA9C00>+4%</color>"
   },
   {
     "id": 1021,
@@ -207,7 +207,7 @@
     "memoryPointCost": 44,
     "effect": "WorkIncome",
     "effectValue": 20,
-    "effectDesc": "每次零工的基础报酬 +20 模拟币"
+    "effectDesc": "每次零工的基础报酬 <color=#D5FF00>+20</color> 模拟币"
   },
   {
     "id": 1022,
@@ -217,7 +217,7 @@
     "memoryPointCost": 44,
     "effect": "MemoryGainPct",
     "effectValue": 6,
-    "effectDesc": "结算时获得的时光点数 +6%"
+    "effectDesc": "结算时获得的时光点数 <color=#00FFFA>+6%</color>"
   },
   {
     "id": 1023,
@@ -227,7 +227,7 @@
     "memoryPointCost": 10,
     "effect": "StartingHealth",
     "effectValue": 5,
-    "effectDesc": "新人生的初始健康和健康上限各 +5 点"
+    "effectDesc": "新人生的初始健康和健康上限各 <color=#FA9C00>+5</color> 点"
   },
   {
     "id": 1024,
@@ -237,7 +237,7 @@
     "memoryPointCost": 10,
     "effect": "WorkIncome",
     "effectValue": 20,
-    "effectDesc": "每次零工的基础报酬 +20 模拟币"
+    "effectDesc": "每次零工的基础报酬 <color=#D5FF00>+20</color> 模拟币"
   },
   {
     "id": 1025,
@@ -247,7 +247,7 @@
     "memoryPointCost": 10,
     "effect": "CommunityExperiencePct",
     "effectValue": 10,
-    "effectDesc": "获得的社区中心经验 +10%"
+    "effectDesc": "获得的社区中心经验 <color=#00FFFA>+10%</color>"
   },
   {
     "id": 1026,
@@ -257,7 +257,7 @@
     "memoryPointCost": 15,
     "effect": "MonthlyHealth",
     "effectValue": 1,
-    "effectDesc": "每进入下一个月，恢复 1 点健康"
+    "effectDesc": "每进入下一个月，恢复 <color=#FA9C00>1</color> 点健康"
   },
   {
     "id": 1027,
@@ -267,7 +267,7 @@
     "memoryPointCost": 15,
     "effect": "WorkExperience",
     "effectValue": 2,
-    "effectDesc": "每次零工额外获得 2 点对应职业经验"
+    "effectDesc": "每次零工额外获得 <color=#00FFFA>2</color> 点对应职业经验"
   },
   {
     "id": 1028,
@@ -277,7 +277,7 @@
     "memoryPointCost": 15,
     "effect": "MonthlyOfferPct",
     "effectValue": 5,
-    "effectDesc": "每月社区委托的出现概率 +5 个百分点"
+    "effectDesc": "每月社区委托的出现概率 <color=#00FFFA>+5%</color>"
   },
   {
     "id": 1029,
@@ -287,7 +287,7 @@
     "memoryPointCost": 21,
     "effect": "HealthFree",
     "effectValue": 4,
-    "effectDesc": "零工和翻找垃圾桶时，免健康消耗概率 +4%"
+    "effectDesc": "零工和翻找垃圾桶时，免健康消耗概率 <color=#FA9C00>+4%</color>"
   },
   {
     "id": 1030,
@@ -297,7 +297,7 @@
     "memoryPointCost": 21,
     "effect": "WorkIncome",
     "effectValue": 20,
-    "effectDesc": "每次零工的基础报酬 +20 模拟币"
+    "effectDesc": "每次零工的基础报酬 <color=#D5FF00>+20</color> 模拟币"
   },
   {
     "id": 1031,
@@ -307,7 +307,7 @@
     "memoryPointCost": 21,
     "effect": "MemoryGainPct",
     "effectValue": 4,
-    "effectDesc": "结算时获得的时光点数 +4%"
+    "effectDesc": "结算时获得的时光点数 <color=#00FFFA>+4%</color>"
   },
   {
     "id": 1032,
@@ -317,7 +317,7 @@
     "memoryPointCost": 27,
     "effect": "HealthFree",
     "effectValue": 4,
-    "effectDesc": "零工和翻找垃圾桶时，免健康消耗概率 +4%"
+    "effectDesc": "零工和翻找垃圾桶时，免健康消耗概率 <color=#FA9C00>+4%</color>"
   },
   {
     "id": 1033,
@@ -327,7 +327,7 @@
     "memoryPointCost": 27,
     "effect": "AnnualCoins",
     "effectValue": 200,
-    "effectDesc": "每年进入 12 月时，额外获得 200 模拟币"
+    "effectDesc": "每年进入 <color=#00FFFA>12</color> 月时，额外获得 <color=#D5FF00>200</color> 模拟币"
   },
   {
     "id": 1034,
@@ -337,7 +337,7 @@
     "memoryPointCost": 27,
     "effect": "FishSalePct",
     "effectValue": 7,
-    "effectDesc": "出售鱼获时，基础单价 +7%"
+    "effectDesc": "出售鱼获时，基础单价 <color=#D5FF00>+7%</color>"
   },
   {
     "id": 1035,
@@ -347,7 +347,7 @@
     "memoryPointCost": 33,
     "effect": "ClinicRecovery",
     "effectValue": 2,
-    "effectDesc": "医务室每次治疗额外恢复 2 点健康"
+    "effectDesc": "医务室每次治疗额外恢复 <color=#FA9C00>2</color> 点健康"
   },
   {
     "id": 1036,
@@ -357,7 +357,7 @@
     "memoryPointCost": 33,
     "effect": "MissionReward",
     "effectValue": 30,
-    "effectDesc": "有模拟币奖励的任务额外发放 30 模拟币"
+    "effectDesc": "有模拟币奖励的任务额外发放 <color=#D5FF00>30</color> 模拟币"
   },
   {
     "id": 1037,
@@ -367,7 +367,7 @@
     "memoryPointCost": 33,
     "effect": "FishRarePct",
     "effectValue": 8,
-    "effectDesc": "钓鱼时，稀有鱼的抽取权重 +8%"
+    "effectDesc": "钓鱼时，稀有鱼的抽取权重 <color=#00FFFA>+8%</color>"
   },
   {
     "id": 1038,
@@ -377,7 +377,7 @@
     "memoryPointCost": 40,
     "effect": "ClinicRecovery",
     "effectValue": 1,
-    "effectDesc": "医务室每次治疗额外恢复 1 点健康"
+    "effectDesc": "医务室每次治疗额外恢复 <color=#FA9C00>1</color> 点健康"
   },
   {
     "id": 1039,
@@ -387,7 +387,7 @@
     "memoryPointCost": 40,
     "effect": "ShopDiscount",
     "effectValue": 5,
-    "effectDesc": "商店商品和医务室治疗价格 -5 模拟币"
+    "effectDesc": "商店商品和医务室治疗价格 <color=#D5FF00>-5</color> 模拟币"
   },
   {
     "id": 1040,
@@ -397,7 +397,7 @@
     "memoryPointCost": 40,
     "effect": "LotteryLuck",
     "effectValue": 8,
-    "effectDesc": "抽奖时，高品质物品的抽取权重 +8%"
+    "effectDesc": "抽奖时，高品质物品的抽取权重 <color=#00FFFA>+8%</color>"
   },
   {
     "id": 1041,
@@ -407,7 +407,7 @@
     "memoryPointCost": 48,
     "effect": "StartingHealth",
     "effectValue": 5,
-    "effectDesc": "新人生的初始健康和健康上限各 +5 点"
+    "effectDesc": "新人生的初始健康和健康上限各 <color=#FA9C00>+5</color> 点"
   },
   {
     "id": 1042,
@@ -417,7 +417,7 @@
     "memoryPointCost": 48,
     "effect": "FurnitureDiscountPct",
     "effectValue": 5,
-    "effectDesc": "家具价格额外降低 5%，可与折扣券叠加"
+    "effectDesc": "家具价格额外降低 <color=#D5FF00>5%</color>，可与折扣券叠加"
   },
   {
     "id": 1043,
@@ -427,7 +427,7 @@
     "memoryPointCost": 48,
     "effect": "CommunityRandomPct",
     "effectValue": 2,
-    "effectDesc": "社区随机事件的出现概率 +2 个百分点"
+    "effectDesc": "社区随机事件的出现概率 <color=#00FFFA>+2%</color>"
   },
   {
     "id": 1044,
@@ -437,7 +437,7 @@
     "memoryPointCost": 54,
     "effect": "HealthFree",
     "effectValue": 4,
-    "effectDesc": "零工和翻找垃圾桶时，免健康消耗概率 +4%"
+    "effectDesc": "零工和翻找垃圾桶时，免健康消耗概率 <color=#FA9C00>+4%</color>"
   },
   {
     "id": 1045,
@@ -447,7 +447,7 @@
     "memoryPointCost": 54,
     "effect": "WorkIncome",
     "effectValue": 20,
-    "effectDesc": "每次零工的基础报酬 +20 模拟币"
+    "effectDesc": "每次零工的基础报酬 <color=#D5FF00>+20</color> 模拟币"
   },
   {
     "id": 1046,
@@ -457,6 +457,6 @@
     "memoryPointCost": 54,
     "effect": "MemoryGainPct",
     "effectValue": 8,
-    "effectDesc": "结算时获得的时光点数 +8%"
+    "effectDesc": "结算时获得的时光点数 <color=#00FFFA>+8%</color>"
   }
 ]
