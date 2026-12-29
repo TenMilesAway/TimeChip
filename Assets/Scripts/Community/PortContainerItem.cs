@@ -18,6 +18,11 @@ public class PortContainerItem : MonoBehaviour
     public int Count { get; private set; }
     public RectTransform IconTransform { get { return _imgIcon.rectTransform; } }
 
+    private void Awake()
+    {
+        GetComponent<Button>().onClick.AddListener(() => LotteryPresentation.OpenDetail(ItemId));
+    }
+
     public async Task<bool> SetDataAsync(
         CommonRewardItemData reward,
         string resourceTag)
@@ -87,5 +92,7 @@ public class PortContainerItem : MonoBehaviour
     public void Clear()
     {
         _loadVersion++;
+        ItemId = 0;
+        Count = 0;
     }
 }
