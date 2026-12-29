@@ -28,8 +28,9 @@ public sealed class DishItem : MonoBehaviour
         if (id <= 0) return;
 
         _name.text = KitchenProgress.Name(id);
-        _badge.text = !progress.CanMake(id) ? $"{KitchenProgress.RequiredLevel(id)} 级" :
-            progress.HasCooked(id) ? "做过" : "新";
+        _badge.text = !progress.CanMake(id)
+            ? KitchenUi.LevelText(KitchenProgress.RequiredLevel(id))
+            : progress.HasCooked(id) ? "<color=#48DBAA>做过</color>" : "<color=#FF893D>新</color>";
         _showIcon(_icon, id);
     }
 

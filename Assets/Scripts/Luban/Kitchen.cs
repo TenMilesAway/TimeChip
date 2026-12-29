@@ -31,6 +31,7 @@ public sealed partial class Kitchen : Luban.BeanBase
         BasePerfectRate = (float)_obj.GetValue("basePerfectRate");
         PremiumPerfectBonus = (float)_obj.GetValue("premiumPerfectBonus");
         Materials = (string)_obj.GetValue("materials");
+        CutOutputCount = (int)_obj.GetValue("cutOutputCount");
     }
 
     public static Kitchen DeserializeKitchen(JToken _buf)
@@ -70,6 +71,10 @@ public sealed partial class Kitchen : Luban.BeanBase
     /// 材料 &quot;itemId,count;...&quot; 最多4组；切菜各品质单独一行（如 7100,1 与 7101,1）
     /// </summary>
     public readonly string Materials;
+    /// <summary>
+    /// 切配产出份数（Cut 生效，至少1份）。鲜鱼填7106，优质鲜鱼填7107，品质由 outputItemId 指定。
+    /// </summary>
+    public readonly int CutOutputCount;
 
 
     public const int __ID__ = 959541124;
@@ -90,6 +95,7 @@ public sealed partial class Kitchen : Luban.BeanBase
         + "basePerfectRate:" + BasePerfectRate + ","
         + "premiumPerfectBonus:" + PremiumPerfectBonus + ","
         + "materials:" + Materials + ","
+        + "cutOutputCount:" + CutOutputCount + ","
         + "}";
     }
 }

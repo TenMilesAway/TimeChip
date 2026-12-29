@@ -99,7 +99,9 @@ public class MarketTests
             .ToDictionary(r => int.Parse(r.Materials.Split(',')[0]));
         foreach (var fish in Rows("fish").Select(row => new cfg.Fish(row)))
         {
-            Assert.AreEqual(7107, cuts[fish.RewardItemId].OutputItemId, fish.Name);
+            var cut = cuts[fish.RewardItemId];
+            Assert.That(cut.OutputItemId, Is.EqualTo(7106).Or.EqualTo(7107), fish.Name);
+            Assert.Greater(cut.CutOutputCount, 0, fish.Name);
             Assert.IsFalse(KitchenIngredientRules.MatchesCookMaterialSlot(7106, fish.RewardItemId));
         }
     }

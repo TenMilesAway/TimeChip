@@ -97,7 +97,7 @@ public partial class KitchenView
     private void RefreshKitchenSign()
     {
         KitchenProgress progress = PlayerInfoManager.GetInstance().Kitchen;
-        _levelLabel.text = $"喵家食堂   {progress.Level} 级";
+        _levelLabel.text = $"喵家食堂   {KitchenUi.LevelText(progress.Level)}";
         _experienceLabel.text = progress.ExperienceText;
         _experienceSlider.SetValueWithoutNotify(progress.Fraction);
         _book.Refresh();

@@ -6,26 +6,26 @@ using UnityEngine.UI;
 
 public class PrefabTextFontReplacementTool : EditorWindow
 {
-    private Font _targetFont;
-    private int _prefabCount;
-    private int _sceneCount;
-    private int _prefabTextCount;
-    private int _sceneTextCount;
-    private int _prefabReplaceCount;
-    private int _sceneReplaceCount;
-    private bool _hasPreview;
+    private Font _targetFont;           // 目标字体
+    private int _prefabCount;           // 预制体数量
+    private int _sceneCount;            // 场景数量
+    private int _prefabTextCount;       // 预制体 Text 数量
+    private int _sceneTextCount;        // 场景 Text 数量
+    private int _prefabReplaceCount;    // 预制体替换数量
+    private int _sceneReplaceCount;     // 场景替换数量
+    private bool _hasPreview;           // 统计影响范围
 
-    [MenuItem("Tools/字体/替换所有预制体 Text 字体")]
+    [MenuItem("Tools/Font/Replace Font")]
     public static void Open()
     {
-        GetWindow<PrefabTextFontReplacementTool>("替换 Text 字体");
+        GetWindow<PrefabTextFontReplacementTool>("Replace Font");
     }
 
     private void OnGUI()
     {
         EditorGUILayout.LabelField("批量替换 Text 字体", EditorStyles.boldLabel);
         EditorGUILayout.HelpBox(
-            "扫描 Assets 下所有预制体和场景（包含未激活对象），将旧版 Unity UI Text 组件的 Font 替换为所选字体。TextMeshPro 组件不受影响。",
+            "扫描 Assets 下所有预制体和场景 (包含未激活对象), 将旧版 Unity UI Text 组件的 Font 替换为所选字体 (TextMeshPro 组件不受影响)",
             MessageType.Info);
 
         EditorGUI.BeginChangeCheck();
@@ -37,12 +37,12 @@ public class PrefabTextFontReplacementTool : EditorWindow
 
         using (new EditorGUI.DisabledScope(_targetFont == null))
         {
-            if (GUILayout.Button("统计影响范围"))
+            if (GUILayout.Button("统计影响范围", GUILayout.Height(30)))
             {
                 CollectPreview();
             }
 
-            if (GUILayout.Button("替换所有预制体和场景中的 Text 字体", GUILayout.Height(30)))
+            if (GUILayout.Button("替换", GUILayout.Height(30)))
             {
                 ReplaceFonts();
             }
@@ -51,12 +51,15 @@ public class PrefabTextFontReplacementTool : EditorWindow
         if (_hasPreview)
         {
             EditorGUILayout.Space();
-            EditorGUILayout.LabelField($"扫描到 {_prefabCount} 个预制体、{_sceneCount} 个场景。");
-            EditorGUILayout.LabelField($"预制体中有 {_prefabTextCount} 个 Text，场景中有 {_sceneTextCount} 个 Text。");
-            EditorGUILayout.LabelField($"将替换 {_prefabReplaceCount} 个预制体 Text、{_sceneReplaceCount} 个场景 Text 的字体。");
+            EditorGUILayout.LabelField($"扫描到 {_prefabCount} 个预制体, {_sceneCount} 个场景");
+            EditorGUILayout.LabelField($"预制体中有 {_prefabTextCount} 个 Text, 场景中有 {_sceneTextCount} 个 Text");
+            EditorGUILayout.LabelField($"将替换 {_prefabReplaceCount} 个预制体 Text, {_sceneReplaceCount} 个场景 Text 的字体");
         }
     }
 
+    /// <summary>
+    /// 统计影响范围
+    /// </summary>
     private void CollectPreview()
     {
         string[] prefabGuids = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets" });
@@ -118,18 +121,21 @@ public class PrefabTextFontReplacementTool : EditorWindow
         _hasPreview = true;
     }
 
+    /// <summary>
+    /// 替换字体
+    /// </summary>
     private void ReplaceFonts()
     {
         CollectPreview();
         if (_prefabReplaceCount == 0 && _sceneReplaceCount == 0)
         {
-            EditorUtility.DisplayDialog("无需替换", "所有预制体和场景中的 Text 组件已经使用所选字体。", "确定");
+            EditorUtility.DisplayDialog("无需替换", "所有预制体和场景中的 Text 组件已经使用所选字体", "确定");
             return;
         }
 
         if (!EditorUtility.DisplayDialog(
                 "确认替换字体",
-                $"将修改 {_prefabReplaceCount} 个预制体 Text 和 {_sceneReplaceCount} 个场景 Text。\n此操作会直接保存对应的预制体和场景文件。",
+                $"将修改 {_prefabReplaceCount} 个预制体 Text 和 {_sceneReplaceCount} 个场景 Text, \n此操作会直接保存对应的预制体和场景文件",
                 "确认替换",
                 "取消"))
         {
@@ -149,7 +155,7 @@ public class PrefabTextFontReplacementTool : EditorWindow
             {
                 string prefabPath = AssetDatabase.GUIDToAssetPath(prefabGuids[index]);
                 EditorUtility.DisplayProgressBar(
-                    "替换预制体 Text 字体",
+                    "替换 Text 字体",
                     prefabPath,
                     (float)index / prefabGuids.Length);
 
@@ -185,7 +191,7 @@ public class PrefabTextFontReplacementTool : EditorWindow
             {
                 string scenePath = AssetDatabase.GUIDToAssetPath(sceneGuids[index]);
                 EditorUtility.DisplayProgressBar(
-                    "替换场景 Text 字体",
+                    "替换 Text 字体",
                     scenePath,
                     (float)index / sceneGuids.Length);
 
@@ -221,15 +227,18 @@ public class PrefabTextFontReplacementTool : EditorWindow
         CollectPreview();
 
         Debug.Log(
-            $"Text 字体替换完成：修改 {modifiedPrefabCount} 个预制体中的 {modifiedTextCount} 个 Text 组件，"
-            + $"{modifiedSceneCount} 个场景中的 {modifiedSceneTextCount} 个 Text 组件。");
+            $"Text 字体替换完成: 修改 {modifiedPrefabCount} 个预制体中的 {modifiedTextCount} 个 Text 组件, "
+            + $"{modifiedSceneCount} 个场景中的 {modifiedSceneTextCount} 个 Text 组件");
         EditorUtility.DisplayDialog(
             "替换完成",
-            $"已修改 {modifiedPrefabCount} 个预制体中的 {modifiedTextCount} 个 Text 组件，"
-            + $"{modifiedSceneCount} 个场景中的 {modifiedSceneTextCount} 个 Text 组件。",
+            $"已修改 {modifiedPrefabCount} 个预制体中的 {modifiedTextCount} 个 Text 组件, "
+            + $"{modifiedSceneCount} 个场景中的 {modifiedSceneTextCount} 个 Text 组件",
             "确定");
     }
 
+    /// <summary>
+    /// 收集场景
+    /// </summary>
     private void CollectScenePreview(Scene scene)
     {
         foreach (GameObject root in scene.GetRootGameObjects())
@@ -247,6 +256,9 @@ public class PrefabTextFontReplacementTool : EditorWindow
         }
     }
 
+    /// <summary>
+    /// 替换场景字体
+    /// </summary>
     private int ReplaceSceneFonts(Scene scene)
     {
         int changes = 0;

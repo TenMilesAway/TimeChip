@@ -1103,10 +1103,12 @@ public partial class KitchenView : UIBasePanel
         }
 
         int itemId = Workstation.CutMatRightItemId;
-        int amount = itemId == 7107 ? 3 : 1;
-        if (itemId == 7107) PlayerInfoManager.GetInstance().Kitchen.handCutFish += amount;
+        int amount = Workstation.PendingCutCount;
+        var player = PlayerInfoManager.GetInstance();
+        player.Kitchen.RecordCutFish(itemId, amount);
         Workstation.CutMatRightItemId = 0;
-        PlayerInfoManager.GetInstance().AddItem(itemId, amount);
+        Workstation.CutMatRightCount = 0;
+        player.AddItem(itemId, amount);
         RefreshMatSlotsVisual();
         RefreshCuttingInventory();
         PresentKitchenCollectedReward(itemId, amount);
@@ -1216,12 +1218,12 @@ public partial class KitchenView : UIBasePanel
     {
         _matIconLoadVersion++;
         RefreshMatLabel(_txtMatLeft, Workstation.CutMatLeftItemId);
-        RefreshMatLabel(_txtMatRight, Workstation.CutMatRightItemId);
+        RefreshMatLabel(_txtMatRight, Workstation.CutMatRightItemId, Workstation.PendingCutCount);
         LoadMatIconAsync(_imgMatLeft, Workstation.CutMatLeftItemId, _matIconLoadVersion);
         LoadMatIconAsync(_imgMatRight, Workstation.CutMatRightItemId, _matIconLoadVersion);
     }
 
-    private static void RefreshMatLabel(Text target, int itemId)
+    private static void RefreshMatLabel(Text target, int itemId, int amount = 1)
     {
         if (target == null)
         {
@@ -1243,7 +1245,7 @@ public partial class KitchenView : UIBasePanel
             return;
         }
 
-        target.text = itemConfig.Name;
+        target.text = amount > 1 ? $"{itemConfig.Name} ×{amount}" : itemConfig.Name;
         target.gameObject.SetActive(true);
     }
 

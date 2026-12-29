@@ -143,6 +143,11 @@ public sealed class KitchenWorkstationState
 {
     public int CutMatLeftItemId;
     public int CutMatRightItemId;
+    public int CutMatRightCount;
+
+    // 老存档只保存了产物 ID，按当时的规则领取已切好的材料。
+    public int PendingCutCount => CutMatRightItemId <= 0 ? 0 :
+        CutMatRightCount > 0 ? CutMatRightCount : CutMatRightItemId == 7107 ? 3 : 1;
     public int[] HearthMatSlotItemIds = new int[KitchenBackgroundWork.HearthMaterialSlotCount];
     public int HearthDishItemId;
     public bool Cutting;
@@ -294,6 +299,7 @@ public sealed class KitchenBackgroundWorkRunner : MonoBehaviour
         state.CutSeconds = 0;
         state.CutMatLeftItemId = 0;
         state.CutMatRightItemId = outputItemId;
+        state.CutMatRightCount = Mathf.Max(1, recipe.CutOutputCount);
         IsCuttingInProgress = false;
         CuttingElapsedSeconds = 0f;
         _cutCoroutine = null;
@@ -338,8 +344,11 @@ public sealed class KitchenBackgroundWorkRunner : MonoBehaviour
         }
 
         var kitchen = PlayerInfoManager.GetInstance().Kitchen;
-        state.UsedRiverFish = cookMaterialInputs.Contains(7107) && kitchen.handCutFish > 0;
-        if (state.UsedRiverFish) kitchen.handCutFish--;
+        state.UsedRiverFish = false;
+        foreach (int itemId in cookMaterialInputs)
+        {
+            if (kitchen.UseCutFish(itemId)) state.UsedRiverFish = true;
+        }
         state.Cooking = false;
         state.CookSeconds = state.SpoilSeconds = 0;
         state.HearthDishItemId = outputItemId;

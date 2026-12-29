@@ -7,14 +7,14 @@ using UnityEngine;
 
 public class ChineseCharacterCollectionTool : EditorWindow
 {
-    private const string DefaultOutputPath = "Assets/Fonts/ChineseCharacters.txt";
-    private const int PrintableAsciiFirst = 0x20;
-    private const int PrintableAsciiLast = 0x7E;
-    private const int ChineseComma = 0xFF0C;
-    private const int ChineseFullStop = 0x3002;
-    private const int ChineseColon = 0xFF1A;
-    private const int ChineseExclamationMark = 0xFF01;
-    private const int ChineseQuestionMark = 0xFF1F;
+    private const string DefaultOutputPath = "Assets/Fonts/ChineseCharacters.txt";       // 默认输出路径
+    private const int PrintableAsciiFirst = 0x20;                                        // ASCII 首字符
+    private const int PrintableAsciiLast = 0x7E;                                         // ASCII 尾字符
+    private const int ChineseComma = 0xFF0C;                                             // 中文逗号
+    private const int ChineseFullStop = 0x3002;                                          // 中文句号
+    private const int ChineseColon = 0xFF1A;                                             // 中文冒号
+    private const int ChineseExclamationMark = 0xFF01;                                   // 中文感叹号
+    private const int ChineseQuestionMark = 0xFF1F;                                      // 中文问号
     private static readonly HashSet<string> TextFileExtensions = new HashSet<string>
     {
         ".asset",
@@ -28,31 +28,31 @@ public class ChineseCharacterCollectionTool : EditorWindow
         ".xml",
         ".yaml",
         ".yml"
-    };
+    };                                                                                   // 扫描后缀文件
 
-    private string _outputPath = DefaultOutputPath;
-    private int _characterCount;
+    private string _outputPath = DefaultOutputPath;                                      // 输出路径
+    private int _characterCount;                                                         // 字符数量
     private Vector2 _scrollPosition;
     private string _resultPreview = string.Empty;
 
-    [MenuItem("Tools/字体/收集项目中文字符")]
+    [MenuItem("Tools/Font/Collect Chinese Characters")]
     public static void Open()
     {
-        GetWindow<ChineseCharacterCollectionTool>("中文字符收集");
+        GetWindow<ChineseCharacterCollectionTool>("Collect Chinese Characters");
     }
 
     private void OnGUI()
     {
         EditorGUILayout.LabelField("中文字体子集字符收集", EditorStyles.boldLabel);
         EditorGUILayout.HelpBox(
-            "扫描 Assets 下的文本资源，提取中文字符；同时固定包含大小写英文、数字、空格、常用英文标点及中文逗号、句号、冒号、感叹号、问号，排序去重后生成 UTF-8 无 BOM 的 txt 文件。",
+            "扫描 Assets 下的文本资源, 提取中文字符; 同时固定包含大小写英文 / 数字 / 空格 / 常用英文标点及中文逗号 / 句号 / 冒号 / 感叹号 / 问号, 排序去重后生成 UTF-8 无 BOM 的 txt 后缀文件",
             MessageType.Info);
 
-        _outputPath = EditorGUILayout.TextField("输出路径", _outputPath);
+        _outputPath = EditorGUILayout.TextField("Output Path", _outputPath);
 
         using (new EditorGUI.DisabledScope(string.IsNullOrWhiteSpace(_outputPath)))
         {
-            if (GUILayout.Button("收集并生成 txt", GUILayout.Height(30)))
+            if (GUILayout.Button("收集并生成", GUILayout.Height(30)))
             {
                 CollectChineseCharacters();
             }
@@ -61,7 +61,7 @@ public class ChineseCharacterCollectionTool : EditorWindow
         if (_characterCount > 0)
         {
             EditorGUILayout.Space();
-            EditorGUILayout.LabelField($"已收集 {_characterCount} 个去重中文字符。");
+            EditorGUILayout.LabelField($"已收集 {_characterCount} 个去重中文字符");
             EditorGUILayout.LabelField("预览");
             _scrollPosition = EditorGUILayout.BeginScrollView(_scrollPosition, GUILayout.MinHeight(100));
             EditorGUILayout.SelectableLabel(_resultPreview, EditorStyles.wordWrappedLabel, GUILayout.ExpandHeight(true));
@@ -69,11 +69,14 @@ public class ChineseCharacterCollectionTool : EditorWindow
         }
     }
 
+    /// <summary>
+    /// 收集中文字符
+    /// </summary>
     private void CollectChineseCharacters()
     {
         if (!IsValidOutputPath(_outputPath))
         {
-            EditorUtility.DisplayDialog("输出路径无效", "输出路径必须位于 Assets 文件夹中，并以 .txt 结尾。", "确定");
+            EditorUtility.DisplayDialog("输出路径无效", "输出路径必须位于 Assets 文件夹中, 并以 .txt 结尾", "确定");
             return;
         }
 
@@ -110,16 +113,22 @@ public class ChineseCharacterCollectionTool : EditorWindow
 
         _characterCount = characters.Count;
         _resultPreview = content;
-        Debug.Log($"中文字符收集完成：共 {_characterCount} 个去重字符，已保存至 {normalizedOutputPath}");
-        EditorUtility.DisplayDialog("收集完成", $"共收集 {_characterCount} 个去重中文字符。\n文件已生成：{normalizedOutputPath}", "确定");
+        Debug.Log($"中文字符收集完成: 共 {_characterCount} 个去重字符, 已保存至 {normalizedOutputPath}");
+        EditorUtility.DisplayDialog("收集完成", $"共收集 {_characterCount} 个去重中文字符\n文件已生成: {normalizedOutputPath}", "确定");
     }
 
+    /// <summary>
+    /// 输出路径是否有效
+    /// </summary>
     private static bool IsValidOutputPath(string outputPath)
     {
         string normalizedPath = outputPath.Replace('\\', '/');
         return normalizedPath.StartsWith("Assets/") && normalizedPath.EndsWith(".txt");
     }
 
+    /// <summary>
+    /// 添加额外处理的特殊字符
+    /// </summary>
     private static void AddPrintableAsciiCharacters(ISet<int> characters)
     {
         for (int character = PrintableAsciiFirst; character <= PrintableAsciiLast; character++)
@@ -134,6 +143,9 @@ public class ChineseCharacterCollectionTool : EditorWindow
         characters.Add(ChineseQuestionMark);
     }
 
+    /// <summary>
+    /// 判断可扫描
+    /// </summary>
     private static bool ShouldScan(string assetPath, string outputPath)
     {
         if (!assetPath.StartsWith("Assets/") || assetPath == outputPath)
@@ -145,6 +157,9 @@ public class ChineseCharacterCollectionTool : EditorWindow
         return TextFileExtensions.Contains(extension);
     }
 
+    /// <summary>
+    /// 收集字符
+    /// </summary>
     private static void CollectCharactersFromFile(string assetPath, ISet<int> characters)
     {
         try
@@ -170,14 +185,17 @@ public class ChineseCharacterCollectionTool : EditorWindow
         }
         catch (IOException exception)
         {
-            Debug.LogWarning($"无法读取文件，已跳过：{assetPath}\n{exception.Message}");
+            Debug.LogWarning($"无法读取文件, 已跳过: {assetPath}\n{exception.Message}");
         }
         catch (UnauthorizedAccessException exception)
         {
-            Debug.LogWarning($"没有读取权限，已跳过：{assetPath}\n{exception.Message}");
+            Debug.LogWarning($"没有读取权限, 已跳过: {assetPath}\n{exception.Message}");
         }
     }
 
+    /// <summary>
+    /// 收集 Unicode 转义字符
+    /// </summary>
     private static void CollectUnicodeEscapedCharacters(string content, ISet<int> characters)
     {
         for (int index = 0; index < content.Length; index++)
@@ -204,6 +222,9 @@ public class ChineseCharacterCollectionTool : EditorWindow
         }
     }
 
+    /// <summary>
+    /// 获取 Unicode 转义
+    /// </summary>
     private static bool TryGetUnicodeEscape(string content, int index, out int character)
     {
         character = 0;
@@ -226,6 +247,9 @@ public class ChineseCharacterCollectionTool : EditorWindow
         return true;
     }
 
+    /// <summary>
+    /// 十六进制转换
+    /// </summary>
     private static int GetHexValue(char character)
     {
         if (character >= '0' && character <= '9')
@@ -246,6 +270,9 @@ public class ChineseCharacterCollectionTool : EditorWindow
         return -1;
     }
 
+    /// <summary>
+    /// 判断是否是中文字符
+    /// </summary>
     private static bool IsChineseCharacter(int character)
     {
         return character >= 0x3400 && character <= 0x4DBF

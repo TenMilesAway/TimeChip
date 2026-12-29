@@ -21,6 +21,7 @@ internal sealed class KitchenCookbook
     [SerializeField] private RectTransform _root, _page;
     [SerializeField] private Text _caption, _experience, _dishName, _flavor, _actionText;
     [SerializeField] private Image _preview;
+    [SerializeField] private Slider _experienceSlider;
     [SerializeField] private DishItem[] _dishes;
     [SerializeField] private Ingredient[] _slots;
 
@@ -111,8 +112,9 @@ internal sealed class KitchenCookbook
     {
         if (!Visible) return;
         KitchenProgress progress = _player.Kitchen;
-        _caption.text = $"喵家食厅    {progress.Level} 级";
+        _caption.text = $"喵家食厅    {KitchenUi.LevelText(progress.Level)}";
         _experience.text = progress.ExperienceText;
+        _experienceSlider.SetValueWithoutNotify(progress.Fraction);
         int first = PageStart;
         _previous.interactable = first > 0;
         _next.interactable = first + PageSize < KitchenProgress.Menu.Length;

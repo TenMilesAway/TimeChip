@@ -14,7 +14,22 @@ public sealed class KitchenProgress
     public bool opened;
     public int cookedMask;
     public bool burnedThisMonth;
-    public int handCutFish;
+    public int handCutFish; // 旧存档中记录的是优质鲜鱼
+    public int handCutNormalFish;
+
+    internal void RecordCutFish(int itemId, int amount)
+    {
+        if (itemId == 7106) handCutNormalFish += amount;
+        if (itemId == 7107) handCutFish += amount;
+    }
+
+    internal bool UseCutFish(int itemId)
+    {
+        if (itemId == 7106 && handCutNormalFish > 0) handCutNormalFish--;
+        else if (itemId == 7107 && handCutFish > 0) handCutFish--;
+        else return false;
+        return true;
+    }
     public KitchenWorkstationState station = new KitchenWorkstationState();
 
     public int Level
