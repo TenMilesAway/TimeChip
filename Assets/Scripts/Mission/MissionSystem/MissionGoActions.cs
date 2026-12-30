@@ -45,6 +45,10 @@ public static class MissionGoActions
                 action == MissionEventType.HomeSatisfactionView ||
                 action == MissionEventType.CommunityCentreView ||
                 action == MissionEventType.ConvenienceStoreView ||
+                action == MissionEventType.ConvenienceStorePurchase ||
+                action == MissionEventType.Item ||
+                action == MissionEventType.TrashFind ||
+                action == MissionEventType.Work ||
                 action == MissionEventType.ClinicView ||
                 IsKitchen(action) ||
                 action == MissionEventType.FishAlbum ||
@@ -81,6 +85,10 @@ public static class MissionGoActions
         switch (action)
         {
             case MissionEventType.CommunityCentreView: community.OnClickCommunityCentre(); break;
+            case MissionEventType.Work: community.OnClickWork(); break;
+            // 当前支线的收集品均可在便利店购买，或由店里的初级材料礼盒开出。
+            case MissionEventType.Item:
+            case MissionEventType.ConvenienceStorePurchase:
             case MissionEventType.ConvenienceStoreView: community.OnClickConvenienceStore(); break;
             case MissionEventType.ClinicView: community.OnClickClinic(); break;
             case MissionEventType.FishCatch:

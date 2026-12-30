@@ -36,6 +36,11 @@ public struct FurnitureSkin
         for (int i = skins.Count - 1; i >= 0; i--)
         {
             FurnitureSkin skin = skins[i];
+            // 旧版橘子汽水、星月晚安分别共用编号。拆分后只迁移对应家具。
+            if (skin.homeId == 5002 && skin.style == 1) skin.style = 3;
+            if (skin.homeId == 7000 && skin.style == 2) skin.style = 4;
+            if (skin.style >= 10 && skin.style <= 15) skin.style = Original;
+            skins[i] = skin;
             if (skin.style < 0 || !owned.Contains(skin.homeId) ||
                 !seen.Add(skin.homeId) || skin.style == Original)
             {

@@ -2,7 +2,7 @@ using UnityEngine;
 
 internal static class KitchenUi
 {
-    // 沿用道具等级的白、蓝、紫、金、红配色。
+    // 前五级沿用道具等级配色，菜谱与食堂共用。
     internal static string LevelText(int level)
     {
         string hex = level switch
@@ -11,6 +11,9 @@ internal static class KitchenUi
             3 => "B34DFF",
             4 => "FFBF1A",
             5 => "FF4040",
+            6 => "00BD96",
+            7 => "F052A1",
+            8 => "F57919",
             _ => "FFFFFF"
         };
         return $"<color=#{hex}>{level} 级</color>";

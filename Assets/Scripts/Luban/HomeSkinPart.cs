@@ -28,6 +28,14 @@ public sealed partial class HomeSkinPart : Luban.BeanBase
         HomeId = (int)_obj.GetValue("homeId");
         Original = (string)_obj.GetValue("original");
         Sprite = (string)_obj.GetValue("sprite");
+        Width = (float)_obj.GetValue("width");
+        Height = (float)_obj.GetValue("height");
+        AnchorX = (float)_obj.GetValue("anchorX");
+        AnchorY = (float)_obj.GetValue("anchorY");
+        PivotX = (float)_obj.GetValue("pivotX");
+        PivotY = (float)_obj.GetValue("pivotY");
+        OffsetX = (float)_obj.GetValue("offsetX");
+        OffsetY = (float)_obj.GetValue("offsetY");
     }
 
     public static HomeSkinPart DeserializeHomeSkinPart(JToken _buf)
@@ -55,6 +63,38 @@ public sealed partial class HomeSkinPart : Luban.BeanBase
     /// 替换图的项目路径<br/>图片需导入为单张 Sprite
     /// </summary>
     public readonly string Sprite;
+    /// <summary>
+    /// 显示宽度，0 自动
+    /// </summary>
+    public readonly float Width;
+    /// <summary>
+    /// 显示高度，0 自动
+    /// </summary>
+    public readonly float Height;
+    /// <summary>
+    /// 原图定位 X，0 左 1 右
+    /// </summary>
+    public readonly float AnchorX;
+    /// <summary>
+    /// 原图定位 Y，0 下 1 上
+    /// </summary>
+    public readonly float AnchorY;
+    /// <summary>
+    /// 新图支点 X，0 左 1 右
+    /// </summary>
+    public readonly float PivotX;
+    /// <summary>
+    /// 新图支点 Y，0 下 1 上
+    /// </summary>
+    public readonly float PivotY;
+    /// <summary>
+    /// 水平微调，向右为正
+    /// </summary>
+    public readonly float OffsetX;
+    /// <summary>
+    /// 垂直微调，向上为正
+    /// </summary>
+    public readonly float OffsetY;
 
 
     public const int __ID__ = -1090382545;
@@ -72,6 +112,14 @@ public sealed partial class HomeSkinPart : Luban.BeanBase
         + "homeId:" + HomeId + ","
         + "original:" + Original + ","
         + "sprite:" + Sprite + ","
+        + "width:" + Width + ","
+        + "height:" + Height + ","
+        + "anchorX:" + AnchorX + ","
+        + "anchorY:" + AnchorY + ","
+        + "pivotX:" + PivotX + ","
+        + "pivotY:" + PivotY + ","
+        + "offsetX:" + OffsetX + ","
+        + "offsetY:" + OffsetY + ","
         + "}";
     }
 }

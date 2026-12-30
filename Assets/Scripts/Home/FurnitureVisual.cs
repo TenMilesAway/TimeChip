@@ -1,65 +1,108 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>一条购买记录对应一件家具，可以由多张图组成。实景、缩略图共用同一套部件。</summary>
+/// <summary>所有款式从预制体原始矩形定位，实景与缩略图使用相同的部件布局。</summary>
 internal sealed class FurnitureVisual
 {
-    private readonly struct Part
+    private sealed class Part
     {
-        public readonly Image source;
-        public readonly Material originalMaterial;
-        public readonly Vector2 center;
-        public readonly Vector2 size;
-        public readonly Quaternion rotation;
-        public readonly Vector3 scale;
+        internal readonly Image image;
+        private readonly Vector2 _min, _max, _position, _delta, _pivot, _size;
+        private readonly Vector2 _center, _x, _y;
+        internal readonly Quaternion rotation;
+        internal readonly Vector3 scale;
 
-        public Part(Image image, Transform space, Vector3[] corners, ref Bounds bounds)
+        internal Part(Image source, Transform space)
         {
-            source = image;
-            originalMaterial = image.material == image.defaultMaterial ? null : image.material;
-            image.rectTransform.GetWorldCorners(corners);
-            for (int i = 0; i < corners.Length; i++)
+            image = source;
+            RectTransform rect = source.rectTransform;
+            _min = rect.anchorMin;
+            _max = rect.anchorMax;
+            _position = rect.anchoredPosition;
+            _delta = rect.sizeDelta;
+            _pivot = rect.pivot;
+            _size = rect.rect.size;
+            Matrix4x4 matrix = space.worldToLocalMatrix * rect.localToWorldMatrix;
+            _center = matrix.MultiplyPoint3x4(rect.rect.center);
+            _x = matrix.MultiplyVector(Vector3.right);
+            _y = matrix.MultiplyVector(Vector3.up);
+            rotation = Quaternion.Euler(0, 0, Mathf.Atan2(_x.y, _x.x) * Mathf.Rad2Deg);
+            scale = new Vector3(1, Vector3.Cross(_x, _y).z < 0f ? -1 : 1, 1);
+        }
+
+        internal void Layout(FurnitureSkinCatalog.Part skin, bool apply,
+            out Vector2 center, out Vector2 size, out Vector2 extent)
+        {
+            Vector2 half = Vector2.one * 0.5f;
+            Vector2 dims = skin?.Size(_size) ?? _size;
+            Vector2 shift = Vector2.zero;
+            if (skin != null)
+                shift = Vector2.Scale(skin.anchor - half, _size) + skin.offset
+                      + Vector2.Scale(half - skin.pivot, dims);
+
+            center = _center + _x * shift.x + _y * shift.y;
+            size = new Vector2(_x.magnitude * dims.x, _y.magnitude * dims.y);
+            extent = new Vector2(Mathf.Abs(_x.x) * dims.x + Mathf.Abs(_y.x) * dims.y,
+                Mathf.Abs(_x.y) * dims.x + Mathf.Abs(_y.y) * dims.y) * 0.5f;
+            if (!apply) return;
+
+            image.overrideSprite = skin?.replacement;
+            RectTransform rect = image.rectTransform;
+            if (skin == null)
             {
-                corners[i] = space.InverseTransformPoint(corners[i]);
-                bounds.Encapsulate(corners[i]);
+                rect.anchorMin = _min;
+                rect.anchorMax = _max;
+                rect.pivot = _pivot;
+                rect.sizeDelta = _delta;
+                rect.anchoredPosition = _position;
+                return;
             }
 
-            Vector3 x = corners[3] - corners[0];
-            Vector3 y = corners[1] - corners[0];
-            center = (corners[0] + corners[2]) * 0.5f;
-            size = new Vector2(x.magnitude, y.magnitude);
-            rotation = Quaternion.Euler(0, 0, Mathf.Atan2(x.y, x.x) * Mathf.Rad2Deg);
-            scale = new Vector3(1, Vector3.Cross(x, y).z < 0f ? -1 : 1, 1);
+            // 用原锚框的基准点定位，再将原图像素偏移换算到父节点坐标。
+            rect.anchorMin = rect.anchorMax = _min + Vector2.Scale(_max - _min, _pivot);
+            rect.pivot = skin.pivot;
+            rect.sizeDelta = dims;
+            Vector2 local = Vector2.Scale(skin.anchor - _pivot, _size) + skin.offset;
+            rect.anchoredPosition = _position + (Vector2)(rect.localRotation * Vector3.Scale(local, rect.localScale));
         }
     }
 
     private readonly Part[] _parts;
-    private readonly Bounds _bounds;
-    private readonly Transform _root;
-    private readonly Vector3 _localCenter;
+    private readonly Transform _space;
+    private Bounds _bounds;
     private int _shownId = FurnitureSkin.Original;
 
     public int Id { get; }
     public int Room => Id / 1000;
     public string Name { get; }
-    public Vector3 WorldCenter => _root.TransformPoint(_localCenter);
+    public Vector3 WorldCenter => _space.TransformPoint(_bounds.center);
     public float Height => _bounds.size.y;
 
-    public FurnitureVisual(int homeId, string name, Transform root, Transform space, Image[] images)
+    public FurnitureVisual(int homeId, string name, Transform space, Image[] images)
     {
         Id = homeId;
         Name = name;
-        _root = root;
+        _space = space;
         _parts = new Part[images.Length];
-        var corners = new Vector3[4];
-        var bounds = new Bounds(space.InverseTransformPoint(images[0].rectTransform.TransformPoint(
-            images[0].rectTransform.rect.center)), Vector3.zero);
-        for (int i = 0; i < images.Length; i++)
+        for (int i = 0; i < images.Length; i++) _parts[i] = new Part(images[i], space);
+        _bounds = Measure(null, false);
+    }
+
+    private FurnitureSkinCatalog.Part Replacement(FurnitureSkinCatalog.Design design, Part part) =>
+        design?.FindPart(Id, part.image.sprite, _parts.Length == 1);
+
+    private Bounds Measure(FurnitureSkinCatalog.Design design, bool apply)
+    {
+        var bounds = new Bounds();
+        for (int i = 0; i < _parts.Length; i++)
         {
-            _parts[i] = new Part(images[i], space, corners, ref bounds);
+            Part part = _parts[i];
+            part.Layout(Replacement(design, part), apply, out var center, out _, out var extent);
+            if (i == 0) bounds.center = center;
+            bounds.Encapsulate(center - extent);
+            bounds.Encapsulate(center + extent);
         }
-        _bounds = bounds;
-        _localCenter = root.InverseTransformPoint(space.TransformPoint(bounds.center));
+        return bounds;
     }
 
     public void Show(FurnitureSkinCatalog.Design design)
@@ -67,18 +110,14 @@ internal sealed class FurnitureVisual
         int id = design?.id ?? FurnitureSkin.Original;
         if (_shownId == id) return;
         _shownId = id;
-        foreach (Part part in _parts)
-        {
-            // 原图不变，换回原款时连同材质一起还原。
-            part.source.overrideSprite = design?.GetReplacement(Id, part.source.sprite, _parts.Length == 1);
-            part.source.material = design != null && design.palette != null ? design.palette : part.originalMaterial;
-        }
+        _bounds = Measure(design, true);
     }
 
     public void DrawThumbnail(RectTransform slot, FurnitureSkinCatalog.Design design, bool owned)
     {
-        float fit = Mathf.Min(slot.rect.width / Mathf.Max(1f, _bounds.size.x),
-            slot.rect.height / Mathf.Max(1f, _bounds.size.y));
+        Bounds bounds = Measure(design, false);
+        float fit = Mathf.Min(slot.rect.width / Mathf.Max(1f, bounds.size.x),
+            slot.rect.height / Mathf.Max(1f, bounds.size.y));
         for (int i = 0; i < _parts.Length; i++)
         {
             Part part = _parts[i];
@@ -97,12 +136,14 @@ internal sealed class FurnitureVisual
                 copy.raycastTarget = false;
             }
 
-            copy.sprite = design?.GetReplacement(Id, part.source.sprite, _parts.Length == 1) ?? part.source.sprite;
-            copy.material = design != null && design.palette != null ? design.palette : part.originalMaterial;
-            copy.color = owned ? part.source.color : new Color(1f, 1f, 1f, 0.48f);
+            var skin = Replacement(design, part);
+            part.Layout(skin, false, out var center, out var size, out _);
+            copy.sprite = skin?.replacement ?? part.image.sprite;
+            copy.material = part.image.material;
+            copy.color = owned ? part.image.color : new Color(1f, 1f, 1f, 0.48f);
             RectTransform rect = copy.rectTransform;
-            rect.sizeDelta = part.size * fit;
-            rect.anchoredPosition = (part.center - (Vector2)_bounds.center) * fit;
+            rect.sizeDelta = size * fit;
+            rect.anchoredPosition = (center - (Vector2)bounds.center) * fit;
             rect.localRotation = part.rotation;
             rect.localScale = part.scale;
         }

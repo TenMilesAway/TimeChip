@@ -102,8 +102,16 @@ internal static class SpecialLottery
         int count, int featuredCount, string key, bool applyLuck, out List<CommonRewardItemData> board)
     {
         board = new List<CommonRewardItemData>(count);
-        bool first = PlayerInfoManager.GetInstance().IsFirstTurn;
-        bool Eligible(int id) => HasRewardPresentation(id) && (!first || !IsScratchTicket(id));
+        var player = PlayerInfoManager.GetInstance();
+        bool first = player.IsFirstTurn;
+        bool Eligible(int id)
+        {
+            if (!HasRewardPresentation(id) || (first && IsScratchTicket(id))) return false;
+            var tables = DataTableMananger.GetInstance().Tables;
+            if (tables.ItemTable.GetOrDefault(id)?.Type != FurnitureSkinProgress.PrizeType) return true;
+            return player.HasUnlockedFurnitureSkins && player.GetItemCount(id) == 0 &&
+                FurnitureSkinProgress.TryGetPrize(tables, id, out _, out _);
+        }
         var specials = new List<LotteryReward>();
         foreach (CommonRewardItemData reward in featured)
         {

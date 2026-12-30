@@ -13,23 +13,153 @@ MonoBehaviour:
   m_Name: FurnitureSkinCatalog
   m_EditorClassIdentifier:
   _art:
-  - path: Assets/Art/Home/FurnitureGalaxy.mat
-    asset: {fileID: 2100000, guid: b14ebe6a205379e4190b39abf1ce7fe7, type: 2}
-  - path: Assets/Art/Home/FurnitureMint.mat
-    asset: {fileID: 2100000, guid: c20b240004fc02a458098efdb1a5c471, type: 2}
-  - path: Assets/Art/Home/FurnitureOcean.mat
-    asset: {fileID: 2100000, guid: f61051418fb778546a9753c7ab6e61a5, type: 2}
-  - path: Assets/Art/Home/FurnitureReunion.mat
-    asset: {fileID: 2100000, guid: db184f8cfa06ca44e93693ed3af31422, type: 2}
-  - path: Assets/Art/Home/FurnitureStrawberry.mat
-    asset: {fileID: 2100000, guid: e527b93442dddf144babb5481c8fe161, type: 2}
-  - path: Assets/Art/Home/FurnitureSunset.mat
-    asset: {fileID: 2100000, guid: c8f3e01199558a245910c051feaa3f84, type: 2}
+  - path: Assets/Art/Home/SpritesBalcony/skin_8000.png
+    asset: {fileID: 21300000, guid: 08a1987c2aa0426684fb2d94277632a6, type: 3}
+  - path: Assets/Art/Home/SpritesBalcony/skin_8001.png
+    asset: {fileID: 21300000, guid: 3a5ede6173c2464980f107f473ee5ed9, type: 3}
+  - path: Assets/Art/Home/SpritesBalcony/skin_8002.png
+    asset: {fileID: 21300000, guid: 1f4cdf31d4b049bbbbd58ed1af4378fe, type: 3}
+  - path: Assets/Art/Home/SpritesBalcony/skin_8003.png
+    asset: {fileID: 21300000, guid: a0237d38e9b149d5a141bcc9b6f7c03c, type: 3}
+  - path: Assets/Art/Home/SpritesBalcony/skin_8004.png
+    asset: {fileID: 21300000, guid: 52f56ae72746463b80131ac435cc3208, type: 3}
+  - path: Assets/Art/Home/SpritesBalcony/skin_8005.png
+    asset: {fileID: 21300000, guid: 6b78988b7cf7406680fb0b54931722f3, type: 3}
+  - path: Assets/Art/Home/SpritesBalcony/skin_8006.png
+    asset: {fileID: 21300000, guid: b4f9ce2ef9e04f25829e2ea1d02724ec, type: 3}
+  - path: Assets/Art/Home/SpritesBalcony/skin_8007.png
+    asset: {fileID: 21300000, guid: 35af5fed8c484f78ac6db4172bdaef46, type: 3}
+  - path: Assets/Art/Home/SpritesBalcony/skin_8008.png
+    asset: {fileID: 21300000, guid: 32fbe73efa5b4d06af85e4c352413798, type: 3}
+  - path: Assets/Art/Home/SpritesBalcony/skin_8009.png
+    asset: {fileID: 21300000, guid: 5290b3ba120545e6a33a7e4cd70499d4, type: 3}
+  - path: Assets/Art/Home/SpritesBalcony/skin_8010.png
+    asset: {fileID: 21300000, guid: 1551912c2a5c4c7e995befce31a16d0b, type: 3}
+  - path: Assets/Art/Home/SpritesBalcony/skin_8011.png
+    asset: {fileID: 21300000, guid: 69aa64be831a4065b9cce2d75bc439c6, type: 3}
+  - path: Assets/Art/Home/SpritesBalcony/skin_8012.png
+    asset: {fileID: 21300000, guid: 97ad3093355749658bfe9ac6d09fb87d, type: 3}
   - path: Assets/Art/Home/SpritesBedroom/bedroom_bed_starry_night.png
     asset: {fileID: 21300000, guid: 2f1915b9c2ab54c4185de76cb895448b, type: 3}
+  - path: Assets/Art/Home/SpritesBedroom/skin_6000.png
+    asset: {fileID: 21300000, guid: eaa14666386e42e8845b4644f498430f, type: 3}
+  - path: Assets/Art/Home/SpritesBedroom/skin_6002.png
+    asset: {fileID: 21300000, guid: 6fda3b34b4ea4951912596ac36c08847, type: 3}
+  - path: Assets/Art/Home/SpritesBedroom/skin_6003.png
+    asset: {fileID: 21300000, guid: 49dd9d65150046629dc831eaa03371f0, type: 3}
+  - path: Assets/Art/Home/SpritesBedroom/skin_6004.png
+    asset: {fileID: 21300000, guid: 40d0944a637a4015b7cbc9edfa622fd5, type: 3}
+  - path: Assets/Art/Home/SpritesBedroom/skin_6005.png
+    asset: {fileID: 21300000, guid: ee74ab64ce7e43cdafcef76c56044fa3, type: 3}
+  - path: Assets/Art/Home/SpritesBedroom/skin_6006.png
+    asset: {fileID: 21300000, guid: 09f4361f84f44a08b7d3d1433ad609f1, type: 3}
+  - path: Assets/Art/Home/SpritesBedroom/skin_6007.png
+    asset: {fileID: 21300000, guid: 93278e3b10f746b89d08a59200e21305, type: 3}
+  - path: Assets/Art/Home/SpritesBedroom/skin_6008.png
+    asset: {fileID: 21300000, guid: b265b73327e148e99565383fa1603464, type: 3}
   - path: Assets/Art/Home/SpritesBedroom2/bedroom_2_bed_starry_night.png
     asset: {fileID: 21300000, guid: b5c7175ecd1d6f746908e33561b04c4f, type: 3}
+  - path: Assets/Art/Home/SpritesBedroom2/skin_7001.png
+    asset: {fileID: 21300000, guid: 77e6ea34a5454de5ae2fe4deb9c8e979, type: 3}
+  - path: Assets/Art/Home/SpritesBedroom2/skin_7002.png
+    asset: {fileID: 21300000, guid: 0c94ffcf1d474c268af2abb055dfc31f, type: 3}
+  - path: Assets/Art/Home/SpritesBedroom2/skin_7003.png
+    asset: {fileID: 21300000, guid: 19f3bafcfb964eb0952172174cab0436, type: 3}
+  - path: Assets/Art/Home/SpritesBedroom2/skin_7004.png
+    asset: {fileID: 21300000, guid: 32e27fa77f6247fa842f71f86e13bbd2, type: 3}
+  - path: Assets/Art/Home/SpritesBedroom2/skin_7005.png
+    asset: {fileID: 21300000, guid: b9733169b49a4491bac30dbb76533aa1, type: 3}
+  - path: Assets/Art/Home/SpritesBedroom2/skin_7006.png
+    asset: {fileID: 21300000, guid: 3fbbd2ad89474bb186d761d85d437a2e, type: 3}
+  - path: Assets/Art/Home/SpritesBedroom2/skin_7007.png
+    asset: {fileID: 21300000, guid: 637aabf3044d49a198356a888d91bbb3, type: 3}
+  - path: Assets/Art/Home/SpritesBedroom2/skin_7007_chair.png
+    asset: {fileID: 21300000, guid: 6d89c9cd430f4e3489536e041909b8e9, type: 3}
+  - path: Assets/Art/Home/SpritesGame/skin_2000.png
+    asset: {fileID: 21300000, guid: 62d17dcf9d83472eae53f8606513bafb, type: 3}
+  - path: Assets/Art/Home/SpritesGame/skin_2001.png
+    asset: {fileID: 21300000, guid: f4d22534c5964feeaf335b77f17b935f, type: 3}
+  - path: Assets/Art/Home/SpritesGame/skin_2002.png
+    asset: {fileID: 21300000, guid: 4f28472f506048b3b12fd8174c63f60d, type: 3}
+  - path: Assets/Art/Home/SpritesGame/skin_2003.png
+    asset: {fileID: 21300000, guid: 2e3ff7f103e14ad9882c82f1f43c57f5, type: 3}
+  - path: Assets/Art/Home/SpritesGame/skin_2004.png
+    asset: {fileID: 21300000, guid: 5c55bc082b4843d482b6ce76c521ee85, type: 3}
+  - path: Assets/Art/Home/SpritesGame/skin_2005.png
+    asset: {fileID: 21300000, guid: 8a587067fe474419900ecccd604e2e55, type: 3}
+  - path: Assets/Art/Home/SpritesGame/skin_2006.png
+    asset: {fileID: 21300000, guid: ae3aa08a1e9c468994b35625ac62e5bb, type: 3}
+  - path: Assets/Art/Home/SpritesGame/skin_2007.png
+    asset: {fileID: 21300000, guid: 5584fec752344340995644c198e8c68e, type: 3}
+  - path: Assets/Art/Home/SpritesGame/skin_2008.png
+    asset: {fileID: 21300000, guid: 070c04142f5341f08f78ace0564f985f, type: 3}
+  - path: Assets/Art/Home/SpritesGame/skin_2009.png
+    asset: {fileID: 21300000, guid: 9f249235166c4cad92963afed9b215e5, type: 3}
+  - path: Assets/Art/Home/SpritesKitchen/skin_4000.png
+    asset: {fileID: 21300000, guid: ba1f4dbef1494912b1c886e89af55280, type: 3}
+  - path: Assets/Art/Home/SpritesKitchen/skin_4001.png
+    asset: {fileID: 21300000, guid: 49bcbd641a134e57aa18fcd5df9ae0e5, type: 3}
+  - path: Assets/Art/Home/SpritesKitchen/skin_4002.png
+    asset: {fileID: 21300000, guid: 9911cdbba76249b0949ff8dd280622c8, type: 3}
+  - path: Assets/Art/Home/SpritesKitchen/skin_4002_corner.png
+    asset: {fileID: 21300000, guid: 680e55fdf63b435cb396f086b2cbca94, type: 3}
+  - path: Assets/Art/Home/SpritesKitchen/skin_4003.png
+    asset: {fileID: 21300000, guid: ecc9a1116ed746288ed89248e53bf506, type: 3}
+  - path: Assets/Art/Home/SpritesKitchen/skin_4004.png
+    asset: {fileID: 21300000, guid: 4444f15f0ce64547b25db2b475dfb128, type: 3}
+  - path: Assets/Art/Home/SpritesKitchen/skin_4005.png
+    asset: {fileID: 21300000, guid: 4b84448d4c36479591e1921cf960b291, type: 3}
   - path: Assets/Art/Home/SpritesLivingroom/living_room_rug_orange_soda.png
     asset: {fileID: 21300000, guid: 6e76370da67d61e45a54714edb759a52, type: 3}
+  - path: Assets/Art/Home/SpritesLivingroom/living_room_sofa_cloud.png
+    asset: {fileID: 21300000, guid: 79cd5c909b3e45a88cd4eef8aad2642b, type: 3}
   - path: Assets/Art/Home/SpritesLivingroom/living_room_sofa_orange_soda.png
     asset: {fileID: 21300000, guid: 7f8553aa6f90ead44ac402857583874c, type: 3}
+  - path: Assets/Art/Home/SpritesLivingroom/living_room_sofa_rattan.png
+    asset: {fileID: 21300000, guid: 20e141a571de49bf92dd0aaca7698c7b, type: 3}
+  - path: Assets/Art/Home/SpritesLivingroom/living_room_sofa_voyage.png
+    asset: {fileID: 21300000, guid: 8ab52be6345647e5b5c4b13cc2d1b673, type: 3}
+  - path: Assets/Art/Home/SpritesLivingroom/skin_1000.png
+    asset: {fileID: 21300000, guid: 858e3f6a5c0b4302a7052c4e75d1fea4, type: 3}
+  - path: Assets/Art/Home/SpritesLivingroom/skin_1001.png
+    asset: {fileID: 21300000, guid: 681601e5ab5a43d3b1e00d2b9285e38d, type: 3}
+  - path: Assets/Art/Home/SpritesLivingroom/skin_5000.png
+    asset: {fileID: 21300000, guid: 073105efa73c456d8a8cd1462ad8c043, type: 3}
+  - path: Assets/Art/Home/SpritesLivingroom/skin_5003.png
+    asset: {fileID: 21300000, guid: 2423ac3d4fc84f57bb7f03ef08180bad, type: 3}
+  - path: Assets/Art/Home/SpritesLivingroom/skin_5004.png
+    asset: {fileID: 21300000, guid: 6ed4360a51fe448aaf42a4e5c13386cc, type: 3}
+  - path: Assets/Art/Home/SpritesLivingroom/skin_5005.png
+    asset: {fileID: 21300000, guid: 8e7163e3e95742e1bb9998d36bb5bcfa, type: 3}
+  - path: Assets/Art/Home/SpritesLivingroom/skin_5006.png
+    asset: {fileID: 21300000, guid: 9b10d7bef1f34589a27761ef8b0e5938, type: 3}
+  - path: Assets/Art/Home/SpritesLivingroom/skin_5007.png
+    asset: {fileID: 21300000, guid: b1f7ea49cdc1456b904d1b2e117819da, type: 3}
+  - path: Assets/Art/Home/SpritesLivingroom/skin_5008.png
+    asset: {fileID: 21300000, guid: 11ee7ff66b05408bbf77704754b4dbdd, type: 3}
+  - path: Assets/Art/Home/SpritesLivingroom/skin_5009.png
+    asset: {fileID: 21300000, guid: a0e82db0ddfd489681eb6d9c7ce4756f, type: 3}
+  - path: Assets/Art/Home/SpritesLivingroom/skin_5010.png
+    asset: {fileID: 21300000, guid: a997983044814c27ac73fe50f2a32ff1, type: 3}
+  - path: Assets/Art/Home/SpritesLivingroom/skin_5011.png
+    asset: {fileID: 21300000, guid: bec698af99a242a09aac18f639178363, type: 3}
+  - path: Assets/Art/Home/SpritesWashroom/skin_3000.png
+    asset: {fileID: 21300000, guid: 65162e54c0ae4df1b8603143f7566fc9, type: 3}
+  - path: Assets/Art/Home/SpritesWashroom/skin_3001.png
+    asset: {fileID: 21300000, guid: a64ee22755614f79bc8a663388f42bf2, type: 3}
+  - path: Assets/Art/Home/SpritesWashroom/skin_3002.png
+    asset: {fileID: 21300000, guid: ab3b6bac009143d4b73b943825334d01, type: 3}
+  - path: Assets/Art/Home/SpritesWashroom/skin_3003.png
+    asset: {fileID: 21300000, guid: e8e978898560412fb2101105960f1b6c, type: 3}
+  - path: Assets/Art/Home/SpritesWashroom/skin_3004.png
+    asset: {fileID: 21300000, guid: a5f27b1e9bb4478e89f781cc093f01de, type: 3}
+  - path: Assets/Art/Home/SpritesWashroom/skin_3004_basket.png
+    asset: {fileID: 21300000, guid: 187dfbb36b8b43f9bf062e8f5aabc3c6, type: 3}
+  - path: Assets/Art/Home/SpritesWashroom/skin_3005.png
+    asset: {fileID: 21300000, guid: b33a55bf94e94bffaf503008283c6ad2, type: 3}
+  - path: Assets/Art/Home/SpritesWashroom/skin_3006.png
+    asset: {fileID: 21300000, guid: 16ee03e5e03d42ed8218afd56f7cad11, type: 3}
+  - path: Assets/Art/Home/SpritesWashroom/skin_3007.png
+    asset: {fileID: 21300000, guid: e9df0cc3dd6745edaf86bb6d0c3fb463, type: 3}
+  - path: Assets/Art/Home/SpritesWashroom/skin_3008.png
+    asset: {fileID: 21300000, guid: 09a5a43fdded4fc7b4d5f5eab9f25816, type: 3}

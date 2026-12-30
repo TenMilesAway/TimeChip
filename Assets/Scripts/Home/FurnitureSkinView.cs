@@ -12,7 +12,7 @@ public sealed class FurnitureSkinView : UIBasePanel, IPointerClickHandler
         public FurnitureVisual focus;
     }
 
-    private const int PageSize = 16;
+    private int PageSize => _items.Length;
     // 与家具店相同的分类，homeId / 1000。
     private static readonly string[] RoomNames =
         { "全部", "玄关", "游戏屋", "卫生间", "厨房", "客厅", "主卧", "次卧", "阳台" };
@@ -21,7 +21,7 @@ public sealed class FurnitureSkinView : UIBasePanel, IPointerClickHandler
     [SerializeField] private GameObject _gallery;
     [SerializeField] private Text _summary;
     [SerializeField] private Button[] _roomButtons;
-    [SerializeField] private FurnitureSkinCard _itemTemplate;
+    [SerializeField] private FurnitureItem[] _items;
     [SerializeField] private Button _previous;
     [SerializeField] private Button _next;
     [SerializeField] private Text _pageLabel;
@@ -57,7 +57,6 @@ public sealed class FurnitureSkinView : UIBasePanel, IPointerClickHandler
     [SerializeField] private Text _applyLabel;
 
     private readonly List<FurnitureVisual> _filtered = new List<FurnitureVisual>();
-    private readonly List<FurnitureSkinCard> _items = new List<FurnitureSkinCard>();
     private readonly List<FurnitureSkinCard> _options = new List<FurnitureSkinCard>();
     private readonly List<FurnitureSkinCatalog.Design> _styles = new List<FurnitureSkinCatalog.Design>();
     private readonly Dictionary<int, int> _changes = new Dictionary<int, int>();
@@ -83,12 +82,14 @@ public sealed class FurnitureSkinView : UIBasePanel, IPointerClickHandler
         _closePreview.onClick.AddListener(Close);
         _applyButton.onClick.AddListener(Apply);
         _saveGallery.onClick.AddListener(Apply);
-        _outfitButton.onClick.AddListener(TryOutfit);
+        _outfitButton.onClick.AddListener(() => Select(null));
         _previousStyles.onClick.AddListener(() => PageStyles(-1));
         _nextStyles.onClick.AddListener(() => PageStyles(1));
         _stylesScroll.onValueChanged.AddListener(position => RefreshArrows());
         _previous.onClick.AddListener(() => ShowGallery(_room, _page - 1));
         _next.onClick.AddListener(() => ShowGallery(_room, _page + 1));
+        foreach (var slot in _items)
+            slot.GetComponent<Button>().onClick.AddListener(() => Focus(slot.Item));
 
         for (int i = 0; i < _roomButtons.Length; i++)
         {
@@ -155,20 +156,17 @@ public sealed class FurnitureSkinView : UIBasePanel, IPointerClickHandler
         int owned = 0;
         foreach (FurnitureVisual item in _home.Furniture)
         {
-            if (room != 0 && item.Room != room) continue;
+            if (!_home.Catalog.HasExclusive(item.Id) || (room != 0 && item.Room != room)) continue;
             if (Player.IsHomeUnlocked(item.Id)) owned++;
             _filtered.Add(item);
         }
         _filtered.Sort((a, b) =>
         {
             int order = Player.IsHomeUnlocked(b.Id).CompareTo(Player.IsHomeUnlocked(a.Id));
-            if (order == 0 && room == 0)
-                order = _home.Catalog.HasExclusive(b.Id).CompareTo(_home.Catalog.HasExclusive(a.Id));
             return order != 0 ? order : a.Id.CompareTo(b.Id);
         });
 
-        string tip = owned == 0 ? "先到家具店购买家具" : "也可直接点小屋里的家具";
-        _summary.text = $"已购 {owned}/{_filtered.Count} 件   ·   {tip}";
+        _summary.text = $"可换装家具已购 {owned}/{_filtered.Count} 件";
         int pages = Mathf.Max(1, (_filtered.Count + PageSize - 1) / PageSize);
         _page = Mathf.Clamp(page, 0, pages - 1);
         _pageLabel.text = $"{_page + 1} / {pages}";
@@ -178,24 +176,30 @@ public sealed class FurnitureSkinView : UIBasePanel, IPointerClickHandler
         int count = Mathf.Min(PageSize, _filtered.Count - start);
         for (int i = 0; i < count; i++)
         {
-            if (i == _items.Count)
-            {
-                int slot = i;
-                FurnitureSkinCard card = Instantiate(_itemTemplate, _itemTemplate.transform.parent);
-                card.Button.onClick.AddListener(() => Focus(_filtered[_page * PageSize + slot]));
-                _items.Add(card);
-            }
-
             FurnitureVisual item = _filtered[start + i];
             bool purchased = Player.IsHomeUnlocked(item.Id);
             var design = _home.GetDesign(item.Id);
             string caption = purchased ? design?.displayName ?? "原款" : "未购入";
             if (purchased && design == null && _home.Catalog.HasExclusive(item.Id))
                 caption = "有专属款";
-            _items[i].Display(item, design, purchased, _changes.ContainsKey(item.Id), item.Name,
-                $"{RoomName(item.Room)} · {caption}");
+            if (design == null)
+            {
+                foreach (var prize in _home.Catalog.Designs)
+                {
+                    if (prize.Rule.UnlockType != FurnitureSkinProgress.Lottery || !prize.Supports(item.Id)) continue;
+                    if (!Player.HasFurnitureSkin(prize.id))
+                    {
+                        caption = "秘匣限定";
+                        if (!purchased) design = prize;
+                    }
+                    break;
+                }
+            }
+            _items[i].Display(item, design, purchased, _changes.ContainsKey(item.Id),
+                room == 0 ? RoomName(item.Room) : $"{RoomName(item.Room)} · {caption}");
         }
-        HideRemainder(_items, count);
+        for (int i = count; i < PageSize; i++)
+            _items[i].gameObject.SetActive(false);
         RefreshSaveButton(_saveGallery, _saveGalleryLabel);
     }
 
@@ -292,27 +296,10 @@ public sealed class FurnitureSkinView : UIBasePanel, IPointerClickHandler
         }
 
         RefreshArrows();
-        bool isSet = current != null && current.palette == null;
-        _outfitLabel.text = isSet ? "试搭整套" : RoomName(_focus.Room) + (current == null ? "还原" : "同色");
-        int matches = 0;
-        string partner = null;
-        foreach (var item in _home.Furniture)
-        {
-            if (!CanMatch(item, current)) continue;
-            matches++;
-            partner = item.Name;
-        }
-        _outfitButton.interactable = matches > 0;
-        if (matches == 0)
-        {
-            string action = width > viewport ? "左右滑动看更多款式" : "可直接点另一件家具";
-            _hint.text = action + (hasLocked ? "，点锁查看条件" : "，继续试搭");
-        }
-        else if (isSet)
-            _hint.text = matches == 1 ? $"也给{partner}换上{current.displayName}吧" : $"另有 {matches} 件家具可以试搭整套";
-        else
-            _hint.text = current == null ? $"可还原{RoomName(_focus.Room)}另外 {matches} 件家具"
-                : $"可为{RoomName(_focus.Room)}另外 {matches} 件家具换上同色";
+        _outfitLabel.text = "恢复原款";
+        _outfitButton.interactable = current != null;
+        string action = width > viewport ? "左右滑动看更多款式" : "点选款式预览";
+        _hint.text = action + (hasLocked ? "，点锁查看条件" : "，只更换当前家具");
         RefreshSaveButton(_applyButton, _applyLabel);
     }
 
@@ -333,9 +320,13 @@ public sealed class FurnitureSkinView : UIBasePanel, IPointerClickHandler
         {
             UiButtonAudio.PlayClick();
             var rule = design.Rule;
+            if (rule.UnlockType == FurnitureSkinProgress.Lottery)
+            {
+                _hint.text = "时光秘匣限定 · 抽中珍藏可获得家具及本款外观";
+                return;
+            }
             string source = rule.UnlockType == FurnitureSkinProgress.Fish ? "钓鱼图鉴" : "喵家食谱";
             _hint.text = $"{source} · {FurnitureSkinProgress.Requirement(rule)}   {Player.GetFurnitureSkinProgress(rule)}/{rule.NeedCount}";
-            _outfitButton.interactable = false;
             return;
         }
         if (_home.GetDesign(_focus.Id) == design)
@@ -344,25 +335,6 @@ public sealed class FurnitureSkinView : UIBasePanel, IPointerClickHandler
             return;
         }
         SetChoice(_focus, design);
-        Preview();
-    }
-
-    private bool CanMatch(FurnitureVisual item, FurnitureSkinCatalog.Design design)
-    {
-        if (!Player.IsHomeUnlocked(item.Id) || _home.GetDesign(item.Id) == design) return false;
-        // 专属款只更换套内家具，通用配色和还原只作用于当前房间。
-        return design != null && design.palette == null
-            ? design.Supports(item.Id) : _focus.Room == item.Room;
-    }
-
-    private void TryOutfit()
-    {
-        var design = _home.GetDesign(_focus.Id);
-        if (design != null && !Player.HasFurnitureSkin(design.id)) return;
-        foreach (var item in _home.Furniture)
-        {
-            if (CanMatch(item, design)) SetChoice(item, design);
-        }
         Preview();
     }
 

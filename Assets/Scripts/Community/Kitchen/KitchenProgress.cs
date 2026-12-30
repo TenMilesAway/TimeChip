@@ -7,8 +7,12 @@ using UnityEngine;
 public sealed class KitchenProgress
 {
     internal const int Key = 4029;
-    internal static readonly int[] Menu = { 7006, 7008, 7012, 7000, 7002, 7014, 7004, 7016, 7018, 7020 };
-    private static readonly int[] Thresholds = { 0, 6, 16, 30, 48 };
+    // 菜谱索引也是 cookedMask 的存档位，新菜只追加。
+    internal static readonly int[] Menu = {
+        7006, 7008, 7012, 7000, 7002, 7014, 7004, 7016,
+        7018, 7020, 7022, 7024, 7026, 7028, 7030, 7032
+    };
+    private static readonly int[] Thresholds = { 0, 6, 16, 30, 48, 70, 96, 126 };
     public int experience;
     public int cookSerial;
     public bool opened;
@@ -100,8 +104,12 @@ public sealed class KitchenProgress
         }
 
         int normal = dish & ~1;
-        cookedMask |= 1 << Array.IndexOf(Menu, normal);
-        if (cookedMask == (1 << Menu.Length) - 1) AchievementProgress.Discover("ChefCollection");
+        if (!HasCooked(normal))
+        {
+            cookedMask |= 1 << Array.IndexOf(Menu, normal);
+            if (Array.FindAll(Menu, HasCooked).Length == 10)
+                AchievementProgress.Discover("ChefCollection");
+        }
         if (burnedThisMonth && normal != dish) AchievementProgress.Discover("SecondTry");
         if (normal == 7016 && usedRiverFish) AchievementProgress.Discover("RiverSoup");
         MissionAPI.Broadcast(new MissionMessage(MissionEventType.KitchenCook, 1, normal.ToString()));

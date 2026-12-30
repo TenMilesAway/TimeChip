@@ -29,7 +29,8 @@ public sealed class AchievementTotals
 internal static class AchievementProgress
 {
     internal const string Discovery = "Discovery";
-    private static readonly Queue<string> Notices = new Queue<string>();
+    private static readonly Queue<(string message, cfg.Achievement entry)> Notices =
+        new Queue<(string, cfg.Achievement)>();
     private static float _showAfter;
 
     internal static bool IsSecret(cfg.Achievement entry) =>
@@ -37,13 +38,13 @@ internal static class AchievementProgress
 
     internal static void Announce(cfg.Achievement entry)
     {
-        QueueNotice($"达成「{entry.Name}」  时光点数 +{entry.TimePoint}");
+        QueueNotice(null, entry);
     }
 
     // 共用延迟提示，避免收杆提示、成果弹窗和成就互相覆盖。
-    internal static void QueueNotice(string message)
+    internal static void QueueNotice(string message, cfg.Achievement entry = null)
     {
-        Notices.Enqueue(message);
+        Notices.Enqueue((message, entry));
         _showAfter = Mathf.Max(_showAfter, Time.unscaledTime + 0.8f);
     }
 
@@ -58,8 +59,11 @@ internal static class AchievementProgress
         if (Notices.Count == 0 || Time.unscaledTime < _showAfter) return;
         UIManager ui = UIManager.GetInstance();
         if (ui.HasActiveOrQueuedRewardPanel || ui.GetOpeningPanel(GlobalDefine.DialogueView) != null) return;
-        CommonTipView.Show(Notices.Dequeue());
+        if (ui.GetOpeningPanel(AchievementToast.Path) != null || AchievementToast.IsOpening) return;
+        var notice = Notices.Dequeue();
         _showAfter = Time.unscaledTime + 3.5f;
+        if (notice.entry != null) AchievementToast.Show(notice.entry);
+        else CommonTipView.Show(notice.message);
     }
 
     internal static void Discover(string key)

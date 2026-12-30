@@ -7,7 +7,6 @@ using static KitchenUi;
 public sealed class FurnitureCollectionBook : UIBasePanel
 {
     [SerializeField] private FurnitureSkinCatalog _catalog;
-    [SerializeField] private Sprite _sample;
     [SerializeField] private RectTransform _cover;
     [SerializeField] private Button _close, _fish, _recipes, _previous, _next;
     [SerializeField] private Text _fishText, _recipeText, _pageText, _tip;
@@ -58,7 +57,8 @@ public sealed class FurnitureCollectionBook : UIBasePanel
         int fish = 0, dishes = 0, gotFish = 0, gotDishes = 0;
         foreach (var design in _catalog.Designs)
         {
-            if (design.Rule.UnlockType == FurnitureSkinProgress.Free) continue;
+            if (design.Rule.UnlockType != FurnitureSkinProgress.Fish &&
+                design.Rule.UnlockType != FurnitureSkinProgress.Recipe) continue;
             bool earned = PlayerInfoManager.GetInstance().HasFurnitureSkin(design.id);
             if (design.Rule.UnlockType == FurnitureSkinProgress.Fish)
             {
@@ -136,20 +136,10 @@ public sealed class FurnitureCollectionBook : UIBasePanel
         var rule = design.Rule;
         var home = DataTableMananger.GetInstance().Tables.HomeTable;
         bool earned = PlayerInfoManager.GetInstance().HasFurnitureSkin(rule.Id);
-        row.Preview.sprite = design.palette != null ? _sample : design.parts[0].replacement;
-        row.Preview.material = design.palette;
+        row.Preview.sprite = design.parts[0].replacement;
+        row.Preview.preserveAspect = true;
         row.Name.text = rule.Name;
-        if (design.palette != null) row.Use.text = "全屋通用";
-        else
-        {
-            var names = new List<string>();
-            foreach (var part in design.parts)
-            {
-                string name = home.Get(part.homeId).Name;
-                if (!names.Contains(name)) names.Add(name);
-            }
-            row.Use.text = names.Count > 2 ? $"专属套装 · {names.Count} 件" : string.Join("、", names);
-        }
+        row.Use.text = home.Get(design.parts[0].homeId).Name;
         row.Requirement.text = FurnitureSkinProgress.Requirement(rule);
         row.Card.color = earned ? Rgb(0xDBF6E4) : Rgb(0xFFFAEF);
         row.Badge.color = earned ? Jade : Rgb(0xF8D89C);

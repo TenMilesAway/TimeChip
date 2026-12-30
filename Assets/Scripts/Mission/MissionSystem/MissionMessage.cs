@@ -52,4 +52,5 @@ public enum MissionEventType
     KitchenCook,
     KitchenServe,
     KitchenOrder,
+    TrashFind,
 }

@@ -64,7 +64,7 @@ public class MissionProtoManager : Singleton<MissionProtoManager>
         {
             // 固定行动写在 target。选择型行动由对话确定，并随任务存入 resolvedSelectTarget。
             string action = string.IsNullOrEmpty(resolvedItemTarget) ? missionConfig.Target : resolvedItemTarget;
-            if (!Enum.TryParse(action, out MissionEventType type) || type.ToString() != action ||
+            if (!StoryRoute.TryParse(action, out StoryRoute route) ||
                 !TryCreateRewards(missionConfig.Reward, out MissionReward[] storyRewards, grantBeforePanel: true))
             {
                 Debug.LogError($"[支线] 行动或奖励配置无效 [{missionConfig.Id}] {action}");
@@ -73,8 +73,8 @@ public class MissionProtoManager : Singleton<MissionProtoManager>
 
             missionProto = new MissionPrototype<MissionMessage>(
                 missionConfig.Id.ToString(),
-                new MissionRequire<MissionMessage>[] { new MissionRequireStoryAction(type) },
-                storyRewards, listenType: (int)type);
+                new MissionRequire<MissionMessage>[] { new MissionRequireStoryAction(route) },
+                storyRewards, property: route, listenType: StoryRoute.Listener);
             return true;
         }
 

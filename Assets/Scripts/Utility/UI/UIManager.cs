@@ -269,7 +269,7 @@ public class UIManager : Singleton<UIManager>
                 return panel;
             }
 
-            isLoadingOverlayVisible = BeginLoadingOverlay(panelName);
+            isLoadingOverlayVisible = panelName != AchievementToast.Path && BeginLoadingOverlay(panelName);
             GameObject panelGO = await UnityObjectPoolFactory.GetInstance()
                 .GetItem<GameObject>(panelName, GetInstance().ToString());
 

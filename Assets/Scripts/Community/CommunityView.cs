@@ -1626,6 +1626,7 @@ public class CommunityView : UIBasePanel
         CommonTipView.Show($"翻找垃圾桶消耗 <color=#FA9C00>{healthCost}</color> 点健康值");
         trashCan.SetActive(false);
         LotteryView.GrantAndPresentReward(reward);
+        MissionAPI.Broadcast(new MissionMessage(MissionEventType.TrashFind, 1, reward.itemId.ToString()));
     }
 
     private void RefreshGoLeftButton(PlayerInfoManager playerInfoManager)

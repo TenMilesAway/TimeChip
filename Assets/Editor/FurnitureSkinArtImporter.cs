@@ -20,8 +20,7 @@ public sealed class FurnitureSkinArtImporter : AssetPostprocessor
             path == Data + "fish.json" || path == Data + "home.json" || path == Data + "item.json" ||
             path == Data + "kitchen.json" || path == GlobalDefine.HomeView) return true;
         return path.StartsWith("Assets/Art/Home/", StringComparison.Ordinal) &&
-            (path.EndsWith(".mat", StringComparison.OrdinalIgnoreCase) ||
-             path.EndsWith(".png", StringComparison.OrdinalIgnoreCase));
+            path.EndsWith(".png", StringComparison.OrdinalIgnoreCase);
     }
 
     private static void OnPostprocessAllAssets(string[] imported, string[] deleted, string[] moved, string[] oldPaths)
@@ -97,10 +96,12 @@ public sealed class FurnitureSkinArtImporter : AssetPostprocessor
         {
             if (!FurnitureSkinProgress.IsValid(rule, tables))
                 throw new InvalidDataException($"款式 {rule.Id} 名称或解锁条件无效。");
-            bool hasParts = tables.HomeSkinPartTable.DataList.Any(part => part.SkinId == rule.Id);
-            if (string.IsNullOrEmpty(rule.Material) != hasParts)
-                throw new InvalidDataException($"款式 {rule.Id} 需要在通用材质和专属部件中选择一种。");
-            if (!hasParts) assets[rule.Material] = Load<Material>(rule.Material, $"款式 {rule.Id}");
+            int owners = tables.HomeSkinPartTable.DataList.Where(p => p.SkinId == rule.Id)
+                .Select(p => p.HomeId).Distinct().Count();
+            if (owners != 1) throw new InvalidDataException($"款式 {rule.Id} 必须且只能属于一件家具。");
+            if (rule.UnlockType == "Lottery" &&
+                !FurnitureSkinProgress.TryGetPrize(tables, rule.TargetId, out _, out _))
+                throw new InvalidDataException($"珍藏 {rule.TargetId} 只能对应一个款式，且家具不能有前置购买条件。");
         }
         var targets = new HashSet<(int, Image)>();
         foreach (var part in tables.HomeSkinPartTable.DataList)
@@ -110,6 +111,10 @@ public sealed class FurnitureSkinArtImporter : AssetPostprocessor
                 tables.HomeTable.GetOrDefault(part.HomeId) == null || !pieces.TryGetValue(part.HomeId, out var images))
                 throw new InvalidDataException($"{label} 所指的款式或家具不存在。");
             if (part.Id <= 0) throw new InvalidDataException($"{label} 的部件编号需要大于 0。");
+            if (part.Width < 0 || part.Height < 0 || part.AnchorX < 0 || part.AnchorX > 1 ||
+                part.AnchorY < 0 || part.AnchorY > 1 || part.PivotX < 0 || part.PivotX > 1 ||
+                part.PivotY < 0 || part.PivotY > 1)
+                throw new InvalidDataException($"{label} 尺寸不能为负，定位点和支点须在 0 到 1 之间。");
             var sprite = Load<Sprite>(part.Sprite, label);
             if (AssetImporter.GetAtPath(part.Sprite) is TextureImporter texture &&
                 texture.spriteImportMode != SpriteImportMode.Single)

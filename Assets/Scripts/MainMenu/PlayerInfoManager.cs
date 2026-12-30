@@ -2251,7 +2251,20 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
             itemId = itemId,
             amount = amount
         });
-        NotifyPlayerInfoChanged();
+        var tables = DataTableMananger.GetInstance().Tables;
+        bool notified = false;
+        if (tables?.ItemTable.GetOrDefault(itemId)?.Type == FurnitureSkinProgress.PrizeType &&
+            FurnitureSkinProgress.TryGetPrize(tables, itemId, out int homeId, out int styleId))
+        {
+            // 收藏凭证随本局背包存档。已有家具保留原搭配，新家具直接穿戴限定款。
+            _unlockedSkinIds.Add(styleId);
+            if (!IsHomeUnlocked(homeId))
+            {
+                _data.furnitureSkins.Add(new FurnitureSkin { homeId = homeId, style = styleId });
+                notified = UnlockHome(homeId);
+            }
+        }
+        if (!notified) NotifyPlayerInfoChanged();
         MissionAPI.Broadcast(new MissionMessage(
             MissionEventType.Item,
             amount,
@@ -2311,6 +2324,9 @@ public class PlayerInfoManager : Singleton<PlayerInfoManager>
         {
             return false;
         }
+        // 珍藏是本局换装凭证，不参加道具消耗。
+        if (DataTableMananger.GetInstance().Tables?.ItemTable.GetOrDefault(itemId)?.Type ==
+            FurnitureSkinProgress.PrizeType) return false;
 
         for (int i = 0; i < _data.inventory.Count; i++)
         {

@@ -849,7 +849,10 @@ public class LotteryView : UIBasePanel
         }
 
         CommonRewardItemData treasure = board.Find(p => Matches(_boxTreasures, p));
-        _boxTip.text = $"本轮珍藏   <color=#B54A13>{LotteryPresentation.Name(treasure)}</color>";
+        bool furniture = DataTableMananger.GetInstance().Tables.ItemTable.GetOrDefault(treasure.itemId)?.Type
+            == FurnitureSkinProgress.PrizeType;
+        string title = furniture ? "限定家具" : "本轮珍藏";
+        _boxTip.text = $"{title}   <color=#B54A13>{LotteryPresentation.Name(treasure)}</color>";
         _boxProgress.text = $"第 {player.BoxLotteryRound + 1} 轮     剩余 {remaining} 匣     珍藏概率 " +
             $"<color=#AB4814>{100f / remaining:0.##}%</color>";
         _boxHint.text = remaining == 1 ? "最后一匣，必得珍藏！" : "任选一匣，找到珍藏后换新一轮";

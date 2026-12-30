@@ -20,11 +20,26 @@ public sealed class FurnitureSkinCatalog : ScriptableObject
         public readonly string original;
         public readonly Sprite replacement;
 
+        public readonly Vector2 anchor, pivot, offset;
+        private readonly Vector2 _size;
+
+        public Vector2 Size(Vector2 originalSize)
+        {
+            if (_size == Vector2.zero) return originalSize;
+            float aspect = replacement.rect.width / replacement.rect.height;
+            return new Vector2(_size.x > 0 ? _size.x : _size.y * aspect,
+                _size.y > 0 ? _size.y : _size.x / aspect);
+        }
+
         internal Part(cfg.HomeSkinPart row, Sprite image)
         {
             homeId = row.HomeId;
             original = row.Original;
             replacement = image;
+            anchor = new Vector2(row.AnchorX, row.AnchorY);
+            pivot = new Vector2(row.PivotX, row.PivotY);
+            offset = new Vector2(row.OffsetX, row.OffsetY);
+            _size = new Vector2(row.Width, row.Height);
         }
 
         public bool Matches(Sprite source, bool singleImage) =>
@@ -36,30 +51,22 @@ public sealed class FurnitureSkinCatalog : ScriptableObject
         public readonly cfg.HomeSkin Rule;
         public int id => Rule.Id;
         public string displayName => Rule.Name;
-        public readonly Material palette;
         public readonly IReadOnlyList<Part> parts;
 
-        internal Design(cfg.HomeSkin rule, Material material, List<Part> pieces)
+        internal Design(cfg.HomeSkin rule, List<Part> pieces)
         {
             Rule = rule;
-            palette = material;
             parts = pieces;
         }
 
-        public bool Supports(int homeId)
-        {
-            if (palette != null) return true;
-            for (int i = 0; i < parts.Count; i++)
-                if (parts[i].homeId == homeId) return true;
-            return false;
-        }
+        public bool Supports(int homeId) => parts[0].homeId == homeId;
 
-        public Sprite GetReplacement(int homeId, Sprite source, bool singleImage)
+        public Part FindPart(int homeId, Sprite source, bool singleImage)
         {
             for (int i = 0; i < parts.Count; i++)
             {
                 var part = parts[i];
-                if (part.homeId == homeId && part.Matches(source, singleImage)) return part.replacement;
+                if (part.homeId == homeId && part.Matches(source, singleImage)) return part;
             }
             return null;
         }
@@ -103,27 +110,19 @@ public sealed class FurnitureSkinCatalog : ScriptableObject
     private static Design Create(cfg.HomeSkin rule, cfg.Tables tables, Dictionary<string, UnityEngine.Object> assets)
     {
         if (!FurnitureSkinProgress.IsValid(rule, tables)) return null;
-        Material material = null;
-        if (!string.IsNullOrEmpty(rule.Material))
-        {
-            if (!assets.TryGetValue(rule.Material, out var art)) return null;
-            material = art as Material;
-            if (material == null) return null;
-        }
-
         var parts = new List<Part>();
         foreach (var row in tables.HomeSkinPartTable.DataList)
         {
             if (row.SkinId != rule.Id) continue;
-            if (material != null || tables.HomeTable.GetOrDefault(row.HomeId) == null ||
+            if ((parts.Count > 0 && parts[0].homeId != row.HomeId) || tables.HomeTable.GetOrDefault(row.HomeId) == null ||
                 string.IsNullOrEmpty(row.Sprite) || !assets.TryGetValue(row.Sprite, out var art) ||
                 !(art is Sprite image)) return null;
             foreach (Part existing in parts)
                 if (existing.homeId == row.HomeId && existing.original == row.Original) return null;
             parts.Add(new Part(row, image));
         }
-        if (material == null && parts.Count == 0) return null;
-        return new Design(rule, material, parts);
+        if (parts.Count == 0) return null;
+        return new Design(rule, parts);
     }
 
     public Design Find(int homeId, int id) =>

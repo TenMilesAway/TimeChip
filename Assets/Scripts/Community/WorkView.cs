@@ -247,7 +247,7 @@ public class WorkView : UIBasePanel
             playerInfoManager.AddWorkExperience(workConfig.WorkType, workExperience);
         }
 
-        MissionAPI.Broadcast(new MissionMessage(MissionEventType.Work));
+        MissionAPI.Broadcast(new MissionMessage(MissionEventType.Work, 1, workConfig.Id.ToString()));
         if (coinReward > 0)
         {
             if (simulationCoinDisplayStart.HasValue)

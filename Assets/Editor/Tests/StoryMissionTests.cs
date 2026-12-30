@@ -61,7 +61,7 @@ public class StoryMissionTests
             if (m.TargetType != "select")
             {
                 Assert.IsEmpty(decisions, id);
-                Assert.IsTrue(Enum.IsDefined(typeof(MissionEventType), m.Target), id);
+                CheckRoute(m.Target, m.Desc, id);
                 continue;
             }
 
@@ -75,12 +75,20 @@ public class StoryMissionTests
                 Assert.IsNotEmpty(choices[i].Text, id);
                 Assert.IsTrue(choices[i].NextDialogue.BindSelectTarget, id);
                 Assert.AreEqual(i, choices[i].NextDialogue.SelectTargetIndex, id);
-                Assert.IsTrue(Enum.IsDefined(typeof(MissionEventType), actions[i]), id);
+                CheckRoute(actions[i], m.Desc.Split(';')[i], id);
                 string condition = $"missionSelect:{id},{i}";
                 Assert.AreEqual(1, stories.Count(next => next.Condition.Split(';', '&').Contains(condition)),
                     condition);
             }
         }
+    }
+
+    private static void CheckRoute(string route, string description, string id)
+    {
+        var steps = route.Split('>');
+        Assert.AreEqual(steps.Length, description.Split('|').Length, id);
+        foreach (var step in steps)
+            Assert.IsTrue(Enum.IsDefined(typeof(MissionEventType), step.Split(':')[0]), id);
     }
 
     [Test]
@@ -103,7 +111,10 @@ public class StoryMissionTests
     [Test]
     public void StoryActionCannotFinishOnWrongEventOrMultiplyASingleCatch()
     {
-        var requirement = new MissionRequireStoryAction(MissionEventType.FishCatch);
+        var config = Stories().First(m => m.Message == "StoryAction");
+        Assert.IsTrue(MissionProtoManager.GetInstance().TryCreateMissionProto(
+            config, 0, 0, nameof(MissionEventType.FishCatch), out var proto));
+        var requirement = (MissionRequireStoryAction)proto.requires.Single();
         var handle = new MissionRequireStoryAction.Handle(requirement);
         Assert.IsFalse(handle.SendMessage(new MissionMessage(MissionEventType.Work), out _));
         Assert.IsTrue(handle.SendMessage(new MissionMessage(MissionEventType.FishCatch, 3), out _));

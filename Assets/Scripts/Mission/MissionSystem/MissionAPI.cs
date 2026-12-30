@@ -211,6 +211,7 @@ public static class MissionAPI
         }
 
         MissionManager.SendMessage(message, (int)message.type);
+        MissionManager.SendMessage(message, StoryRoute.Listener);
     }
 
     /// <summary>领取已完成任务的奖励。</summary>
@@ -266,8 +267,9 @@ public static class MissionAPI
             return false;
         }
 
-        string target = IsSelectTargetType(config) ? data.resolvedSelectTarget : config.Target;
-        return Enum.TryParse(target, out action);
+        if (!(MissionManager.GetMission(data.missionId)?.property is StoryRoute route)) return false;
+        action = route.Action;
+        return true;
     }
 
     /// <summary>仅由社区 <c>_may</c> 按钮点击开启端午促销（任务 4000）。</summary>
@@ -431,6 +433,13 @@ public static class MissionAPI
             }
 
             string resolvedItemTarget = data.resolvedSelectTarget ?? string.Empty;
+            // 旧存档保留选择的路线，按同一选项读取新版分步目标。
+            if (missionConfig.Message == StoryMissions.Message && IsSelectTargetType(missionConfig) &&
+                TryGetSelectTargetSegment(missionConfig.SelectTarget, data.selectTargetIndex, out string selected))
+            {
+                resolvedItemTarget = selected;
+                data.resolvedSelectTarget = selected;
+            }
             if (!MissionProtoManager.GetInstance().TryCreateMissionProto(
                     missionConfig,
                     data.targetItemId,
@@ -444,6 +453,8 @@ public static class MissionAPI
             MissionTimings[data.missionId] = CreateMissionData(missionConfig, data);
             if (MissionManager.StartMission(missionProto))
             {
+                if (missionProto.property is StoryRoute route)
+                    route.RestoreCollection(data.requirementProgress);
                 MissionManager
                     .GetMission(data.missionId)
                     .RestoreProgress(data.requirementProgress);
@@ -1278,6 +1289,7 @@ public static class MissionAPI
             }
 
             Mission<MissionMessage> mission = ActiveMissionBuffer[i];
+            if (mission.property is StoryRoute route) route.SaveCollection(requirementProgress);
             PlayerMissionData data = MissionTimings.TryGetValue(mission.id, out PlayerMissionData timing)
                 ? CreateMissionDataForSave(timing)
                 : new PlayerMissionData { missionId = mission.id };
@@ -1376,6 +1388,12 @@ public static class MissionAPI
         }
 
         string[] segments = missionConfig.Desc.Split(';');
+        if (missionConfig.Message == StoryMissions.Message &&
+            MissionManager.GetMission(missionId)?.property is StoryRoute route)
+        {
+            int choice = MissionTimings.TryGetValue(missionId, out var timing) ? timing.selectTargetIndex : 0;
+            return route.Describe(segments[choice >= 0 && choice < segments.Length ? choice : 0]);
+        }
         if (segments.Length <= 1)
         {
             return missionConfig.Desc;

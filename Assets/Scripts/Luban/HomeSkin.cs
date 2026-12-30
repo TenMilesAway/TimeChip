@@ -30,7 +30,6 @@ public sealed partial class HomeSkin : Luban.BeanBase
         TargetId = (int)_obj.GetValue("targetId");
         NeedCount = (int)_obj.GetValue("needCount");
         Medal = (int)_obj.GetValue("medal");
-        Material = (string)_obj.GetValue("material");
     }
 
     public static HomeSkin DeserializeHomeSkin(JToken _buf)
@@ -66,10 +65,6 @@ public sealed partial class HomeSkin : Luban.BeanBase
     /// 最低奖牌，0 不限<br/>1 铜  2 银  3 金  4 紫金
     /// </summary>
     public readonly int Medal;
-    /// <summary>
-    /// 通用配色填材质路径<br/>专属图案留空并填写「部件」页
-    /// </summary>
-    public readonly string Material;
 
 
     public const int __ID__ = -421582052;
@@ -89,7 +84,6 @@ public sealed partial class HomeSkin : Luban.BeanBase
         + "targetId:" + TargetId + ","
         + "needCount:" + NeedCount + ","
         + "medal:" + Medal + ","
-        + "material:" + Material + ","
         + "}";
     }
 }

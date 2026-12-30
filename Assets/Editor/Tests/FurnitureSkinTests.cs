@@ -38,7 +38,7 @@ public sealed class FurnitureSkinTests
         FurnitureSkin.Normalize(skins, new List<int> { 5001, 5002 });
         var saved = JsonUtility.FromJson<PlayerInfoData>(JsonUtility.ToJson(old)).furnitureSkins;
         Assert.AreEqual(5002, saved.Single().homeId);
-        Assert.AreEqual(1, saved.Single().style);
+        Assert.AreEqual(3, saved.Single().style);
     }
 
     private static HomeView Home => AssetDatabase.LoadAssetAtPath<GameObject>(GlobalDefine.HomeView)
@@ -91,7 +91,16 @@ public sealed class FurnitureSkinTests
             if (it.propertyType == SerializedPropertyType.ObjectReference)
                 Assert.NotNull(it.objectReferenceValue, it.propertyPath);
         }
-        Assert.IsFalse(((FurnitureSkinCard)view.FindProperty("_itemTemplate").objectReferenceValue).gameObject.activeSelf);
+        var slots = view.FindProperty("_items");
+        Assert.AreEqual(16, slots.arraySize);
+        for (int i = 0; i < slots.arraySize; i++)
+        {
+            var slot = (FurnitureItem)slots.GetArrayElementAtIndex(i).objectReferenceValue;
+            Assert.AreEqual(i, slot.transform.GetSiblingIndex());
+            Assert.AreEqual("Assets/Art/Home/Prefab/Furniture.prefab",
+                PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(slot.gameObject));
+            Assert.IsNull(slot.GetComponent<FurnitureSkinCard>());
+        }
         var template = (FurnitureSkinCard)view.FindProperty("_styleTemplate").objectReferenceValue;
         Assert.IsFalse(template.gameObject.activeSelf);
         Assert.NotNull(new SerializedObject(template).FindProperty("_locked").objectReferenceValue);
@@ -112,7 +121,7 @@ public sealed class FurnitureSkinTests
         }
         var rewards = new SerializedObject(book.GetComponent<FurnitureCollectionBook>());
         Assert.AreSame(Catalog, rewards.FindProperty("_catalog").objectReferenceValue);
-        foreach (string field in new[] { "_sample", "_close", "_fish", "_recipes", "_tip", "_previous", "_next" })
+        foreach (string field in new[] { "_close", "_fish", "_recipes", "_tip", "_previous", "_next" })
             Assert.NotNull(rewards.FindProperty(field).objectReferenceValue, field);
         Assert.Greater(rewards.FindProperty("_rows").arraySize, 0);
         Assert.NotNull(((Button)rewards.FindProperty("_close").objectReferenceValue).image.sprite);
@@ -133,7 +142,7 @@ public sealed class FurnitureSkinTests
     }
 
     [Test]
-    public void AllPurchasableFurnitureHasClickablePartsAndSharedStyles()
+    public void OnlyMappedFurnitureOffersAlternateDesigns()
     {
         var configs = new cfg.HomeTable(JArray.Parse(File.ReadAllText("Assets/TableDatas/home.json")));
         var catalog = Catalog;
@@ -153,7 +162,7 @@ public sealed class FurnitureSkinTests
                 Assert.IsTrue(piece.raycastTarget, piece.name);
             }
             Assert.IsTrue(catalog.Supports(pair.Key, FurnitureSkin.Original));
-            Assert.GreaterOrEqual(catalog.Designs.Count(x => x.palette != null && x.Supports(pair.Key)), 3);
+            Assert.AreEqual(catalog.HasExclusive(pair.Key), catalog.Designs.Any(x => x.Supports(pair.Key)));
         }
     }
 
@@ -174,7 +183,7 @@ public sealed class FurnitureSkinTests
             var rule = tables.HomeSkinTable.Get(design.id);
             Assert.IsTrue(FurnitureSkinProgress.IsValid(rule, tables), rule.Name);
             Assert.AreEqual(rule.Name, design.displayName);
-            if (design.palette != null) Assert.AreEqual(rule.Material, AssetDatabase.GetAssetPath(design.palette));
+            Assert.AreEqual(1, design.parts.Select(p => p.homeId).Distinct().Count());
         }
         var rows = tables.HomeSkinPartTable.DataList;
         Assert.AreEqual(rows.Count, catalog.Designs.Sum(x => x.parts.Count));
@@ -192,12 +201,66 @@ public sealed class FurnitureSkinTests
     {
         var tables = ReadTables();
         var art = FurnitureSkinArtImporter.Collect(tables);
-        var expected = tables.HomeSkinTable.DataList.Select(r => r.Material).Where(p => !string.IsNullOrEmpty(p))
-            .Concat(tables.HomeSkinPartTable.DataList.Select(p => p.Sprite)).Distinct();
+        var expected = tables.HomeSkinPartTable.DataList.Select(p => p.Sprite).Distinct();
         CollectionAssert.AreEquivalent(expected, art.Keys);
         Assert.IsTrue(art.All(pair => AssetDatabase.GetAssetPath(pair.Value) == pair.Key));
     }
 
+    [Test]
+    public void SofaAlternativesAreIndependentAndFitTheirOwnSprites()
+    {
+        var catalog = Catalog;
+        var sprites = new HashSet<Sprite>();
+        foreach (int id in new[] { 101, 102, 103 })
+        {
+            var design = catalog.Find(5002, id);
+            Assert.IsNotNull(design);
+            Assert.IsNull(catalog.Find(5001, id));
+            var part = design.parts.Single();
+            Assert.IsTrue(sprites.Add(part.replacement));
+            var size = part.Size(new Vector2(540, 250));
+            Assert.AreEqual(part.replacement.rect.width / part.replacement.rect.height,
+                size.x / size.y, 0.001f);
+        }
+    }
+
+    [Test]
+    public void RejectsSharedDesignAcrossDifferentFurniture()
+    {
+        var tables = ReadTables((name, rows) =>
+        {
+            if (name == "homeSkinPart") rows[1]["skinId"] = 1;
+        });
+        Assert.Throws<InvalidDataException>(() => FurnitureSkinArtImporter.Collect(tables));
+    }
+
+    [Test]
+    public void BoxFurnitureHasOneOwnerAndUsesOnlyCurrentInventory()
+    {
+        var tables = ReadTables();
+        var ids = new HashSet<int>();
+        var box = JArray.Parse(File.ReadAllText("Assets/TableDatas/lottery.json"))
+            .Single(x => (int)x["id"] == 3);
+        var featured = ((string)box["additionRewards"]).Split('&');
+        foreach (var rule in tables.HomeSkinTable.DataList.Where(r => r.UnlockType == "Lottery"))
+        {
+            Assert.IsTrue(ids.Add(rule.TargetId));
+            CollectionAssert.Contains(featured, $"{rule.TargetId},1");
+            Assert.IsTrue(FurnitureSkinProgress.TryGetPrize(tables, rule.TargetId, out int home, out int style));
+            Assert.AreEqual(rule.Id, style);
+            Assert.AreEqual(0, tables.HomeTable.Get(home).UnlockId);
+            var run = new PlayerInfoData();
+            run.inventory.Add(new PlayerInventoryItem { itemId = rule.TargetId, amount = 1 });
+            var restored = JsonUtility.FromJson<PlayerInfoData>(JsonUtility.ToJson(run));
+            Assert.AreEqual(1, FurnitureSkinProgress.Count(rule, restored, tables));
+            Assert.AreEqual(0, FurnitureSkinProgress.Count(rule, new PlayerInfoData(), tables));
+        }
+        Assert.IsNotEmpty(ids);
+    }
+
+    [TestCase("anchorX", 2)]
+    [TestCase("pivotY", -1)]
+    [TestCase("width", -10)]
     [TestCase("homeId", 999999)]
     [TestCase("skinId", 999999)]
     [TestCase("original", "missing_sprite_name")]
@@ -239,7 +302,7 @@ public sealed class FurnitureSkinTests
     private static cfg.HomeSkin Rule(string source, int target, int count, int medal = 0)
     {
         return new cfg.HomeSkin(JObject.FromObject(new { id = 100, name = "测试款", sort = 1,
-            unlockType = source, targetId = target, needCount = count, medal, material = "" }));
+            unlockType = source, targetId = target, needCount = count, medal }));
     }
 
     [Test]
@@ -304,8 +367,9 @@ public sealed class FurnitureSkinTests
         var catalog = Catalog;
         var parts = Parts();
         var ids = new HashSet<int>();
-        Assert.IsTrue(catalog.Supports(5002, 1) && catalog.Supports(5001, 1));
-        Assert.IsTrue(catalog.Supports(6001, 2) && catalog.Supports(7000, 2));
+        Assert.IsTrue(catalog.Supports(5002, 3) && catalog.Supports(5001, 1));
+        Assert.IsTrue(catalog.Supports(6001, 2) && catalog.Supports(7000, 4));
+        Assert.IsFalse(catalog.Supports(5002, 1) || catalog.Supports(5001, 3));
         Assert.IsFalse(catalog.Supports(5002, 2) || catalog.Supports(6001, 1));
         foreach (int homeId in new[] { 5001, 5002, 6001, 7000 })
             Assert.IsTrue(catalog.HasExclusive(homeId));
@@ -314,11 +378,6 @@ public sealed class FurnitureSkinTests
         {
             Assert.IsTrue(design.id > 0 && ids.Add(design.id), design.displayName);
             Assert.IsFalse(string.IsNullOrWhiteSpace(design.displayName));
-            if (design.palette != null)
-            {
-                Assert.IsFalse(ShaderUtil.ShaderHasError(design.palette.shader), design.displayName);
-                continue;
-            }
             Assert.IsNotEmpty(design.parts);
             var seen = new HashSet<Image>();
             foreach (var part in design.parts)
@@ -330,10 +389,11 @@ public sealed class FurnitureSkinTests
                 foreach (var target in targets)
                 {
                     Assert.IsTrue(seen.Add(target));
-                    var sprite = design.GetReplacement(part.homeId, target.sprite, images.Length == 1);
-                    Assert.AreEqual(part.replacement, sprite);
-                    Assert.AreEqual(target.sprite.rect.width / target.sprite.rect.height,
-                        sprite.rect.width / sprite.rect.height, 0.05f, target.name);
+                    var selected = design.FindPart(part.homeId, target.sprite, images.Length == 1);
+                    Assert.AreSame(part, selected);
+                    Vector2 size = part.Size(target.rectTransform.rect.size);
+                    Assert.Greater(size.x, 0);
+                    Assert.Greater(size.y, 0);
                 }
             }
         }

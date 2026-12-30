@@ -92,7 +92,7 @@ public class HomeView : UIBasePanel, IPointerClickHandler
         {
             if (_imageOwners.TryGetValue(hit.gameObject, out FurnitureVisual item))
             {
-                return PlayerInfoManager.GetInstance().IsHomeUnlocked(item.Id) ? item : null;
+                return _skinCatalog.HasExclusive(item.Id) && PlayerInfoManager.GetInstance().IsHomeUnlocked(item.Id) ? item : null;
             }
         }
         return null;
@@ -165,7 +165,7 @@ public class HomeView : UIBasePanel, IPointerClickHandler
                 continue;
             }
 
-            var visual = new FurnitureVisual(binding.homeId, config.Name, binding.furniture.transform, transform, images);
+            var visual = new FurnitureVisual(binding.homeId, config.Name, transform, images);
             _visuals.Add(visual);
             foreach (Image image in images)
             {
